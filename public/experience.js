@@ -91,8 +91,8 @@ const {createCadExperience}=await import('./cad-scenes.js').catch(error=>{
       motion.textContent=reduced.matches?'Reduzierte Bewegung aktiv':paused?'Animation fortsetzen':'Animation pausieren';
       motion.disabled=reduced.matches;
       q('[data-speed]').hidden=reduced.matches;
-      setText('.ax-autoplay-label',reduced.matches?'Schritt oder Zeitpunkt wählen':
-        paused?'Pausiert':'Nach der Charge folgt das nächste Beispiel.');
+      q('.ax-autoplay-label').hidden=!reduced.matches&&!paused;
+      setText('.ax-autoplay-label',reduced.matches?'Schritt oder Zeitpunkt wählen':paused?'Pausiert':'');
     }
     function render(){
       const textOnly=host.classList.contains('cad-unavailable');
