@@ -48,13 +48,6 @@ export const pressInfo = {
     ['Kraft und Weg prüfen', 'Die Steuerung bewertet die Kraft auf dem Einpressweg und die erreichte Endlage.', 8.5],
     ['Lösen und weitergeben', 'Der Stempel zieht sich zurück. Sobald die Anlage frei ist, öffnen die Backen und der Transport kann weitertakten.', 9.5]
   ],
-  parts: {
-    gripper: ['Zuführschieber und Zentrierdorn', 'Der Schieber bringt jeweils eine Bundbuchse unter den Stempel. Der Dorn hält sie beim Rückzug des Schiebers in Position.'],
-    fixture: ['Aufnahme mit Gegenlager', 'Das Gehäuse liegt während des Presshubs auf dem Gegenlager. Die Backen halten es mittig zur Pressachse.'],
-    sensor: ['Messung von Kraft und Weg', 'Der Kraftsensor sitzt im Kraftfluss am Stempel. Der Geber im Servo erfasst die Position. Beide Signale werden für den Presshub ausgewertet.'],
-    software: ['Steuerung und Bedienpanel', 'Die Steuerung koordiniert Vorschub, Spannen, Zuführung und Presshub. Das Bedienpanel zeigt das Ergebnis für jedes Gehäuse.']
-  },
-  partNames: ['01 Zuführung', '02 Aufnahme', '03 Messung', '04 Steuerung'],
   done: ['Charge abgeschlossen.', 'Vier Bundbuchsen sind eingepresst und vier Fügevorgänge ausgewertet. Alle Gehäuse stehen im zugänglichen Auslauf.']
 };
 
@@ -624,11 +617,7 @@ export function createPress(m) {
     status(-1);
 
     if (step === -1) {
-      const current = display(state.time ?? 0);
-      const features = {gripper: [0, leadBottom + .03, -.19], fixture: [0, 1.05, 0],
-        sensor: [0, mechanics.plunger.group.position.y + .12, 0], software: [-.925, 1.38, .56]};
-      const target = features[state.selectedPart];
-      return target ? {...current, target, camera: V(...target).add(V(.83, .52, 1.15)).toArray()} : current;
+      return display(state.time ?? 0);
     }
     if (step === 0) {
       manual.group.visible = true;

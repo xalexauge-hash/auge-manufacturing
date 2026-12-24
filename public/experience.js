@@ -17,12 +17,6 @@ const {createCadExperience}=await import('./cad-scenes.js').catch(error=>{
     ['Kamera ausrichten','Beim ersten Probelauf liegt das Merkmal außerhalb des Bilds. Das Gehäuse bleibt gespannt, bis die neu ausgerichtete Kamera es erfasst.','Der Roboter legt das geprüfte Muster ab.'],
     ['Prüfzelle vor Ort aufbauen','Prüftisch, Kameraportal, Roboter und Steuerung reisen getrennt zum Kunden. Nach dem Aufbau folgt ein Test mit Musterteilen.','Die Anlage ist für Abnahme und Einweisung vorbereitet.']
   ];
-  const parts = {
-    gripper:['Greiferbacken','Form und Gewicht des Gehäuses bestimmen die nötigen Kontaktflächen.'],
-    fixture:['Lage zur Kamera','Die Aufnahme positioniert jedes Gehäuse anhand derselben Bezugspunkte.'],
-    sensor:['Kameraprüfung','Die Kamera prüft das Bohrbild, sobald das Gehäuse ruhig in der Aufnahme sitzt.'],
-    software:['Zuordnung der Prüfergebnisse','Die Steuerung ordnet jedes Ergebnis einem Tablett und einer Position zu.']
-  };
   const packagingStages = [
     ['Kisten von Hand packen','Alle 4,5 Sekunden kommt ein Gehäuse an. A und B wechseln nach vier Teilen, stellen volle Kisten auf die Palette und richten neue auf. C liefert Faltkisten und holt zwölf volle Kisten ab.','Drei Stellplätze wechseln ihre Funktion. Die letzten beiden Wechsel sind zeitlich gerafft.'],
     ['Förderwege planen','Unten fahren Faltkisten zum Aufrichtroboter, oben offene Kisten in Gegenrichtung zur Befüllung und Palettierung.','Drei Roboterstationen teilen sich zwei Förderebenen.'],
@@ -52,25 +46,17 @@ const {createCadExperience}=await import('./cad-scenes.js').catch(error=>{
       ['Palette abholen','Der Hubwagen unterbricht den Lichtvorhang. Der Palettierer steht still, die nächste Kiste wartet. Erst nach dem Palettenwechsel und der Freigabe greift der Roboter wieder zu.']
     ]
   };
-  const packagingParts={
-    gripper:['Greifer für Kisten und Teile','Aufrichten, Einlegen und Stapeln erfordern unterschiedliche Griffflächen und Traglasten.'],
-    fixture:['Anschläge und Führungen','Die Anschläge positionieren die Kiste zur Teilezuführung.'],
-    sensor:['Kistenerkennung','Sensoren melden Kistenposition und Teilezahl an die Steuerung.'],
-    software:['Palettiermuster','Die Steuerung koordiniert Freigaben, Teilezählung und Stapelfolge.']
-  };
   const projects={
     inspection:{
       duration:CART_DURATION,durations:[32,8,11,13,16,20,36],stages:inspectionStages,
-      label:'PRÜFZELLE / 4 TABLETTS · 16 GEHÄUSE',parts,
-      partNames:['01 Greifer','02 Prüfaufnahme','03 Sensorik','04 Software'],
+      label:'PRÜFZELLE / 4 TABLETTS · 16 GEHÄUSE',
       cycle:operationCopy.inspection,labels:['Andocken','Greifen','Positionieren','Prüfen','Ablegen','IoT-Wagen','Wagenwechsel'],
       times:[2,7.5,8.5,9.4,11.6,32.45,124],
       done:['Charge abgeschlossen.','Das Prüfprotokoll für alle 16 Gehäuse ist gespeichert. Der erste Wagen ist abgeholt, der nächste angedockt.']
     },
     packaging:{
       duration:LINE_DURATION,durations:[MANUAL_PACK_DURATION,8,11,13,16,20,PACK_DEPLOYMENT],stages:packagingStages,
-      label:'VERPACKUNGSLINIE / 4 TEILE JE KISTE',parts:packagingParts,
-      partNames:['01 Greifer','02 Fördertechnik','03 Sensorik','04 Steuerung'],
+      label:'VERPACKUNGSLINIE / 4 TEILE JE KISTE',
       cycle:operationCopy.packaging,labels:['Anliefern','Aufrichten','Fördern','Befüllen','Weiterfördern','Palettieren','Abholen'],
       times:[3.25,27,36.16,51.8,53,57,69.5],
       done:['Palette voll. Das Band läuft weiter.','Zwölf Kisten mit 48 Gehäusen stehen auf der neuen Palette. Die nächste Kiste wird bereits befüllt.']
@@ -88,7 +74,7 @@ const {createCadExperience}=await import('./cad-scenes.js').catch(error=>{
     try {viewer=createCadExperience?.(root);}
     catch(error){console.warn('3D-Ansicht nicht verfügbar',error);}
     if(!viewer)host.classList.add('cad-unavailable');
-    const motion=q('[data-motion]'),stageButtons=all('[data-stage-button]'),cycleButtons=all('[data-cycle]'),partButtons=all('[data-part-button]');
+    const motion=q('[data-motion]'),stageButtons=all('[data-stage-button]'),cycleButtons=all('[data-cycle]');
     let currentCase='inspection',mode='development',stage=0,elapsed=0,lastTime=0,lastPhase=-1,visible=false,paused=reduced.matches,raf=0,speed=1,lastRender=0;
     let durations,starts,developmentTime;
 
@@ -112,7 +98,7 @@ const {createCadExperience}=await import('./cad-scenes.js').catch(error=>{
       const textOnly=host.classList.contains('cad-unavailable');
       const state=textOnly
         ? (mode==='operation'?operationText():null)
-        : viewer.update({example:currentCase,mode,stage,time:elapsed,stageProgress:mode==='development'?(elapsed-starts[stage])/durations[stage]:1,selectedPart:root.dataset.selectedPart});
+        : viewer.update({example:currentCase,mode,stage,time:elapsed,stageProgress:mode==='development'?(elapsed-starts[stage])/durations[stage]:1});
       if(textOnly)setText('[data-cad-status]',state?.caption??project().stages[stage][2]);
       seek.max=mode==='development'?durations[stage]:operationDuration();
       seek.value=mode==='development'?elapsed-starts[stage]:elapsed;
@@ -135,11 +121,11 @@ const {createCadExperience}=await import('./cad-scenes.js').catch(error=>{
       const total=developmentTime+operationDuration(),done=mode==='development'?elapsed:developmentTime+elapsed;q('[data-timeline]').style.transform=`scaleX(${done/total})`;
     }
     function showStage(index){
-      stage=index;root.dataset.stage=String(index);delete root.dataset.selectedPart;stageButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+      stage=index;root.dataset.stage=String(index);stageButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
       const entry=project().stages[index];setText('[data-story-title]',entry[0]);setText('[data-story-text]',entry[1]);setText('[data-story-result]',entry[2]);
     }
     function setMode(next,start=0,index=0){
-      mode=next;root.dataset.mode=mode;elapsed=start;lastPhase=-1;delete root.dataset.selectedPart;all('[data-mode-button]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.modeButton===mode)));q('.ax-stages').hidden=mode==='operation';
+      mode=next;root.dataset.mode=mode;elapsed=start;lastPhase=-1;all('[data-mode-button]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.modeButton===mode)));q('.ax-stages').hidden=mode==='operation';
       const development=mode==='development';
       seek.setAttribute('aria-label',development?'Zeit in der Entwicklungsphase':'Zeit im Chargenablauf');
       q('.ax-result').hidden=!development;
@@ -158,8 +144,6 @@ const {createCadExperience}=await import('./cad-scenes.js').catch(error=>{
       developmentTime=starts.at(-1)+durations.at(-1);
       currentCase=next;root.dataset.case=next;viewer?.reset();
       all('[data-case-button]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.caseButton===next)));
-      partButtons.forEach((b,i)=>{b.textContent=project().partNames[i];});
-      describePart('gripper');
       setText('[data-case-label]',project().label);
       const labels=project().labels??project().cycle.map(row=>row[0]);cycleButtons.forEach((b,i)=>{b.hidden=i>=labels.length;if(!b.hidden)b.textContent=`${i+1} ${labels[i]}`;});
       setMode(saved?.mode??'development',saved?.elapsed,saved?.stage);
@@ -192,22 +176,7 @@ const {createCadExperience}=await import('./cad-scenes.js').catch(error=>{
     }));
     all('[data-case-button]').forEach(b=>b.addEventListener('click',event=>{setCase(b.dataset.caseButton);navigate(event);}));
     all('[data-mode-button]').forEach(b=>b.addEventListener('click',event=>{setMode(b.dataset.modeButton);navigate(event);}));
-    function describePart(key){
-      partButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.partButton===key)));
-      const entry=project().parts[key];
-      setText('[data-part-title]',entry[0]);setText('[data-part-text]',entry[1]);
-    }
-    function selectPart(key){
-      root.dataset.selectedPart=key;
-      describePart(key);
-      render();
-    }
-    partButtons.forEach(button=>button.addEventListener('click',()=>{
-      pause();
-      if(mode!=='operation')setMode('operation');
-      selectPart(button.dataset.partButton);
-    }));
-    [stageButtons,cycleButtons,partButtons,all('[data-case-button]'),all('[data-mode-button]')].forEach(buttons=>buttons.forEach(b=>b.addEventListener('keydown',e=>{const available=buttons.filter(x=>!x.hidden),i=available.indexOf(b);let next;if(e.key==='ArrowRight'||e.key==='ArrowDown')next=(i+1)%available.length;if(e.key==='ArrowLeft'||e.key==='ArrowUp')next=(i-1+available.length)%available.length;if(e.key==='Home')next=0;if(e.key==='End')next=available.length-1;if(next!==undefined){e.preventDefault();available[next].focus();available[next].click();}})));
+    [stageButtons,cycleButtons,all('[data-case-button]'),all('[data-mode-button]')].forEach(buttons=>buttons.forEach(b=>b.addEventListener('keydown',e=>{const available=buttons.filter(x=>!x.hidden),i=available.indexOf(b);let next;if(e.key==='ArrowRight'||e.key==='ArrowDown')next=(i+1)%available.length;if(e.key==='ArrowLeft'||e.key==='ArrowUp')next=(i-1+available.length)%available.length;if(e.key==='Home')next=0;if(e.key==='End')next=available.length-1;if(next!==undefined){e.preventDefault();available[next].focus();available[next].click();}})));
     function bindSeek(slider){
       let pointer=null;
       function release(event){
@@ -225,7 +194,6 @@ const {createCadExperience}=await import('./cad-scenes.js').catch(error=>{
       window.addEventListener('blur',release);
       slider.addEventListener('input',()=>{
         const value=Number(slider.value);
-        delete root.dataset.selectedPart;
         elapsed=(mode==='development'?starts[stage]:0)+value;
         lastPhase=-1;
         render();
@@ -233,7 +201,7 @@ const {createCadExperience}=await import('./cad-scenes.js').catch(error=>{
       });
     }
     bindSeek(seek);
-    q('[data-speed]').addEventListener('click',()=>{speed=speed===1?2:1;q('[data-speed]').textContent=`Tempo ${speed}×`;});q('[data-view-reset]').addEventListener('click',()=>{delete root.dataset.selectedPart;viewer?.reset();render();});
+    q('[data-speed]').addEventListener('click',()=>{speed=speed===1?2:1;q('[data-speed]').textContent=`Tempo ${speed}×`;});q('[data-view-reset]').addEventListener('click',()=>{viewer?.reset();render();});
     canvas.addEventListener('webglcontextlost',render);
     canvas.addEventListener('webglcontextrestored',render);
     motion.hidden=false;motion.addEventListener('click',()=>paused?resume():pause());reduced.addEventListener('change',()=>{if(reduced.matches)pause();updateMotion();});document.addEventListener('visibilitychange',()=>document.hidden?stop():run());
@@ -241,8 +209,7 @@ const {createCadExperience}=await import('./cad-scenes.js').catch(error=>{
     // Keep progress with this browser history entry, including a direct jump
     // into the operating cycle. Never add a new entry for a playback frame.
     function remember(){
-      const description=partButtons.find(b=>b.getAttribute('aria-pressed')==='true')?.dataset.partButton;
-      const progress={currentCase,mode,stage,elapsed,paused,speed,part:root.dataset.selectedPart,description};
+      const progress={currentCase,mode,stage,elapsed,paused,speed};
       history.replaceState({...history.state,auge3D:progress},'');
     }
     function restore(saved){
@@ -257,8 +224,6 @@ const {createCadExperience}=await import('./cad-scenes.js').catch(error=>{
       speed=saved.speed===2?2:1;
       setText('[data-speed]',`Tempo ${speed}×`);
       setCase(saved.currentCase,saved);
-      if(mode==='operation'&&partButtons.some(b=>b.dataset.partButton===saved.part))selectPart(saved.part);
-      else if(partButtons.some(b=>b.dataset.partButton===saved.description))describePart(saved.description);
       return true;
     }
     if(!restore(history.state?.auge3D))setCase('inspection');

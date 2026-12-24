@@ -15,7 +15,7 @@
   sections.forEach(section => {
     section.classList.add('motion-section');
     section.querySelectorAll(':scope > h1, :scope > h2, :scope > .intro, :scope > .lead, :scope > .btn-quote, :scope > .eyebrow, :scope > .machine-lab-heading, :scope > .ax-heading').forEach(el => reveal.add(el));
-    section.querySelectorAll(':scope.service-guide > article, .service-example, .service-delivery, .machine-data > div, :scope.machine-process > div, .team-link').forEach((el, index) => {
+    section.querySelectorAll(':scope.service-guide > article, .service-example, .service-delivery, .machine-data > div, :scope.machine-process > div, .team-link, .process-grid > div').forEach((el, index) => {
       el.style.setProperty('--reveal-delay', `${Math.min(index % 3, 2) * 85}ms`);
       reveal.add(el);
     });

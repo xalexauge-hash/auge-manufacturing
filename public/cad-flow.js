@@ -146,7 +146,6 @@ export function withHandling(m,id,cell){
       if(p<.985)result.caption='Anlage steht · Rohteilwagen und Leerwagen bereitstellen';
       return {...result,...blend(overview,approach,ramp(p,.84,.95)),phase:6};
     }
-    if(state.selectedPart)return result;
     if(!f.side){
       const k=ramp(f.core,0,1.5)*(1-ramp(f.core,47.5,49.5));
       return {...result,...blend(overview,view,k)};

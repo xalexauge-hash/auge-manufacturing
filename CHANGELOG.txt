@@ -500,3 +500,16 @@ ergonomische oder sicherheitstechnische Freigabe. Kein Test mit realen
 Mobilgeräten oder Screenreader. Formularantworten lokal simuliert, keine
 Anfrage versandt. Die Prüfung der Gesamtgröße von 8 MB im Browser setzt
 JavaScript voraus. Kein Merge oder produktives Deployment.
+
+Nachtrag zu Runde 15 · Über uns und Navigation · Basis b4e38e2
+
+Auf Wunsch die Teamseite mit Originalporträts, Texten, Arbeitsweise
+und fünf scrollabhängigen Stationen je Person aus ed15fd4 wiederhergestellt.
+Der Menüpunkt „Anlagen in 3D“ entfällt. Startseite und /entwicklung/
+zeigen weiterhin die vier Beispiele. Die separate Komponentenauswahl
+unter den Animationen samt Detailtexten und Kamerasprüngen entfällt.
+
+72 Tests und 13 HTML-Seiten geprüft. Im lokalen Chrome alle zehn
+Profilstationen vorwärts und rückwärts, die vier Menülinks bei sechs
+Fenstergrößen per Tastatur und emuliertem Touch sowie alle 28 Phasen
+und 36 Betriebsschritte an beiden Einstiegen mit und ohne WebGL geprüft.

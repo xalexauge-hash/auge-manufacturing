@@ -372,11 +372,6 @@ export function createCadExperience(root){
         if(!reduced.matches&&!orbitX&&!orbitY&&t>=114.7&&t<119.4)
           view={target:[1.17,1.62,.75],camera:[1.37,1.79,2.38]};
       }
-      if(state.selectedPart){
-        const targets=inspect?{gripper:result.tcp,fixture:[0,1.15,-.95],sensor:[0,3.6,-.95],software:[1.17,1.62,.75]}:{gripper:result.robots[0],fixture:[0,1.6,0],sensor:[0,1.7,.4],software:[1.55,1,-1.4]};
-        const target=targets[state.selectedPart];
-        view={target,camera:V(...target).add(V(1.2,.95,1.7)).toArray()};
-      }
     }
     mills(location==="workshop",step===3?p:null,example);
     studio.update(design?"design":location,example,step===6&&p<.83?THREE.MathUtils.smoothstep(Math.min(p,.83-p),0,.19):0);

@@ -8,8 +8,8 @@ const pages=new Map((await build.toJSON()).filter(p=>p.url).map(p=>[p.url,p.cont
 const main=url=>pages.get(url).match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1];
 const links=html=>Array.from(html.matchAll(/<a\b[^>]*href="([^"]+)"/g),m=>m[1]);
 
-test('all pages have one primary heading and the same five menu destinations',()=>{
-  const targets=['/leistungen/','/entwicklung/','/maschinenpark/','/ueber-uns/','/kontakt/'];
+test('all pages have one primary heading and the same four menu destinations',()=>{
+  const targets=['/leistungen/','/maschinenpark/','/ueber-uns/','/kontakt/'];
   for(const [url,html] of pages){
     const menu=html.match(/<nav class="dock-nav"[\s\S]*?<\/nav>/)[0];
     assert.deepEqual(links(menu),targets,url);
@@ -44,18 +44,23 @@ test('both 3D entry points share one slider, one status and all four examples',(
     for(const token of ['id="engineering"','data-scene-seek','data-cad-status']){
       assert.equal(html.split(token).length,2,token);
     }
+    assert.doesNotMatch(html,/ax-explorer|data-part-button|data-part-text/);
     assert.equal(html.match(/data-case-button=/g)?.length,4);
     assert.equal(html.match(/data-stage-button=/g)?.length,7);
     assert.equal(html.match(/type="range"/g)?.length,1);
   }
 });
 
-test('profile navigation and station links always have a unique target',()=>{
+test('about page has two portrait timelines with five scroll-highlighted milestones each',()=>{
   const team=main('/ueber-uns/');
-  const anchors=links(team).filter(href=>href.startsWith('#'));
-  assert.equal(anchors.length,10);
-  assert.equal(new Set(anchors).size,anchors.length);
-  for(const hash of anchors)assert.equal(team.split('id="'+hash.slice(1)+'"').length,2,hash);
-  assert.equal(team.match(/class="milestone-list"/g)?.length,2);
+  const profiles=[...team.matchAll(/<section class="milestone-profile" aria-labelledby="([^"]+)">([\s\S]*?)<\/section>/g)];
+  assert.deepEqual(profiles.map(match=>match[1]),['alexander','sebestyen']);
+  for(const [,id,profile] of profiles){
+    assert.ok(profile.includes('<h2 id="'+id+'">'));
+    assert.match(profile,/<figure class="milestone-portrait"><img /);
+    const list=profile.match(/<ol class="milestone-list">([\s\S]*?)<\/ol>/)[1];
+    assert.equal(list.match(/<li>/g)?.length,5);
+  }
+  assert.match(team,/href="\/public\/milestones\.css/);
   assert.match(team,/src="\/public\/milestones\.js/);
 });

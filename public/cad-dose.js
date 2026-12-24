@@ -38,13 +38,6 @@ export const doseInfo = {
     ['Anlage übergeben', 'Wir sichern die Dosierzelle auf Transportkufen, richten sie beim Kunden ein und prüfen die Referenzpositionen mit leeren Trägern.', 'Die erste Charge kann auf dem Einschubwagen ankommen.', 'ÜBERGABE']
   ],
   cycle: names.map((name, i) => [name, cycleCopy[i], starts[i]]),
-  parts: {
-    gripper: ['Mischkopf und Düse', 'Der Mischkopf führt beide Komponenten zusammen. Die Düse legt die Raupe in der Nut ab.'],
-    fixture: ['Werkstückaufnahme', 'Die Aufnahme zentriert den Deckel. Die Verriegelung hält den Träger beim Dosieren fest.'],
-    sensor: ['Trägerabfrage', 'Der Sensor meldet einen eingelaufenen Träger an die Steuerung.'],
-    software: ['CNC-Steuerung', 'Deckelreferenz, Konturbahn und Materialfreigabe sind im Ablauf verknüpft.']
-  },
-  partNames: ['01 Mischkopf', '02 Aufnahme', '03 Sensor', '04 Steuerung'],
   done: ['Charge vollständig', 'Vier Deckel mit geschlossener Dichtungsraupe liegen waagerecht im Auslauf.']
 };
 
@@ -371,27 +364,11 @@ const wide = {camera:[4.12,3.8,5.75],target:[0,1.07,0]};
 const close = {camera:[.11,1.5,.51],target:[0,1.022,0]};
 const outfeed = {camera:[2.98,2.58,2.44],target:[1.58,.995,0]};
 const manualView = {camera:[-1.74,2.05,2.39],target:[0,1.09,0]};
-const detail = {
-  gripper:[.38,.42,.71],
-  fixture:[.52,.62,.9],
-  sensor:[-.6,.5,.75],
-  software:[.56,.54,1.10]
-};
 function viewBlend(a,b,f) {
   return {
     camera:V(...a.camera).lerp(V(...b.camera),f).toArray(),
     target:V(...a.target).lerp(V(...b.target),f).toArray()
   };
-}
-function inspectPart(id,s) {
-  if(!Object.hasOwn(detail,id)) return null;
-  const target = {
-    gripper:[s.tcp[0],s.tcp[1]+.135,s.tcp[2]],
-    fixture:[0,1.0,0],
-    sensor:[-.35,1.016,.291],
-    software:[.93,1.085,-.55]
-  }[id];
-  return {target,camera:V(...target).add(V(...detail[id])).toArray()};
 }
 
 function makeManual(g,m,poly) {
@@ -569,7 +546,6 @@ export function createDose(m) {
       const zoom = ramp(clock,2.5,4.0)*(1-ramp(clock,9.8,11.8));
       view=viewBlend(wide,close,zoom);
       view=viewBlend(view,outfeed,ramp(clock,47.9,49.5));
-      view=inspectPart(state.selectedPart,s)??view;
     }
     if(cell.group.visible)cell.apply(s,count,stage===6);
     return {...view,caption,phase,complete,signal};

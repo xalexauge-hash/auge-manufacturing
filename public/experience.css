@@ -17,7 +17,7 @@
   font:1rem/1.5 "Segoe UI",Arial,sans-serif;
 }
 .ax-experience [hidden],.ax-ready .ax-static,
-.ax-experience:not(.ax-ready) :is(.ax-playlist,.ax-modes,.ax-timeline,.ax-workspace,.ax-explorer){display:none}
+.ax-experience:not(.ax-ready) :is(.ax-playlist,.ax-modes,.ax-timeline,.ax-workspace){display:none}
 .ax-experience :is(h1,h2,h3,p){margin:0;color:inherit}
 .ax-heading{display:grid;grid-template-columns:1fr 1.4fr;align-items:center;gap:40px;margin-bottom:26px}
 .ax-heading #ax-title{
@@ -158,29 +158,12 @@
 .ax-cycle{border-bottom:1px solid var(--ax-rule)}
 .ax-cycle .ax-kicker{font-size:.88rem;align-self:center;color:var(--ax-dim)}
 .ax-cycle-buttons{gap:6px}
-.ax-cycle-buttons button,.ax-parts button{font-size:.84rem;padding:8px 10px}
-.ax-story [data-story-title],.ax-explorer :is(h2,h3){font-size:clamp(1.2rem,1.6vw,1.5rem);line-height:1.25;letter-spacing:-.02em}
-.ax-story p,.ax-explorer p{font-size:.96rem;max-width:80ch;color:#ccdae0}
+.ax-cycle-buttons button{font-size:.84rem;padding:8px 10px}
+.ax-story [data-story-title]{font-size:clamp(1.2rem,1.6vw,1.5rem);line-height:1.25;letter-spacing:-.02em}
+.ax-story p{font-size:.96rem;max-width:80ch;color:#ccdae0}
 .ax-result{grid-column:2}
 .ax-result span{font-size:.82rem;color:var(--ax-accent);margin-right:8px}
 .ax-result strong{font-weight:500;color:var(--ax-text)}
-.ax-explorer{display:grid;grid-template-columns:1fr 1fr;gap:22px 40px;padding-top:26px}
-.ax-parts{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.ax-part-story{
-  position:relative;
-  padding:10px 18px;
-  border-left:1px solid #98404b;
-  background:linear-gradient(100deg,#ff445310,transparent 90%);
-}
-.ax-part-story::before{
-  content:"";
-  position:absolute;
-  left:-2px;top:11px;width:3px;height:20px;
-  background:#ff606c;
-  box-shadow:0 0 10px #f62c42a6;
-}
-.ax-part-story [data-part-title]{color:#ff979d;font-weight:600}
-.ax-part-story p{margin-top:5px}
 .ax-contact{display:inline-flex;align-items:center;gap:16px;margin-top:30px;background:#af1f30;border:1px solid #e24c5a;border-radius:6px;padding:12px 20px;text-decoration:none;color:white;font-weight:600}
 .ax-contact:hover{filter:brightness(1.12);box-shadow:0 0 18px #ff304933}
 @media(min-width:901px) and (max-height:850px){.ax-cad-host{max-height:67vh}}
@@ -194,10 +177,9 @@
 @media(max-width:900px){
   .ax-cad-host{aspect-ratio:1.5}
   .ax-cad-toolbar>span{display:none}
-  .ax-parts{display:grid;grid-template-columns:1fr 1fr}
 }
 @media(max-width:700px){
-  .ax-heading,.ax-explorer{grid-template-columns:1fr;gap:12px}
+  .ax-heading{grid-template-columns:1fr;gap:12px}
   .ax-heading{margin-bottom:18px}
   .ax-heading p{font-size:.94rem}
   .ax-story,.ax-cycle{padding:15px}
@@ -219,7 +201,7 @@
   .ax-scene-top .ax-motion:enabled{padding:8px 6px}
   .ax-cad-toolbar input{flex:1 1 53%}
   .ax-cad-toolbar button{flex:auto;padding:8px}
-  .ax-cycle-buttons button,.ax-parts button{font-size:.8rem}
+  .ax-cycle-buttons button{font-size:.8rem}
 }
 @media(max-width:350px){
   .ax-stages button:nth-child(1),.ax-stages button:nth-child(3){flex-basis:25%}

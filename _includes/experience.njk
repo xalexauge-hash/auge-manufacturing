@@ -51,18 +51,6 @@
       <p class="ax-result"><span>Ergebnis</span> <strong data-story-result></strong></p>
     </div>
   </div>
-  <div class="ax-explorer">
-    <div>
-      <{{ subtitleTag }}>Komponenten</{{ subtitleTag }}>
-      <div class="ax-parts" role="group" aria-label="Komponente erkunden">
-        {% for key in ['gripper','fixture','sensor','software'] %}<button type="button" data-part-button="{{ key }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"></button>{% endfor %}
-      </div>
-    </div>
-    <div class="ax-part-story" aria-live="polite" aria-atomic="true">
-      <strong data-part-title></strong>
-      <p data-part-text></p>
-    </div>
-  </div>
   <p class="ax-static">Die Beispiele zeigen, wie Anlagen Bauteile prüfen, Kisten packen, Buchsen einpressen und Dichtungen auftragen. Für die interaktive Auswahl ist JavaScript erforderlich.</p>
   {% if standalone %}<a class="ax-contact" href="/kontakt/">Eigene Anwendung anfragen <span aria-hidden="true">↗</span></a>{% endif %}
 </section>
