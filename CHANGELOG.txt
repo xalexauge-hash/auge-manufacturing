@@ -392,3 +392,53 @@ In Chrome alle 32 Schritttasten bei 375 und 1280 px auf passende Markierung
 geprüft, Hinweise visuell verglichen, Ende-Taste und Loslassen außerhalb
 beider Zeitregler geprüft. 13 Seiten auf Links geprüft. Keine geänderten
 Körperbewegungen. Offen bleibt die Darstellung des Palettenwechsels.
+
+Runde 14 · Einschubwagen an Presse und Dosierportal · Basis 326d9b4
+
+Befund und Entscheidung
+Bei 03 und 04 beanspruchten flache Viererpaletten viel Stellfläche.
+Die Fahrt zur Zelle fehlte und die Anzeige meldete die letzte Ablage
+5,55 s zu früh. Der Referenzlauf wurde teilweise von der Startaufstellung
+überlagert. 20 Vorberichte und ein gemeinsamer Architekturentscheid.
+
+Änderung
+Zwei elektrisch angetriebene Wagen mit je vier Teleskoptabletts. Im Modell
+718 × 619 × 1.678 mm. Rund 60 % weniger reine Stellfläche als vorher,
+zusätzlich Platz für Dock, Anfahrt und 680 mm Auszug vorsehen. Der Antrieb
+ist eine illustrative Annahme. 01 und die Kistenlogistik von 02 bleiben
+unverändert. CAD und Konstruktion zeigen die Stationen, bei 04 führt das
+Schema exemplarisch einen Deckel durch den Prozess. In der Werkstatt wird
+das Kernmodul geprüft. Beim Kunden folgen Aufbau, leere Referenzfahrt und
+Bereitstellung der Wagen außerhalb der Zelle. Anlagenversand, Magazin,
+Werkstückträger und Wagen bleiben getrennt.
+
+Die Betriebscharge dauert im Beispiel 136 s. Erst andocken und verriegeln,
+dann vier Teile über vollständig ausgezogene Tabletts beladen. Nach dem
+Kernprozess rechts ablegen, entriegeln und beide Wagen ausfahren. Beim
+Zutritt stehen die Prozessachsen und Roboter. Die Lichtvorhänge zeigen Rot.
+Vier eingepresste Buchsen bzw. geschlossene Raupen fahren rechts ab.
+11 Sprungmarken je Anlage. Gleichlauf der Zeitregler, Tastaturpause,
+mobile Bedienflächen und Textansicht bei WebGL-Ausfall überarbeitet.
+
+Prüfung und Korrekturen
+20 Nachberichte. Unter anderem Dockfuß, Schieberabstand, Auflagen der
+Deckel, Kamera am Pressenpanel und Kontrast der Tabletts korrigiert.
+Dosierportal ab Konstruktionsbeginn sichtbar. Wartezeiten am Dock,
+Phasenschrift und doppelte Ansagen korrigiert und erneut geprüft.
+57 Tests bestanden, 13 HTML-Seiten geprüft. Im 10-ms-Raster 16 Transfers
+und acht Durchfahrten geprüft. Seitlich 362 mm frei je Durchfahrt.
+Werkzeugpunktfehler unter 0,001 mm. Alle 22 Sprungmarken der beiden Anlagen,
+Rücksprünge und Übereinstimmung von Deployment-Ende und Start kontrolliert.
+Chrome auf beiden Einstiegsseiten, 28 Entwicklungsphasen und 36 Schritte.
+576 Projektionsmessungen und Bildausschnitte bei 320, 375 und 768 px.
+Textansicht bei deaktiviertem WebGL, fehlendem Szenenmodul und temporärem
+Kontextverlust getestet. Ein Teil der Browsertests verwendete die lokalen
+Builddateien direkt, da die HTTP-Vorschau zeitweise nicht antwortete.
+
+Grenzen
+Vereinfachte Hüllkörper und Stichproben, gezielte Messungen der vorgesehenen
+Kontakte. Kein lückenloser Kollisionsnachweis, keine Prüfung von Haltekräften,
+Kippsicherheit oder Fertigungstoleranzen. Keine technische, ergonomische oder
+sicherheitstechnische Freigabe. Kein Leistungstest auf realen Mobilgeräten.
+Separate Befunde zu Handposen, Fußbewegungen, Navigation und Porträtgrößen
+bleiben offen. Kein produktives Deployment.

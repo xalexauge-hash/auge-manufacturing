@@ -13,12 +13,18 @@ const housingTop = housingBase + .108;
 const leadBottom = housingTop;
 const seatBottom = housingTop - .065;
 const sleeveHeight = .078;
-const feedZ = -.42;
+// Keep the sliding cassette behind the two rear frame uprights.
+const feedZ = -.437;
 const upperFace = 1.49;
 const contactFace = leadBottom + sleeveHeight;
 const seatFace = seatBottom + sleeveHeight;
 const servoMount = 1.82;
-const pusherTravel = .421;
+const magazinePitch = .18;
+const pusherHome = -.525;
+const sleeveRadius = .0582;
+const pusherTravel = -sleeveRadius - pusherHome;
+// The slide crosses the rear stops only after the magazine has indexed.
+const fedZ = fraction => Math.max(feedZ, pusherHome + fraction * pusherTravel + sleeveRadius);
 
 export const pressInfo = {
   label: 'Servopresse',
@@ -78,7 +84,7 @@ const housingEar = revolve([
   [.014, .027], [.012, .024], [.012, .003], [.014, 0]
 ]);
 const sleeveBody = revolve([
-  [.041, 0], [.054, 0], [.0582, .004], [.0582, .065], [.072, .065],
+  [.041, 0], [.054, 0], [sleeveRadius, .004], [sleeveRadius, .065], [.072, .065],
   [.074, .067], [.074, .075], [.071, .078], [.043, .078], [.04, .075],
   [.04, .003], [.041, 0]
 ]);
@@ -259,29 +265,35 @@ function feeder(parent, m) {
   const magazine = groupAt(group, 'indexing magazine');
   const guide = groupAt(group, 'bushing guide');
   for (const side of [-1, 1]) {
-    box(group, m.steel, .092 * side, leadBottom - .007, -.252, .025, .028, .316);
-    box(guide, m.satin, .064 * side, leadBottom - .013, -.247, .029, .026, .329);
-    box(guide, m.navy, .092 * side, leadBottom + .013, -.261, .022, .028, .325);
+    box(group, m.steel, .092 * side, leadBottom - .007, -.199, .025, .028, .21);
+    box(guide, m.satin, .064 * side, leadBottom - .013, -.21, .029, .026, .255);
+    box(guide, m.navy, .092 * side, leadBottom + .013, -.218, .022, .028, .239);
     fastener(group, m, .092 * side, leadBottom + .022, -.163, .006);
   }
-  box(group, m.steel, .14, leadBottom - .033, feedZ, 1.68, .028, .237);
+  box(group, m.steel, .45, leadBottom - .036, feedZ, 2.30, .028, .176);
+  for (const x of [-.61, .61, 1.51])
+    box(group, m.navy, x, (leadBottom - .05 + bed) / 2, feedZ, .09, leadBottom - .05 - bed, .16);
   box(magazine, m.satin, .257, leadBottom - .011, feedZ, .77, .022, .161);
   for (let i = 0; i < count; i++) {
-    const x = i * .18;
-    box(magazine, m.navy, x, leadBottom + .014, feedZ - .078, .157, .028, .022);
-    for (const dx of [-.078, .078])
-      box(magazine, m.navy, x + dx, leadBottom + .015, feedZ - .038, .012, .03, .057);
+    const x = i * magazinePitch;
+    for (const side of [-1, 1]) {
+      // A 70 mm slot between the stops clears the 50 mm pusher and both rods.
+      box(magazine, m.navy, x + side * .057, leadBottom + .014, feedZ - .063, .044, .028, .022);
+      box(magazine, m.navy, x + side * .078, leadBottom + .015, feedZ - .027, .012, .03, .05);
+    }
   }
-  chamferBox(group, m.navy, 0, leadBottom + .034, -.622, .153, .08, .177, .01);
+  chamferBox(group, m.navy, 0, leadBottom + .034, -.631, .153, .08, .123, .01);
+  box(group, m.steel, 0, (leadBottom - .006 + bed) / 2, -.62, .132, leadBottom - .006 - bed, .087);
   const pusher = groupAt(group, 'feed pusher');
-  chamferBox(pusher, m.steel, 0, leadBottom + .026, -.496, .115, .047, .035, .006);
-  const shafts = [-.037, .037].map(x => ({
-    x, position: rod(group, m.chrome, V(x, leadBottom + .031, -.632), V(x, leadBottom + .031, -.500), .009)
+  chamferBox(pusher, m.steel, 0, leadBottom + .026, pusherHome - .0175, .05, .047, .035, .006);
+  const guides = groupAt(group, 'pusher rods');
+  const shafts = [-.012, .012].map(x => ({
+    x, position: rod(guides, m.chrome, V(x, leadBottom + .031, -.632), V(x, leadBottom + .031, pusherHome - .03), .009)
   }));
   return {group, magazine, setTravel(amount) {
     pusher.position.z = amount;
     for (const {x, position} of shafts)
-      position(V(x, leadBottom + .031, -.632), V(x, leadBottom + .031, -.500 + amount));
+      position(V(x, leadBottom + .031, -.632), V(x, leadBottom + .031, pusherHome - .03 + amount));
   }};
 }
 
@@ -424,6 +436,8 @@ function stateAt(time) {
     active, complete: t >= batchEnd + 1.5};
 }
 
+export {stateAt as pressState};
+
 const wide = {camera: [3.18, 2.58, 4.62], target: [0, 1.14, -.045]};
 const detail = {camera: [1.01, 1.79, 1.91], target: [0, 1.233, -.055]};
 const exit = {camera: [2.91, 2.11, 3.2], target: [.49, 1.08, .035]};
@@ -500,7 +514,7 @@ export function createPress(m) {
     carrier.visible = true;
     carrier.position.x = units * pitch;
     jawPosition(clamp);
-    feed.magazine.position.x = -magazine * .18;
+    feed.magazine.position.x = -magazine * magazinePitch;
     feed.setTravel(push * pusherTravel);
     mechanics.plunger.setY(ramY, servoMount + .085);
     pieces.forEach(({part, bushing}, i) => {
@@ -508,9 +522,9 @@ export function createPress(m) {
       if (i < index || !motion.active) {
         bushing.position.set(part.position.x + carrier.position.x, seatBottom, 0);
       } else if (i === index) {
-        bushing.position.set((i - magazine) * .18, mix(leadBottom, seatBottom, seat), mix(feedZ, 0, feedTravel));
+        bushing.position.set((i - magazine) * magazinePitch, mix(leadBottom, seatBottom, seat), fedZ(feedTravel));
       } else {
-        bushing.position.set((i - magazine) * .18, leadBottom, feedZ);
+        bushing.position.set((i - magazine) * magazinePitch, leadBottom, feedZ);
       }
     });
     status(phase === 4 ? 1 : 2);
@@ -524,6 +538,8 @@ export function createPress(m) {
     return {...view, phase, complete, caption};
   }
   function trial(p) {
+    carrier.visible = true;
+    carrier.position.x = -3 * pitch + .15;
     const firstTravel = ramp(p, .11, .26) * (1 - ramp(p, .37, .48));
     const secondTravel = ramp(p, .55, .66);
     const seating = ramp(p, .66, .78);
@@ -534,7 +550,7 @@ export function createPress(m) {
     test.visible = true;
     test.position.x = ramp(p, .93, 1) * .49;
     referenceSleeve.visible = true;
-    referenceSleeve.position.set(test.position.x, mix(leadBottom, seatBottom, seating), mix(feedZ, 0, trialFeed));
+    referenceSleeve.position.set(test.position.x, mix(leadBottom, seatBottom, seating), fedZ(trialFeed));
     feed.setTravel(trialFeed * (1 - ramp(p, .13, .20)) * pusherTravel);
     const position = upperFace - (upperFace - contactFace - .062) * firstTravel
       - (upperFace - contactFace) * secondTravel - (contactFace - seatFace) * seating;
@@ -553,7 +569,6 @@ export function createPress(m) {
     return {...blend(wide, detail, close), caption, phase: 5, complete: false, signal: failed ? 'fault' : finished ? 'ok' : ''};
   }
   function update(state) {
-    pieces.forEach(({part},i)=>part.position.set(-(i+1)*pitch,housingBase,0));
     const development = state.mode === 'development';
     const step = development ? state.stage : -1;
     const p = THREE.MathUtils.clamp(state.stageProgress ?? 0, 0, 1);
@@ -566,11 +581,16 @@ export function createPress(m) {
     }
     panel.group.position.y = 1.38;
     shield.door.rotation.y = 0;
+    feed.magazine.visible = true;
     feed.magazine.position.x = 0;
     feed.setTravel(0);
     mechanics.plunger.setY(upperFace, servoMount + .085);
     test.position.x = 0;
-    pieces.forEach(({bushing}) => bushing.visible = false);
+    pieces.forEach(({part, bushing}, i) => {
+      part.visible = step === -1;
+      part.position.set(-(i+1)*pitch, housingBase, 0);
+      bushing.visible = false;
+    });
     jawPosition(0);
     panel.display(0, 0);
     status(-1);
@@ -599,29 +619,31 @@ export function createPress(m) {
     }
     if (step === 5) return trial(p);
     if (step === 6) {
-      if (p >= .72) {
-        const result = display(0);
-        const loaded = ramp(p, .72, .98);
-        carrier.position.x = mix(-.042, 0, loaded);
-        carrier.visible = true;
-        for (const {bushing} of pieces) bushing.visible = true;
-        mechanics.plunger.setY(upperFace - .155 * ramp(p, .72, .76) * (1 - ramp(p, .78, .84)),
-          servoMount + .085);
-        return {...result, caption: p < .85 ? 'Leerhub · Pressachse referenzieren' :
-          p < .98 ? 'Erste Charge am Einlauf bereitstellen' : 'Vier Gehäuse und vier Buchsen bereit',
-          phase: 6};
-      }
-      skid.visible = p > .12 && p < .64;
+      // The detachable cassette is supplied at the customer site, separately
+      // from the shipping skid. It slides into place before the dry stroke.
+      feed.magazine.visible = p >= .47;
+      feed.magazine.position.x = .9 * (1 - ramp(p, .64, .72));
+      pieces.forEach(({bushing}, i) => {
+        bushing.visible = feed.magazine.visible;
+        bushing.position.set(feed.magazine.position.x + i * magazinePitch, leadBottom, feedZ);
+      });
+      carrier.visible = true;
+      carrier.position.x = -3 * pitch + .15 * (1 - ramp(p, .72, .82));
+      mechanics.plunger.setY(upperFace - .155 * ramp(p, .72, .76) * (1 - ramp(p, .78, .84)),
+        servoMount + .085);
+      status(p < .72 ? -1 : p < .84 ? 1 : 2);
+      skid.visible = p >= .20 && p <= .58;
       machine.position.x = mix(0, -.67, ramp(p, .30, .47)) + .67 * ramp(p, .47, .60);
       skid.position.x = machine.position.x;
       machine.position.y = .2485 * ramp(p, .10, .20) * (1 - ramp(p, .58, .64));
-      worker.visible = p >= .63;
-      actor(ramp(p, .64, .69), 1);
-      const caption = p < .18 ? 'Leere Zelle für den Transport sichern' : p < .49 ? 'Auf Transportpalette zum Kunden' :
-        p < .64 ? 'Pressstation am Kundenstandort aufstellen' : 'Schutz und Referenzposition prüfen';
+      const caption = p < .20 ? 'Pressstation für den Transport anheben' : p < .47 ? 'Pressstation auf dem Transportgestell' :
+        p < .64 ? 'Pressstation beim Kunden aufstellen' : p < .72 ? 'Magazin mit vier Buchsen einschieben' :
+        p < .84 ? 'Leerhub · Pressachse und leere Träger referenzieren' : 'Vier Buchsen im Magazin · Träger leer';
       return {...wide, caption, phase: 6, complete: false};
     }
     if (step === 4) {
+      carrier.visible = p >= .32;
+      carrier.position.x = -3 * pitch + .15;
       const modules = [platen.group, mechanics.frame, feed.group, panel.group, shield.outer];
       modules.forEach((module, i) => {
         const start = .12 + i * .13;
@@ -658,8 +680,10 @@ export function createPress(m) {
     carrier.visible=true;
     carrier.position.x=(f.side<0?0:5*pitch)+f.travel;
     if(!f.side)carrier.position.x=stateAt(f.core).units*pitch;
+    if(f.side)status(f.access?0:2);
     pieces.forEach(({part,bushing},i)=>{
       const pos=f.parts[i];
+      part.visible=true;
       if(pos)part.position.set(pos.x-carrier.position.x,pos.y,pos.z);
       if(f.side>0)bushing.position.set(part.position.x+carrier.position.x,part.position.y+seatBottom-housingBase,part.position.z);
     });

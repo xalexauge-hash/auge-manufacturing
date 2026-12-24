@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {Box3, Vector3} from '../public/vendor/three.module.js';
 import {createMaterials} from '../public/cad-components.js';
 import {createPress, pressInfo} from '../public/cad-press.js';
+import {flowAt} from '../public/cad-flow.js';
 
 const near = (a, b, message) => assert.ok(Math.abs(a - b) < 1e-6, message ?? a + ' vs ' + b);
 const external = (scene, name) => scene.group.getObjectByName(name);
@@ -51,14 +52,82 @@ test('reference stroke fails without touching the bushing and the corrected stro
   assert.equal(bushing.visible, false);
 });
 
-test('deployment leaves the tray and magazine in their initial production positions', () => {
+test('only the customer receives a loaded cassette, followed by a dry stroke with empty carriers', () => {
   const scene = createPress(createMaterials());
-  const objects = ['four-part workpiece carrier', 'indexing magazine', 'press ram',
-    'production bushing 1', 'production bushing 4'].map(name => external(scene, name));
+  const carrier = external(scene, 'four-part workpiece carrier');
+  const magazine = external(scene, 'indexing magazine');
+  const ram = external(scene, 'press ram');
+  const housings = [1, 2, 3, 4].map(i => external(scene, 'production housing ' + i));
+  const bushings = [1, 2, 3, 4].map(i => external(scene, 'production bushing ' + i));
+  operation(scene, 49.5);
+  for (const direction of [1, -1]) {
+    for (let n = 0; n <= 100; n++) {
+      const p = (direction > 0 ? n : 100 - n) / 100;
+      development(scene, 6, p);
+      assert.equal(carrier.visible, true);
+      assert.equal(magazine.visible, p >= .47);
+      housings.forEach(part => assert.equal(part.visible, false));
+      bushings.forEach((bushing, i) => {
+        assert.equal(bushing.visible, magazine.visible);
+        near(bushing.position.x - magazine.position.x, i * .18);
+        near(bushing.position.y, 1.113);
+        near(bushing.position.z, -.437);
+      });
+      if (p <= .64) near(magazine.position.x, .9);
+      if (p >= .72) near(magazine.position.x, 0);
+      if (p <= .72 || p >= .84) near(ram.position.y, 1.49);
+      if (p === .77) near(ram.position.y, 1.335);
+      if (p >= .84) near(carrier.position.x, -3 * .34);
+    }
+  }
+});
+
+test('deployment matches the initial handling state after arbitrary seeks', () => {
+  const scene = createPress(createMaterials());
+  const snapshot = () => {
+    scene.transfer(flowAt('press', 0));
+    scene.group.updateMatrixWorld(true);
+    const visible = [];
+    scene.group.traverseVisible(object => {
+      if (object.isMesh) visible.push([object.id, object.material.id, object.matrixWorld.toArray()]);
+    });
+    return visible;
+  };
   development(scene, 6, 1);
-  const deployed = objects.map(object => [object.position.toArray(), object.visible]);
+  const deployed = snapshot();
+  operation(scene, 49.5);
+  development(scene, 4, .45);
   operation(scene, 0);
-  assert.deepEqual(objects.map(object => [object.position.toArray(), object.visible]), deployed);
+  assert.deepEqual(snapshot(), deployed);
+});
+
+test('pusher and rods clear the cassette throughout insertion, all three indexes and all four strokes', () => {
+  const scene = createPress(createMaterials());
+  const magazine = external(scene, 'indexing magazine');
+  const slide = external(scene, 'feed pusher');
+  const rods = external(scene, 'pusher rods');
+  const bushing = [1, 2, 3, 4].map(i => external(scene, 'production bushing ' + i));
+  const check = () => {
+    magazine.updateWorldMatrix(true, true);
+    const tip = new Box3().setFromObject(slide);
+    const shafts = new Box3().setFromObject(rods);
+    for (const obstacle of magazine.children) {
+      const bounds = new Box3().setFromObject(obstacle);
+      assert.ok(!tip.intersectsBox(bounds));
+      assert.ok(!shafts.intersectsBox(bounds));
+    }
+    return tip.max.z;
+  };
+  for (let n = 0; n <= 280; n++) {
+    development(scene, 6, .64 + .08 * n / 280);
+    check();
+  }
+  for (let n = 0; n < 4800; n++) {
+    operation(scene, n / 100);
+    const z = check();
+    const current = bushing[Math.floor(n / 1200)];
+    if (n % 1200 <= 450) near(current.position.z, Math.max(-.437, z + .0582));
+  }
 });
 
 test('operator hand targets stay within anatomical reach throughout manual pressing and the test', () => {

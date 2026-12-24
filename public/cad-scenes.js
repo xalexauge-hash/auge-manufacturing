@@ -228,14 +228,15 @@ export function createCadExperience(root){
       production.visible=false;
       truck(null);
       logistics(null);
-      guard(example,step===-1||(step===6&&p>=.72));
       const cell=cells.get(example);
       let view=cell.update(state);
+      guard(example,view.guard,view.access);
       if(example==='dose'&&step===1){
         if(!drawing){drawing=createDoseConcept(m);scene.add(drawing.group);}
         cell.group.visible=false;
         drawing.group.visible=true;
-        view={target:[0,1,0],camera:[2.4,4,5.6],caption:drawing.update(p)};
+        // Look over the racks at the extended trays and the sealing contour.
+        view={target:[0,1,1.26],camera:[.78,7.69,8.65],caption:drawing.update(p)};
       }
       const workshop=step>=3&&(step<6||p<.47);
       const overlay=root.querySelector('[data-shipment]');

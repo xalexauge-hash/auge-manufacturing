@@ -32,9 +32,9 @@ export const doseInfo = {
     ['Dosiervorgang auslegen', 'Wir legen Förderteilung, Arbeitsraum und die Lage der Deckelnut fest.', 'Werkstück und Anlage sind räumlich aufeinander abgestimmt.', 'KONZEPT'],
     ['Dichtkontur programmieren', 'Wir definieren Startpunkt, Düsenabstand und die geschlossene Kontur im CNC-Programm.', 'Der Mischkopf kann den vorgesehenen Weg abfahren.', 'KONSTRUKTION'],
     ['Aufnahme fräsen', 'Wir fertigen die Trägeraufnahme und bereiten die zugekauften Linearachsen vor.', 'Eigenfertigung und Zukaufteile stehen für die Montage bereit.', 'FERTIGUNG'],
-    ['Dosierzelle montieren', 'Wir montieren Transferband, Werkstückführung, Portal, Mischkopf und Schutzhaube.', 'Die Dosierzelle ist für den ersten Test eingerichtet.', 'MONTAGE'],
-    ['Trockenlauf und Musterauftrag', 'Wir erkennen den Versatz im Trockenlauf, korrigieren den Referenzpunkt und geben die Dosierung frei.', 'Die erste Dichtungsraupe folgt der Deckelnut.', 'ERPROBUNG'],
-    ['Anlage übergeben', 'Wir sichern die leere Zelle für den Transport, prüfen die Achsreferenz beim Kunden und führen die erste Charge zu.', 'Die Anlage ist referenziert. Vier Deckel stehen am Einlauf bereit.', 'ÜBERGABE']
+    ['Dosierzelle montieren', 'Wir montieren Transferband, Werkstückführung, Portal, Mischkopf und Schutzhaube.', 'Das Kernmodul ist für den ersten Test eingerichtet.', 'MONTAGE'],
+    ['Trockenlauf und Musterauftrag', 'Im Trockenlauf erkennen wir den Versatz und korrigieren den Referenzpunkt vor dem Dosieren.', 'Die erste Dichtungsraupe folgt der Deckelnut.', 'ERPROBUNG'],
+    ['Anlage übergeben', 'Wir sichern die Dosierzelle auf Transportkufen, richten sie beim Kunden ein und prüfen die Referenzpositionen mit leeren Trägern.', 'Die erste Charge kann auf dem Einschubwagen ankommen.', 'ÜBERGABE']
   ],
   cycle: names.map((name, i) => [name, cycleCopy[i], starts[i]]),
   parts: {
@@ -263,6 +263,7 @@ function makeCell(parent,m,poly,gasket) {
   const beacon = mount(housing,new THREE.Group(),.57,2.12,-.47);
   cylinder(beacon,m.dark,0,.021,0,.029,.042);
   const beaconLens = cylinder(beacon,m.green,0,.062,0,.026,.041);
+  beaconLens.name='Signalleuchte der Dosierzelle';
   cylinder(beacon,m.black,0,.087,0,.027,.009);
 
   const control = cabinet(m);
@@ -284,26 +285,35 @@ function makeCell(parent,m,poly,gasket) {
   const trays = Array.from({length:4},(_,i) => {
     const tray = mount(g,new THREE.Group());
     tray.name = 'Werkstückträger '+(i+1);
-    chamferBox(tray,m.navy,0,.0085,0,.47,.017,.399,.008);
+    chamferBox(tray,m.navy,0,.0045,0,.47,.009,.399,.004);
     const plate = fixturePlate(tray,m);
-    plate.position.y=.017;
+    plate.name = 'Deckelaufnahme';
+    plate.position.y=.009;
     plate.scale.set(1.02,1,1);
+    // Four 8 mm pads support the cover clear of the mounting screws.
+    for (const x of [-.155,.155]) for (const z of [-.07,.07])
+      chamferBox(plate,m.plastic,x,.020,z,.048,.008,.035,.002);
     const piece = cover(tray,m,poly,gasket);
+    piece.group.name = 'Deckel '+(i+1);
     piece.group.position.y=lidY-beltY;
-    for(const x of [-.18,.18]) for(const z of [-.177,.177])
-      chamferBox(tray,m.steel,x,.028,z,.051,.035,.021,.005);
+    for(const x of [-.18,.18]) for(const z of [-.190,.190])
+      chamferBox(tray,m.steel,x,.027,z,.051,.036,.018,.004);
     return {tray,piece};
   });
 
-  const transport = mount(g,new THREE.Group());
+  // The machine ships on skids. A separate cross member supports the
+  // cabinet and material supply behind the conveyor, outside its footprint.
+  const skid = mount(parent,new THREE.Group());
+  skid.name = 'Transportkufen der Dosierzelle';
   for(const x of [-4.47,-2.23,0,2.23,4.47]) {
-    chamferBox(transport,m.wood,x,.06,0,.18,.12,1.46,.01);
+    chamferBox(skid,m.wood,x,.06,0,.18,.12,1.46,.01);
     for(const z of [-.69,.67]) for(const d of [-.054,.054])
-      fastener(transport,m,x+d,.124,z,.009);
+      fastener(skid,m,x+d,.124,z,.009);
   }
   for(const z of [-.28,.28])
-    chamferBox(transport,m.woodLight,0,.148,z,9.34,.056,.16,.007);
-  const skid = mount(parent,new THREE.Group()); skid.add(transport);
+    chamferBox(skid,m.woodLight,0,.148,z,9.34,.056,.16,.007);
+  for(const x of [-.74,1.11]) chamferBox(skid,m.wood,x,.06,-.55,.18,.12,1.18,.01);
+  chamferBox(skid,m.woodLight,.19,.148,-.825,2.32,.056,.53,.007);
 
   function setTool(tcp, lock, dispensing, fault, ready, connected) {
     const [x,y,z] = tcp;
@@ -315,10 +325,11 @@ function makeCell(parent,m,poly,gasket) {
     lamp.material = fault ? m.red : ready ? m.green : m.display;
     beaconLens.material = fault ? m.red : dispensing ? m.green : m.amber;
   }
-  function apply(s, count=4) {
+  function apply(s, count=4, empty=false) {
     belt.animate(0,[s.travel]);
     setTool(s.tcp,s.lock,s.dispensing,s.fault,s.lock > 0,portal.visible && supply.visible);
     trays.forEach(({tray,piece},i)=>{
+      piece.group.visible=!empty;
       piece.group.position.set(0,lidY-beltY,0);
       tray.position.set(s.pieces[i].x,beltY+.003,0);
       tray.visible=i<count;
@@ -342,12 +353,15 @@ function makeCell(parent,m,poly,gasket) {
   }
   function transfer(f){
     const s=doseState(f.core);
+    if(f.side)beaconLens.material=f.access?m.red:m.green;
     belt.animate(0,[s.travel+f.travel]);
     trays.forEach(({tray,piece},i)=>{
       tray.visible=true;
+      piece.group.visible=true;
       tray.position.x=s.pieces[i].x+f.travel;
       const pos=f.parts[i];
       if(pos)piece.group.position.copy(pos).sub(tray.position);
+      else piece.group.position.set(0,lidY-beltY,0);
     });
   }
   return {group:g,apply,assemble,locate,skid,transfer};
@@ -493,7 +507,7 @@ export function createDose(m) {
     cell.group.visible=stage!==0&&stage!==3;
     cell.skid.visible=false;
     cell.locate(0,0);
-    cell.assemble(stage===1?.56:stage===2?.35+.65*p:stage===4?p:1,stage===4);
+    cell.assemble(stage===1?.56:stage===2?.56+.44*p:stage===4?p:1,stage===4);
     let s = doseState(0),phase=0,complete=false,caption='',view=wide,count=0;
     let signal='';
     if(stage===0){
@@ -522,24 +536,22 @@ export function createDose(m) {
       signal=s.fault?'fault':p>.53?'ok':'';
       caption=p<.15?'Musterdeckel positionieren':p<.34?'Trockenlauf · Mischkopf über der Kontur':p<.49?'Stopp · Referenzpunkt um 45 mm versetzt':p<.54?'Werkstückreferenz korrigieren':p<.63?'Mischkopf auf Arbeitsabstand absenken':p<.94?'Musterraupe in der Deckelnut dosieren':'Muster · Geschlossene Dichtungsraupe';
     }else if(stage===6){
-      const inTransport=p>=.11&&p<.55;
-      cell.skid.visible=inTransport;
-      const shift=p<.47?-1.5*ramp(p,.18,.44):1.5*(1-ramp(p,.49,.56));
-      cell.locate(shift,.176*ramp(p,.035,.13)*(1-ramp(p,.51,.55)));
+      count=4;
+      cell.skid.visible=p>=.13&&p<.52;
+      const shift=p<.47?-1.5*ramp(p,.18,.44):1.5*(1-ramp(p,.48,.52));
+      cell.locate(shift,.176*ramp(p,.035,.13)*(1-ramp(p,.52,.55)));
       view={camera:[wide.camera[0]+shift,wide.camera[1],wide.camera[2]],target:[shift,1.15,0]};
-      caption=p<.11?'Dosierzelle leeren und Leitungen sichern':p<.47?'Dosierzelle auf Transportkufen sichern':p<.55?'Dosierzelle beim Kunden aufstellen':'Achsreferenz prüfen und Deckel bereitstellen';
-      if(p>=.55){
-        const home=ramp(p,.55,.64)-ramp(p,.64,.76);
-        s.tcp[0]-=.17*home;
-        s.tcp[2]-=.08*home;
-        if(p>=.76){
-          count=4;
-          const feed=ramp(p,.76,.98);
-          s.pieces.forEach(piece=>piece.x-=.14*(1-feed));
-          s.travel=-.14*(1-feed);
-          caption=p<.98?'Vier Deckel am Einlauf bereitstellen':'Anlage betriebsbereit · Vier Deckel am Einlauf';
-        }
-      }
+      caption=p<.13?'Leere Dosierzelle für den Transport anheben':
+        p<.47?'Dosierzelle auf Transportkufen versenden':
+        p<.55?'Dosierzelle beim Kunden aufstellen':
+        p<.72?'Transferband ausrichten und Leitungen anschließen':
+        p<.84?'Portal referenzieren und leere Träger zum Einlauf fahren':
+        'Referenzfahrt beendet · Vier leere Träger am Einlauf';
+      const home=ramp(p,.72,.78)-ramp(p,.78,.84);
+      s.tcp[0]-=.17*home;
+      s.tcp[2]-=.08*home;
+      s.travel=-3*pitch*ramp(p,.72,.84);
+      s.pieces.forEach(piece=>piece.x+=s.travel);
     }else{
       const clock = time;
       s=doseState(clock);
@@ -552,7 +564,7 @@ export function createDose(m) {
       view=viewBlend(view,outfeed,ramp(clock,47.9,49.5));
       view=inspectPart(state.selectedPart,s)??view;
     }
-    if(cell.group.visible)cell.apply(s,count);
+    if(cell.group.visible)cell.apply(s,count,stage===6);
     return {...view,caption,phase,complete,signal};
   }
   update({mode:'operation',time:0});

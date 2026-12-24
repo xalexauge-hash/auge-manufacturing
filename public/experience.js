@@ -1,8 +1,13 @@
-import {lineInfo} from './cad-flow.js';
+import {lineInfo,textState} from './cad-flow.js';
 import {pressInfo} from './cad-press.js';
 import {doseInfo} from './cad-dose.js';
-import {createCadExperience} from './cad-scenes.js';
-import {CART_DURATION,LINE_DURATION,MANUAL_PACK_DURATION,PACK_DEPLOYMENT} from './cad-timeline.js';
+import {cartState,lineCycle,CART_DURATION,LINE_DURATION,MANUAL_PACK_DURATION,PACK_DEPLOYMENT} from './cad-timeline.js';
+
+// Keep the project descriptions and timelines available if the renderer fails to load.
+const {createCadExperience}=await import('./cad-scenes.js').catch(error=>{
+  console.warn('3D-Modul nicht verfügbar',error);
+  return {};
+});
   const inspectionStages = [
     ['Wie läuft die Prüfung heute ab?', 'Ein Mitarbeiter bringt vier Tabletts mit je vier Gehäusen zum Prüfplatz. Sein Kollege nimmt ein Tablett heraus, prüft das Bohrbild unter der Lupe und trägt das Ergebnis auf dem Prüfblatt und am PC ein.', 'Für jedes Gehäuse wiederholen sich Entnahme, Sichtprüfung und Ablage. Die Ergebnisse werden zweimal erfasst.', 'ANFORDERUNG'],
     ['Ein neuer Wagen für die Prüfzelle.', 'Für dieses Projekt haben wir einen eigenen IoT-Wagen entwickelt. Ein Mikrocontroller im Wagen steuert den Teleskophub. So erreicht jedes Tablett dieselbe Übergabehöhe und die Zelle kann es direkt einziehen.', 'Ein Stationslayout mit eindeutigen Übergaben.', 'KONZEPT'],
@@ -28,8 +33,6 @@ import {CART_DURATION,LINE_DURATION,MANUAL_PACK_DURATION,PACK_DEPLOYMENT} from '
     ['Was passiert, wenn die Freigabe fehlt?', 'Die Kiste steht am Anschlag, doch die Lichtschranke erkennt sie nicht. Der Roboter wartet. Wir versetzen den Sensor an die Halteposition und prüfen, ob Befüllung und Palettierung anschließend durchlaufen.', 'Die Befüllung startet erst, wenn die Kiste erkannt wird.', 'INBETRIEBNAHME'],
     ['Von Riedering in Ihre Produktion.', 'Wir transportieren Förderstrecken, Roboter und Steuerung in einzelnen Modulen. Bei Ihnen verbinden wir die Anlage mit der vorhandenen Kennzeichnungsmaschine. Im Probelauf prüfen wir, ob der Roboter jedes Gehäuse im Takt der Maschine übernimmt.', 'Nach dem Probelauf vor Ort folgen Abnahme und Einweisung.', 'DEPLOYMENT']
   ];
-  const inspectionLabels=['Bauteil bereit · Eingangstablett','Greifer geschlossen · Teil wird übernommen','Teil in der Aufnahme · Greifer zieht zurück','Optische Prüfung · Teil liegt ruhig in der Aufnahme','Gutteil übernehmen und zur Ablage führen'];
-  const packagingLabels=['Kistenstapel bereitstellen und unten zuführen','Eine Kiste vereinzeln, aufrichten und nach oben übergeben','Leere Kiste zur Befüllstation fördern','Vier Fertigteile nacheinander in die Kiste einlegen','Volle Kiste zur Palettierstation fördern','Volle Kiste übernehmen und auf der Palette absetzen'];
   const operationCopy={
     inspection:[['IoT-Wagen andocken','Eine Fachkraft dockt den von AUGÉ entwickelten IoT-Wagen an. Die Zelle zieht das erste Tablett ein.'],['Greifen und transportieren','Die Greiferbacken schließen. Das Teil wird übernommen und zur Prüfaufnahme geführt.'],['Positionieren','Das Teil wird in der Aufnahme abgelegt. Der Roboter zieht sich aus dem Prüfbereich zurück.'],['Prüfen','Das Werkstück liegt ruhig. Die Kamera erfasst das vorgesehene Merkmal.'],['Ablegen','Der Roboter legt das Gehäuse an seinen ursprünglichen Platz zurück. Die Steuerung speichert das Ergebnis mit Tablettnummer und Position.'],['Der Mikrocontroller steuert den Hub.', 'Sobald das geprüfte Tablett zurück im Wagen ist, hebt der Teleskopantrieb den Stapel um eine Ebene. Das nächste Tablett steht jetzt auf Greifhöhe.'],['Wagen wechseln','Nach vier Tabletts gibt die Zelle den Wagen frei. Eine Fachkraft holt die geprüften Teile ab und bringt die nächste Charge.']],
     packaging:[['Kistenstapel zuführen','Eine Fachkraft bringt eine Palette mit vier Stapeln zu je drei Faltkisten. Sie setzt die Stapel nacheinander auf das untere Förderband. Oben läuft die Verpackung mit dem bisherigen Vorrat weiter.'],['Kiste aufrichten','Roboter 01 nimmt die oberste gefaltete Kiste, richtet sie auf und setzt sie auf der oberen Förderebene ab.'],['Zur Befüllung fördern','Die leere Kiste fährt auf der oberen Ebene zur zweiten Station und wird dort angehalten.'],['Kiste befüllen','Die Kennzeichnungsmaschine liefert alle 4,5 Sekunden ein Gehäuse. Roboter 02 greift jedes Teil am Bandende und legt es in die Kiste. Gleichzeitig richtet Roboter 01 die nächste Kiste auf.'],['Volle Kiste freigeben','Nach dem vierten Teil gibt die Steuerung die Kiste frei. Sie fährt zur Palettierstation.'],['Palettieren','Roboter 03 hebt die volle Kiste vom oberen Band und setzt sie auf der Palette ab. Nach drei Lagen mit je vier Kisten fährt er in Parkposition.'],['Palette abholen','Die Schutzzäune begrenzen die Zelle. Sobald der Hubwagen den Lichtvorhang unterbricht, sperrt die Steuerung die Bewegung des Palettierroboters. Der Roboter bleibt während der Abholung gestoppt. Die nächste volle Kiste wartet währenddessen auf dem Band. Erst nach dem Palettenwechsel und der Freigabe greift der Palettierer wieder zu.']]
@@ -62,7 +65,14 @@ import {CART_DURATION,LINE_DURATION,MANUAL_PACK_DURATION,PACK_DEPLOYMENT} from '
   const playlist=Object.keys(projects);
   document.querySelectorAll('[data-experience]').forEach(root=>{
     const q=s=>root.querySelector(s),all=s=>[...root.querySelectorAll(s)];
-    const reduced=matchMedia('(prefers-reduced-motion: reduce)'),viewer=createCadExperience(root);
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+    const host=q('[data-cad-host]'),canvas=q('[data-cad-canvas]');
+    // Reveal the viewport before measuring it for the first 3D frame.
+    root.classList.add('ax-ready');
+    let viewer;
+    try {viewer=createCadExperience?.(root);}
+    catch(error){console.warn('3D-Ansicht nicht verfügbar',error);}
+    if(!viewer)host.classList.add('cad-unavailable');
     const motion=q('[data-motion]'),stageButtons=all('[data-stage-button]'),cycleButtons=all('[data-cycle]'),partButtons=all('[data-part-button]');
     let currentCase='inspection',mode='development',stage=0,elapsed=0,lastTime=0,lastPhase=-1,visible=false,paused=reduced.matches,raf=0,speed=1,lastRender=0;
     let durations,starts,developmentTime;
@@ -70,6 +80,11 @@ import {CART_DURATION,LINE_DURATION,MANUAL_PACK_DURATION,PACK_DEPLOYMENT} from '
     const project=()=>projects[currentCase];
     const operationDuration=()=>project().duration;
     const setText=(s,v)=>{const el=q(s);if(el.textContent!==v)el.textContent=v;};
+    function operationText(){
+      if(currentCase==='inspection')return cartState(elapsed);
+      if(currentCase==='packaging')return lineCycle(elapsed);
+      return textState(currentCase,elapsed);
+    }
     function updateMotion(){
       root.dataset.paused=String(paused||reduced.matches);
       motion.textContent=reduced.matches?'Reduzierte Bewegung aktiv':paused?'Animation fortsetzen':'Animation pausieren';
@@ -78,7 +93,11 @@ import {CART_DURATION,LINE_DURATION,MANUAL_PACK_DURATION,PACK_DEPLOYMENT} from '
         paused?'Pausiert · Mit „Animation fortsetzen“ weiter':'Automatischer Wechsel nach vollständiger Charge');
     }
     function render(){
-      const state=viewer.update({example:currentCase,mode,stage,time:elapsed,stageProgress:mode==='development'?(elapsed-starts[stage])/durations[stage]:1,selectedPart:root.dataset.selectedPart});
+      const textOnly=host.classList.contains('cad-unavailable');
+      const state=textOnly
+        ? (mode==='operation'?operationText():null)
+        : viewer.update({example:currentCase,mode,stage,time:elapsed,stageProgress:mode==='development'?(elapsed-starts[stage])/durations[stage]:1,selectedPart:root.dataset.selectedPart});
+      if(textOnly)setText('[data-cad-status]',state?.caption??project().stages[stage][2]);
       const seek=q('[data-scene-seek]');
       seek.max=mode==='development'?durations[stage]:operationDuration();
       seek.value=mode==='development'?elapsed-starts[stage]:elapsed;
@@ -95,7 +114,14 @@ import {CART_DURATION,LINE_DURATION,MANUAL_PACK_DURATION,PACK_DEPLOYMENT} from '
           lastPhase=state.complete?-2:state.phase;
         }
       }
-      q('[data-cycle-scrub]').max=operationDuration();q('[data-cycle-scrub]').value=mode==='operation'?elapsed:0;setText('[data-cycle-time]',`${Math.floor(mode==='operation'?elapsed:0)} / ${operationDuration()} s`);
+      const title=q('[data-story-title]').textContent,caption=q('[data-cad-status]').textContent;
+      const description=caption.startsWith(title)?caption:title+' · '+caption;
+      if(canvas.getAttribute('aria-label')!==description)canvas.setAttribute('aria-label',description);
+      // Announce deliberate navigation, never the running animation's individual frames.
+      if(paused)setText('[data-announcement]',description);
+      const cycleSeek=q('[data-cycle-scrub]');
+      cycleSeek.max=operationDuration();cycleSeek.value=mode==='operation'?elapsed:0;
+      setText('[data-cycle-time]',Math.floor(cycleSeek.value)+' / '+cycleSeek.max+' s');
       const total=developmentTime+operationDuration(),done=mode==='development'?elapsed:developmentTime+elapsed;q('[data-timeline]').style.transform=`scaleX(${done/total})`;
     }
     function showStage(index){
@@ -111,7 +137,7 @@ import {CART_DURATION,LINE_DURATION,MANUAL_PACK_DURATION,PACK_DEPLOYMENT} from '
       durations=projects[next].durations;
       starts=durations.map((_,i)=>durations.slice(0,i).reduce((a,b)=>a+b,0));
       developmentTime=starts.at(-1)+durations.at(-1);
-      currentCase=next;root.dataset.case=next;viewer.reset();
+      currentCase=next;root.dataset.case=next;viewer?.reset();
       all('[data-case-button]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.caseButton===next)));
       const names=project().partNames;partButtons.forEach((b,i)=>{b.textContent=names[i];b.setAttribute('aria-pressed',String(i===0));});
       const entry=project().parts.gripper;setText('[data-part-title]',entry[0]);setText('[data-part-text]',entry[1]);setText('[data-part-question]',entry[2]);
@@ -129,13 +155,23 @@ import {CART_DURATION,LINE_DURATION,MANUAL_PACK_DURATION,PACK_DEPLOYMENT} from '
     }
     function pause(){paused=true;stop();updateMotion();}
     function resume(){paused=reduced.matches;updateMotion();run();}
-    stageButtons.forEach(b=>b.addEventListener('click',()=>{const i=Number(b.dataset.stageButton);if(mode!=='development')setMode('development');elapsed=starts[i]+(reduced.matches?durations[i]*.7:0);showStage(i);render();if(!reduced.matches)resume();}));
+    // Keyboard and assistive activation have detail 0 and preserve a manual pause.
+    function navigate(event){
+      if(event.detail>0)resume();
+    }
+    stageButtons.forEach(b=>b.addEventListener('click',event=>{
+      const i=Number(b.dataset.stageButton);
+      if(mode!=='development')setMode('development');
+      elapsed=starts[i]+(reduced.matches?durations[i]*.7:0);
+      showStage(i);render();navigate(event);
+    }));
     cycleButtons.forEach((b,i)=>b.addEventListener('click',()=>{
       if(b.hidden)return;
       pause();
       setMode('operation',project().times?.[i]??project().cycle[i][2]);
     }));
-    all('[data-case-button]').forEach(b=>b.addEventListener('click',()=>{setCase(b.dataset.caseButton);resume();}));all('[data-mode-button]').forEach(b=>b.addEventListener('click',()=>{setMode(b.dataset.modeButton);resume();}));
+    all('[data-case-button]').forEach(b=>b.addEventListener('click',event=>{setCase(b.dataset.caseButton);navigate(event);}));
+    all('[data-mode-button]').forEach(b=>b.addEventListener('click',event=>{setMode(b.dataset.modeButton);navigate(event);}));
     partButtons.forEach(button=>button.addEventListener('click',()=>{pause();if(mode!=='operation')setMode('operation');root.dataset.selectedPart=button.dataset.partButton;partButtons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));const entry=project().parts[button.dataset.partButton];setText('[data-part-title]',entry[0]);setText('[data-part-text]',entry[1]);setText('[data-part-question]',entry[2]);render();}));
     [stageButtons,cycleButtons,partButtons,all('[data-case-button]'),all('[data-mode-button]')].forEach(buttons=>buttons.forEach(b=>b.addEventListener('keydown',e=>{const available=buttons.filter(x=>!x.hidden),i=available.indexOf(b);let next;if(e.key==='ArrowRight'||e.key==='ArrowDown')next=(i+1)%available.length;if(e.key==='ArrowLeft'||e.key==='ArrowUp')next=(i-1+available.length)%available.length;if(e.key==='Home')next=0;if(e.key==='End')next=available.length-1;if(next!==undefined){e.preventDefault();available[next].focus();available[next].click();}})));
     function bindSeek(slider,cycle){
@@ -165,8 +201,10 @@ import {CART_DURATION,LINE_DURATION,MANUAL_PACK_DURATION,PACK_DEPLOYMENT} from '
     }
     bindSeek(q('[data-scene-seek]'),false);
     bindSeek(q('[data-cycle-scrub]'),true);
-    q('[data-speed]').addEventListener('click',()=>{speed=speed===1?2:1;q('[data-speed]').textContent=`Tempo ${speed}×`;});q('[data-view-reset]').addEventListener('click',()=>{delete root.dataset.selectedPart;viewer.reset();render();});
+    q('[data-speed]').addEventListener('click',()=>{speed=speed===1?2:1;q('[data-speed]').textContent=`Tempo ${speed}×`;});q('[data-view-reset]').addEventListener('click',()=>{delete root.dataset.selectedPart;viewer?.reset();render();});
+    canvas.addEventListener('webglcontextlost',render);
+    canvas.addEventListener('webglcontextrestored',render);
     motion.hidden=false;motion.addEventListener('click',()=>paused?resume():pause());reduced.addEventListener('change',()=>{if(reduced.matches)pause();updateMotion();});document.addEventListener('visibilitychange',()=>document.hidden?stop():run());
     if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;root.classList.toggle('ax-offscreen',!visible);if(visible)run();else stop();},{threshold:.08}).observe(q('[data-cad-host]'));else visible=true;
-    root.classList.add('ax-ready');setCase('inspection');updateMotion();run();
+    setCase('inspection');updateMotion();run();
   });

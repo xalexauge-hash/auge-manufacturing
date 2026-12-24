@@ -131,7 +131,6 @@ function interfaceMap(){
   return canvasMap(1600,900,c=>{
     c.fillStyle='#172c38';c.fillRect(0,0,1600,900);
     c.fillStyle='#284655';c.fillRect(0,84,312,776);
-    c.fillStyle='#cbecf7';c.font='bold 23px Arial';c.fillText('BAUGRUPPEN',28,145);
     c.fillStyle='#a5c5ce';c.font='20px monospace';c.fillText('X    Y    Z                 Perspektive     /     mm',940,887);
     c.fillStyle='#406170';c.fillRect(27,163,258,2);
   });
@@ -172,14 +171,14 @@ export function createDesk(renderer,m){
   const focus=point();
   let last='';
   const models={
-    press:['Einpressstation','Grundgestell','Linearführung','Aufnahme','Pressenrahmen','Servoantrieb','Pressdorn','Magazin','Steuerung'],
-    dose:['Dichtungsauftrag','Grundgestell','Linearführung','Aufnahme','Portal','Linearachsen','Mischkopf','Sensorik','Steuerung']
+    press:['Einpressstation','Einschubwagen','Roboter','Grundgestell','Linearführung','Aufnahme','Pressenrahmen','Servoantrieb','Pressdorn','Magazin','Steuerung'],
+    dose:['Dichtungsauftrag','Einschubwagen','Roboter','Grundgestell','Linearführung','Aufnahme','Portal','Linearachsen','Mischkopf','Sensorik','Steuerung']
   };
   return (scene,camera,step,p,inspect,example,center)=>{
     const concept=step===1,schematic=concept&&example==='dose';
-    const entries=schematic?['Beladen','Zuführen','Positionieren','Dosierbahn','Ausfördern','Entladen']:example?models[example].slice(1):layers[inspect?0:1];
+    const entries=schematic?['Rohteilwagen','Zuführen','Positionieren','Dosierbahn','Ausfördern','Fertigteilwagen']:example?models[example].slice(1):layers[inspect?0:1];
     const cursor=concept ? .48+p*(entries.length-.48)/.7 : p*entries.length/.95;
-    const index=schematic?[0,.16,.32,.42,.70,.86].findLastIndex(t=>p>=t):Math.min(entries.length-1,Math.floor(cursor));
+    const index=schematic?[0,.16,.32,.42,.70,.84].findLastIndex(t=>p>=t):Math.min(entries.length-1,Math.floor(cursor));
     const key=[step,inspect,index,example].join('/');
     if(key!==last){
       last=key;
@@ -191,6 +190,9 @@ export function createDesk(renderer,m){
       c.fillText(example?models[example][0]:inspect?'Gehäuseprüfung':'Verpackungslinie',536,54);
       c.fillStyle='#c1d9e3';c.font='25px monospace';
       c.fillText(concept?'CAD   /   Layout':'CAD   /   3D-Modell',1249,53);
+      c.fillStyle='#284655';c.fillRect(0,84,312,79);
+      c.fillStyle='#cbecf7';c.font='bold 23px Arial';
+      c.fillText(schematic?'MATERIALFLUSS':'BAUGRUPPEN',28,145);
       c.fillStyle='#284655';c.fillRect(0,170,312,690);
       entries.forEach((name,i)=>{
         const y=212+63*i;
@@ -200,7 +202,7 @@ export function createDesk(renderer,m){
         c.strokeStyle='#9fbac4';c.lineWidth=2;c.strokeRect(29,y-15,17,17);
         if(i<=index){c.fillStyle='#8ef4d4';c.fillRect(32,y-12,11,11);}
       });
-      if(concept){
+      if(concept&&example!=='press'){
         c.fillStyle='#edffff';c.font='25px Arial';
         c.fillText('Materialfluss',61,822);
         c.fillStyle='#ff7777';c.fillRect(23,810,29,5);
@@ -212,7 +214,10 @@ export function createDesk(renderer,m){
     focus.set(...(center??(inspect?[0,1.83,0]:[0,1,-1.2])));
     view.copy(camera);
     view.aspect=target.width/target.height;
-    view.position.sub(focus).normalize().multiplyScalar(example==='press'?4.6:example==='dose'?7.3:inspect?9.72:12.35).add(focus);
+    // Include both racks down to their wheels. The dose schematic uses a
+    // shorter conveyor than the construction drawing and a steeper angle.
+    const distance=example==='press'?7.7:schematic?8.95:example==='dose'?9.95:inspect?9.72:12.35;
+    view.position.sub(focus).normalize().multiplyScalar(distance).add(focus);
     if(inspect)view.position.y-=.19;
     view.updateProjectionMatrix();
     room.environment=scene.environment;room.environmentIntensity=.68;

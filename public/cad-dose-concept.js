@@ -1,4 +1,5 @@
 import * as T from './vendor/three.module.js';
+import {createRack, dockZ, rackSlot} from './cad-rack.js';
 
 const v = (...p) => new T.Vector3(...p);
 const ease = T.MathUtils.smoothstep;
@@ -12,9 +13,6 @@ const halfTurn = Math.PI;
 export function createDoseConcept(m) {
   const group = new T.Group();
   group.name = 'Dichtungsauftrag · Funktionsschema';
-  // Centre the asymmetrical floor plan in the shared desk viewport.
-  group.position.set(-.37,.42,-.32);
-  group.scale.setScalar(.95);
   const cube = new T.BoxGeometry(), outline = new T.EdgesGeometry(cube);
   const materials = new Map();
   function ink(color, line = false) {
@@ -82,7 +80,8 @@ export function createDoseConcept(m) {
   const carrier = layer(group,0,.94,0);
   block(carrier,0,.018,0,.47,.036,.399,blue);
   const lid = layer(group);
-  block(lid,0,.01,0,.402,.02,.302,paper);
+  lid.name = 'Musterdeckel';
+  block(lid,0,.009,0,.402,.018,.302,paper);
   const path = new T.Path();
   path.moveTo(0,.122);
   for (let i=0;i<4;i++) {
@@ -105,7 +104,7 @@ export function createDoseConcept(m) {
   // The tool and both drawings share one arc-length parametrisation.
   const detail = layer(group);
   const sketch = layer(detail,.54,.54,1.44);
-  sketch.rotation.set(1.11,.405,0,'YXZ');
+  sketch.rotation.set(T.MathUtils.degToRad(48),T.MathUtils.degToRad(6),0,'YXZ');
   sketch.scale.setScalar(3.9);
   block(sketch,0,.009,0,.402,.02,.302,paper);
   add(sketch,new T.Line(groove,ink(blue,true)));
@@ -117,11 +116,8 @@ export function createDoseConcept(m) {
   line(detail,[[0,1.004,.16],[0,1.004,.49],[.46,1.07,1.18]],blue);
   joint(detail,.025,seal).position.set(0,1.004,.16);
 
-  const station = 2.48, pallet = 2.70, palletTop = .24, trayTop = .976;
+  const station = 2.48, trayTop = .976, high = 1.68;
   for (const sign of [-1,1]) {
-    const table = layer(group,sign*pallet,0,1.56);
-    block(table,0,palletTop-.035,0,.75,.07,.63);
-    for (const x of [-.29,0,.29]) block(table,x,.085,0,.11,.17,.62,tint);
     // Load and discharge paths are references on the transfer plane.
     for (let i=0;i<3;i++) {
       const x=sign*(.64+i*.62);
@@ -130,32 +126,56 @@ export function createDoseConcept(m) {
         block(belt,x+.21,.943,side*.034,.134,.006,.024,flow,null).rotation.y=side*.57;
     }
   }
+  // One representative lid in the top drawer. Use the same telescoping
+  // mechanisms and contact coordinates as the full batch on the shop floor.
+  const level = 3;
+  const rackMaterials = {...m,
+    navy:ink(blue), dark:ink(blue), black:ink(blue), rubber:ink(blue),
+    steel:ink(fine), aluminum:ink(paper), plastic:ink(paper), bright:ink(paper),
+    satin:ink(tint), chrome:ink(tint), crate:ink(fine), green:ink(seal), amber:ink(flow)
+  };
   function handlingRobot(side) {
+    const rack = createRack(group,rackMaterials,'dose',side);
+    rack.group.traverse(mesh=>{
+      if (mesh.isInstancedMesh && mesh.instanceColor) mesh.material=ink(0xffffff);
+    });
+    const pickup = rackSlot('dose',side,level,dockZ,1);
+    const nest = v(side*station,trayTop,0);
     const base=layer(group,side*3.46,0,.84);
     block(base,0,.49,0,.34,.98,.34,tint);
     block(base,0,.037,0,.46,.074,.46);
     block(base,0,1.085,0,.24,.21,.24);
-    const shoulder=v(0,1.2,0), up=v(0,1,0), elbow=v(), wrist=v(), direction=v();
+    const shoulder=v(0,.59+.91*.6,0), up=v(0,1,0), elbow=v(), wrist=v(), direction=v();
     joint(base,.139).position.copy(shoulder);
     const hinge=joint(base,.109), bearing=joint(base,.086);
-    const length=.91;
-    const upper=block(base,0,0,0,.138,length,.138);
-    const lower=block(base,0,0,0,.104,length,.104);
+    const a=1.05*.91, b=.95*.91;
+    const upper=block(base,0,0,0,.138,a,.138);
+    const lower=block(base,0,0,0,.104,b,.104);
     const gripper=layer(base);
-    block(gripper,0,.158,0,.061,.14,.061,blue);
-    block(gripper,0,.079,0,.266,.036,.096,tint);
-    for(const x of [-.107,.107]) block(gripper,x,.04,0,.05,.04,.05,seal);
+    gripper.name=side<0?'Belader · Sauger':'Entlader · Sauger';
+    block(gripper,0,.191,0,.061,.2,.061,blue);
+    block(gripper,0,.076,0,.23,.036,.14,tint);
+    for(const x of [-.077,.077]) for(const z of [-.044,.044])
+      block(gripper,x,.038,z,.05,.04,.05,seal);
     function connect(body,a,b) {
       body.position.lerpVectors(a,b,.5);
       body.quaternion.setFromUnitVectors(up,direction.subVectors(b,a).normalize());
     }
-    return (reach,height)=>{
-      gripper.position.set(side*(mix(pallet,station,reach)-3.46),height,1.56*(1-reach)-.84);
-      wrist.copy(gripper.position).y+=.223;
+    // The discharge mirrors the loading path. Extend first, lift clear
+    // before slewing, and clear the carrier before the conveyor indexes.
+    return t=>{
+      const draw=ease(t,0,.022)-ease(t,.065,.112);
+      rack.update({side,i:level,z:dockZ,draw,access:false,lock:1});
+      const reach=ease(t,.063,.102);
+      const height=high-(high-pickup.y)*(ease(t,.022,.04)-ease(t,.04,.063))
+        -(high-trayTop)*(ease(t,.102,.13)-ease(t,.13,.16));
+      gripper.position.lerpVectors(pickup,nest,reach).setY(height).sub(base.position);
+      wrist.copy(gripper.position).y+=.018+.31*.91;
       const r=Math.hypot(wrist.x,wrist.z), dy=wrist.y-shoulder.y;
       const d=Math.hypot(r,dy);
-      const k=Math.sqrt(length*length-d*d/4)/d;
-      elbow.lerpVectors(shoulder,wrist,.5);
+      const along=(a*a-b*b+d*d)/(2*d);
+      const k=Math.sqrt(a*a-along*along)/d;
+      elbow.lerpVectors(shoulder,wrist,along/d);
       elbow.x-=wrist.x*dy*k/r;
       elbow.z-=wrist.z*dy*k/r;
       elbow.y+=r*k;
@@ -163,21 +183,17 @@ export function createDoseConcept(m) {
       connect(lower,elbow,wrist);
       hinge.position.copy(elbow);
       bearing.position.copy(wrist);
+      if(t<=.04)return rackSlot('dose',side,level,dockZ,draw);
       return gripper.position.clone().add(base.position);
     };
   }
   const load=handlingRobot(-1), unload=handlingRobot(1);
   function update(p) {
-    const incoming=ease(p,.04,.115), outgoing=ease(p,.895,.956);
-    const left=load(incoming,mix(palletTop,1.32,ease(p,.003,.04))
-      -(1.32-trayTop)*(ease(p,.115,.145)-ease(p,.145,.16)));
-    const right=unload(1-outgoing,1.32-(1.32-trayTop)*(ease(p,.84,.86)-ease(p,.86,.895))
-      -(1.32-palletTop)*(ease(p,.956,.985)-.24*ease(p,.985,1)));
+    const left=load(p), right=unload(1-p);
     carrier.position.x=station*(ease(p,.16,.32)+ease(p,.70,.84)-1);
-    if (p<.145) lid.position.copy(left);
-    else if (p<.86) lid.position.set(carrier.position.x,trayTop,0);
-    else if (p<.985) lid.position.copy(right);
-    else lid.position.set(pallet,palletTop,1.56);
+    if (p<.13) lid.position.copy(left);
+    else if (p<.87) lid.position.set(carrier.position.x,trayTop,0);
+    else lid.position.copy(right);
 
     const locked=ease(p,.32,.366)-ease(p,.672,.70);
     jaws.forEach((jaw,i)=>jaw.position.z=(i?1:-1)*(.272-.0295*locked));
@@ -192,12 +208,15 @@ export function createDoseConcept(m) {
     detail.visible=p>=.32&&p<.70;
     cursor.position.copy(tip);
     cross.position.copy(tip).y+=.014;
-    return p<.16?'Roboter legt den Deckel auf den Werkstückträger':
+    return p<.04?'Oberes Tablett des Rohteilwagens ausfahren':
+      p<.16?'Roboter legt den Deckel auf den Werkstückträger':
       p<.32?'Transferband führt den Deckel zum Dosierportal':
       p<.42?'Träger verriegeln und Düse zur Nut führen':
       p<.65?'Dichtungsraupe entlang der Deckelnut auftragen':
       p<.70?'Naht schließen und Werkstück freigeben':
-      p<.86?'Deckel zur Entnahme fördern':'Roboter legt den fertigen Deckel waagerecht ab';
+      p<.84?'Deckel zur Entnahme fördern':
+      p<.96?'Roboter legt den Deckel auf das obere Tablett des Fertigteilwagens':
+      'Tablett mit abgedichtetem Deckel einziehen';
   }
   update(0);
   return {group,update};

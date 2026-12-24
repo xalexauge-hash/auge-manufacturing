@@ -1,4 +1,5 @@
 import * as T from './vendor/three.module.js';
+import {rackX} from './cad-rack.js';
 
 // Welded mesh on four independently fading sides. An external camera sees
 // the far guard in full and the near side as an outline of the enclosure.
@@ -18,7 +19,7 @@ export function createGuard(scene,m){
   beams.opacity=.32;
   for(const name of ['inspection','packaging','press','dose']){
     const cell=new T.Group();scene.add(cell);cells[name]=cell;cell.visible=false;
-    const transfer=name==='press'||name==='dose',dock=name==='dose'?2.70:1.86;
+    const transfer=name==='press'||name==='dose';
     const edge=name==='dose'?5.15:3.88;
     const pack=name==='packaging',left=transfer?-edge:pack?-5.1:-2.02,right=transfer?edge:pack?4.92:2.06;
     const back=transfer?-1.95:pack?-2.86:-1.64,front=transfer?2.56:pack?2.3:1.6;
@@ -94,6 +95,7 @@ export function createGuard(scene,m){
     }
     side('z',back,-1,pack?[[left,-.6],[-.6,.6,'feed'],[.6,right]]:[[left,right]]);
     if(transfer){
+      const dock=rackX(name);
       side('z',front,1,[[left,-dock-.79],[-dock-.79,-dock+.79,'curtain'],[-dock+.79,-.56],[-.56,.56,'door'],[.56,dock-.79],[dock-.79,dock+.79,'curtain'],[dock+.79,right]]);
       for(const x of [left,right])side('x',x,Math.sign(x),[[back,front]]);
       continue;
@@ -113,8 +115,9 @@ export function createGuard(scene,m){
       for(const f of finishes)f.opacity=.97-.86*near;
     }
   };
-  return (example,visible,access)=>{
+  return (example,visible=false,access=false)=>{
     for(const [name,cell] of Object.entries(cells))cell.visible=visible&&name===example;
     light.color.set(access?0xff2b21:0x45efab);
+    beams.color.copy(light.color);
   };
 }

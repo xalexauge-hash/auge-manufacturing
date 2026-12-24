@@ -1,10 +1,20 @@
-import {Box3} from '../public/vendor/three.module.js';
+import {Box3, Vector3} from '../public/vendor/three.module.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createMaterials} from '../public/cad-components.js';
 import {createDose, doseInfo, doseState} from '../public/cad-dose.js';
 
-test('four equally spaced deckels pass the station and remain in the horizontal outfeed', () => {
+test('the dispensing portal is visible throughout CAD programming', () => {
+  const scene=createDose(createMaterials());
+  const nozzle=scene.group.getObjectByName('Dosierdüse');
+  assert.ok(nozzle);
+  for(let n=0;n<=100;n++){
+    scene.update({mode:'development',stage:2,stageProgress:n/100});
+    for(let node=nozzle;node;node=node.parent)assert.ok(node.visible,'hidden at '+n+'%');
+  }
+});
+
+test('four equally spaced covers pass the station and remain in the horizontal outfeed', () => {
   const pitch = .62;
   for (let i=0;i<4;i++) {
     const indexTime = i * 12;
@@ -26,6 +36,19 @@ test('four equally spaced deckels pass the station and remain in the horizontal 
   assert.deepEqual(end.pieces,doseState(doseInfo.duration).pieces);
   assert.deepEqual(end.pieces.map(p=>p.bead),[1,1,1,1]);
   assert.ok(end.pieces.every(p=>p.x>=pitch-1e-9));
+});
+
+test('each cover rests on the carrier face without interference from mounting hardware', () => {
+  const scene=createDose(createMaterials());
+  scene.group.updateMatrixWorld(true);
+  for(let i=1;i<=4;i++){
+    const tray=scene.group.getObjectByName('Werkstückträger '+i);
+    const lid=scene.group.getObjectByName('Deckel '+i);
+    const bottom=new Box3().setFromObject(lid).min.y;
+    assert.ok(Math.abs(bottom-.976)<1e-6);
+    const plate=new Box3().setFromObject(tray.getObjectByName('Deckelaufnahme'));
+    assert.ok(Math.abs(bottom-plate.max.y)<1e-6);
+  }
 });
 
 test('the dispensing head returns to its starting point along a fixed contour', () => {
@@ -52,19 +75,59 @@ test('dry run flags offset before applying foam and scene updates are seekable',
   assert.equal(experience.group.getObjectByName('Werkstückträger 4').visible,true);
 });
 
-test('deployment leaves the empty line referenced and four blank covers at the operation start', () => {
-  const experience=createDose(createMaterials());
-  function snapshot() {
-    return Array.from({length:4},(_,i)=>{
-      const tray = experience.group.getObjectByName('Werkstückträger '+(i+1));
-      return [tray.visible,tray.position.toArray(),tray.children[2].children.at(-1).visible];
-    });
+test('deployment transports the machine on skids and references empty carriers before handoff', () => {
+  const m=createMaterials(),experience=createDose(m);
+  const find=name=>experience.group.getObjectByName(name);
+  const at=obj=>obj.getWorldPosition(new Vector3());
+  const deploy=stageProgress=>experience.update({mode:'development',stage:6,stageProgress});
+  const trays=Array.from({length:4},(_,i)=>find('Werkstückträger '+(i+1)));
+  const covers=Array.from({length:4},(_,i)=>find('Deckel '+(i+1)));
+  const skids=find('Transportkufen der Dosierzelle');
+  const machine=find('Dosierzelle');
+  const head=find('Dosierdüse');
+  const offBelt=[.62,.91,1.20,1.49].map(y=>new Vector3(-2.70,y,3.50));
+  const initial={core:0,side:-1,access:true,travel:-3*.62,parts:offBelt};
+  const beacon=find('Signalleuchte der Dosierzelle');
+  const snapshot=()=>[...trays,...covers,head].map(obj=>[obj.visible,...at(obj).toArray()]);
+  experience.update({mode:'operation',time:49.5});
+  for(let n=0;n<=100;n++){
+    const p=n/100;
+    assert.equal(deploy(p).complete,false);
+    assert.equal(skids.visible,p>=.13&&p<.52);
+    if(skids.visible){
+      assert.equal(skids.position.x,machine.position.x);
+      assert.ok(Math.abs(new Box3().setFromObject(skids).max.y-machine.position.y)<1e-6);
+    }
+    for(let i=0;i<4;i++){
+      assert.equal(trays[i].visible,true);
+      assert.equal(covers[i].visible,false);
+      assert.equal(covers[i].children.at(-1).visible,false);
+      if(p<=.72) assert.ok(Math.abs(trays[i].position.x+.62*(i+1))<1e-8);
+      if(p>=.84) assert.ok(Math.abs(trays[i].position.x+.62*(i+4))<1e-8);
+    }
+    if(p===.78) assert.ok(at(head).x<-.4);
+    if(p>=.84){
+      assert.deepEqual(at(head).toArray(),doseState(0).tcp);
+      const positions=trays.map(at);
+      experience.transfer(initial);
+      assert.equal(beacon.material,m.red);
+      assert.deepEqual(trays.map(at),positions);
+      covers.forEach((cover,i)=>{
+        assert.ok(cover.visible);
+        assert.ok(at(cover).distanceTo(offBelt[i])<1e-8);
+      });
+    }
   }
-  const delivery=experience.update({mode:'development',stage:6,stageProgress:1});
   const delivered=snapshot();
-  assert.equal(delivery.complete,false);
-  assert.ok(delivered.every(([visible,,bead])=>visible&&!bead));
   experience.update({mode:'operation',time:0});
+  experience.transfer(initial);
+  assert.deepEqual(snapshot(),delivered);
+  experience.transfer({...initial,access:false});
+  assert.equal(beacon.material,m.green);
+  deploy(.839);
+  assert.ok(covers.every(cover=>!cover.visible));
+  deploy(.84);
+  experience.transfer(initial);
   assert.deepEqual(snapshot(),delivered);
 });
 

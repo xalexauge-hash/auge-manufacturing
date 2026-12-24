@@ -23,3 +23,31 @@
 .ax-workspace{display:block}.ax-cad-host{position:relative;width:100%;aspect-ratio:16/9;background:#dfe5e7;min-height:360px;overflow:hidden}.ax-cad-host canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}.ax-cad-host canvas:active{cursor:grabbing}.ax-scene-top{position:relative;inset:auto;padding:16px 20px;background:#14242d;flex-wrap:wrap}.ax-scene-bottom{position:relative;inset:auto;padding:12px 20px;background:#14242d}.ax-cad-toolbar{display:flex;align-items:center;gap:14px;padding:10px 20px;background:#e8edef;color:#3a515d;font-size:12px;flex-wrap:wrap}.ax-cad-toolbar button{background:transparent;color:#263f4b;border:1px solid #8ca1ab;padding:8px 12px}.ax-cad-toolbar span{margin-right:auto}.ax-cad-status{margin:0!important;padding:12px 20px;background:#223b46;color:#ecf7f5;font:13px Consolas,monospace}.ax-info{min-height:0;border-left:0;border-top:1px solid #34424b;display:grid;grid-template-columns:1fr 1.5fr;gap:12px 40px;padding:28px}.ax-info>[data-mode-label]{grid-column:1}.ax-stages{grid-column:1;align-content:start;align-self:start;margin:0}.ax-story{grid-column:2;grid-row:1/4;min-height:0}.ax-contact{grid-column:1;margin-top:15px;align-self:end}.ax-result{margin-bottom:0}.ax-experience[data-mode=development][data-stage="6"] .ax-viewport:after{display:none}.cad-unavailable canvas{display:none}.cad-unavailable{min-height:150px;aspect-ratio:auto}.ax-experience:not(.ax-ready) .ax-cad-toolbar{display:none}@media(max-width:720px){.ax-cad-host{aspect-ratio:4/3;min-height:300px}.ax-info{display:flex;padding:22px}.ax-story{min-height:0}.ax-cad-toolbar{gap:8px;padding:10px 12px;font-size:11px}.ax-cad-toolbar button{padding:8px}.ax-cad-status{font-size:11px;padding:12px}.ax-scene-top{padding:12px}.ax-scene-bottom{padding:12px}}
 
 .ax-batch-seek{grid-column:1/-1;display:flex;align-items:center;gap:18px;color:#c9dce4;font-size:12px}.ax-batch-seek input{flex:1;min-width:50px;accent-color:#dc6356}.ax-batch-seek output{min-width:75px;text-align:right}.ax-experience:not(.ax-ready) .ax-batch-seek{display:none}
+
+.ax-announcement{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.ax-experience:not(.ax-ready) .ax-viewport :is(.ax-cad-host,.ax-stages){display:none}
+.ax-text-only,.cad-unavailable .ax-site,.cad-unavailable .ax-shipment,
+.cad-unavailable+.ax-cad-toolbar>span,.cad-unavailable+.ax-cad-toolbar [data-view-reset]{display:none}
+.ax-viewport .ax-cad-host.cad-unavailable{min-height:0;aspect-ratio:auto}
+.cad-unavailable .ax-text-only{display:block;color:#223b46;margin:0;padding:16px 20px;font-size:1rem}
+.ax-experience input:focus-visible{outline:3px solid #ffb5a7;outline-offset:2px}
+.ax-cad-toolbar :is(input,button):focus-visible{outline-color:#a52d2f}
+.ax-viewport .ax-stages button:focus-visible{outline-offset:-3px}
+.ax-viewport .ax-stages button[aria-pressed=true]:focus-visible{outline-color:#a52d2f}
+.ax-experience .ax-motion,.ax-cad-toolbar button,.ax-viewport .ax-stages button,
+.ax-experience input[type=range]{min-height:44px}
+.ax-experience .ax-motion{font-size:12px!important}
+.ax-viewport .ax-scene-bottom,.ax-experience .ax-viewport .ax-scene-top,
+.ax-viewport .ax-cad-toolbar,.ax-experience .ax-autoplay-label{font-size:12px}
+.ax-viewport .ax-scene-bottom{flex-wrap:wrap}
+.ax-cycle-buttons button{max-width:100%;overflow-wrap:anywhere}
+@media(max-width:768px){
+  .ax-experience .ax-viewport .ax-stages button{font-size:12px}
+  .ax-experience .ax-viewport .ax-stages button span,.ax-viewport .ax-site{font-size:12px}
+}
+@media(max-width:560px){
+  .ax-experience .ax-viewport .ax-stages button{flex:1 1 32%}
+  .ax-viewport .ax-scene-bottom{gap:4px 12px}
+  .ax-viewport .ax-cad-toolbar input{flex:1 1 55%}
+  .ax-batch-seek{flex-wrap:wrap}
+}
