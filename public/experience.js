@@ -54,7 +54,7 @@ import {CART_DURATION,LINE_DURATION,MANUAL_PACK_DURATION,PACK_DEPLOYMENT} from '
       label:'VERPACKUNGSLINIE / 4 TEILE JE KISTE',parts:packagingParts,
       partNames:['01 Greifer','02 Fördertechnik','03 Sensorik','04 Steuerung'],
       cycle:operationCopy.packaging,labels:['Anliefern','Aufrichten','Fördern','Befüllen','Weiterfördern','Palettieren','Abholen'],
-      times:[3.25,27,36.16,46,53,57,69.5],
+      times:[3.25,27,36.16,51.8,53,57,69.5],
       done:['Palette voll. Das Band läuft weiter.','Zwölf Kisten mit 48 Gehäusen stehen auf der neuen Palette. Die nächste Kiste wird bereits befüllt.']
     },
     press:lineInfo(pressInfo,'press'),dose:lineInfo(doseInfo,'dose')
@@ -70,7 +70,13 @@ import {CART_DURATION,LINE_DURATION,MANUAL_PACK_DURATION,PACK_DEPLOYMENT} from '
     const project=()=>projects[currentCase];
     const operationDuration=()=>project().duration;
     const setText=(s,v)=>{const el=q(s);if(el.textContent!==v)el.textContent=v;};
-    function updateMotion(){root.dataset.paused=String(paused||reduced.matches);motion.textContent=reduced.matches?'Reduzierte Bewegung aktiv':paused?'Animation fortsetzen':'Animation pausieren';motion.disabled=reduced.matches;}
+    function updateMotion(){
+      root.dataset.paused=String(paused||reduced.matches);
+      motion.textContent=reduced.matches?'Reduzierte Bewegung aktiv':paused?'Animation fortsetzen':'Animation pausieren';
+      motion.disabled=reduced.matches;
+      setText('.ax-autoplay-label',reduced.matches?'Schritte oder Zeitpunkt manuell wählen':
+        paused?'Pausiert · Mit „Animation fortsetzen“ weiter':'Automatischer Wechsel nach vollständiger Charge');
+    }
     function render(){
       const state=viewer.update({example:currentCase,mode,stage,time:elapsed,stageProgress:mode==='development'?(elapsed-starts[stage])/durations[stage]:1,selectedPart:root.dataset.selectedPart});
       const seek=q('[data-scene-seek]');
@@ -121,8 +127,8 @@ import {CART_DURATION,LINE_DURATION,MANUAL_PACK_DURATION,PACK_DEPLOYMENT} from '
       else if(elapsed>=operationDuration())setCase(playlist[(playlist.indexOf(currentCase)+1)%playlist.length]);
       if(now-lastRender>32){render();lastRender=now;}run();
     }
-    function pause(){paused=true;stop();updateMotion();setText('.ax-autoplay-label','Manuelle Ansicht · Fortsetzen startet den Ablauf');}
-    function resume(){paused=false;updateMotion();setText('.ax-autoplay-label','Automatischer Wechsel nach vollständiger Charge');run();}
+    function pause(){paused=true;stop();updateMotion();}
+    function resume(){paused=reduced.matches;updateMotion();run();}
     stageButtons.forEach(b=>b.addEventListener('click',()=>{const i=Number(b.dataset.stageButton);if(mode!=='development')setMode('development');elapsed=starts[i]+(reduced.matches?durations[i]*.7:0);showStage(i);render();if(!reduced.matches)resume();}));
     cycleButtons.forEach((b,i)=>b.addEventListener('click',()=>{
       if(b.hidden)return;
@@ -154,7 +160,7 @@ import {CART_DURATION,LINE_DURATION,MANUAL_PACK_DURATION,PACK_DEPLOYMENT} from '
         elapsed=(mode==='development'?starts[stage]:0)+value;
         lastPhase=-1;
         render();
-        if(pointer===null)resume();
+        // Keyboard seeking respects a manual pause. Pointer release resumes above.
       });
     }
     bindSeek(q('[data-scene-seek]'),false);

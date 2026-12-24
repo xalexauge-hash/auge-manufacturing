@@ -406,7 +406,8 @@ function componentBench(parent, m) {
 function stateAt(time) {
   const t = THREE.MathUtils.clamp(time, 0, pressInfo.duration);
   const index = Math.min(count - 1, Math.floor(t / cycleTime));
-  const local = Math.min(cycleTime, t - cycleTime * index);
+  // Removing the loading lead-in can put an exact jump just below its phase boundary.
+  const local = Math.min(cycleTime, Math.round((t - cycleTime * index) * 1e9) / 1e9);
   const phase = pressInfo.cycle.findLastIndex(([, , start]) => start <= local);
   const active = t < batchEnd;
   const pressed = active ? index + Number(local >= 8.5) : count;

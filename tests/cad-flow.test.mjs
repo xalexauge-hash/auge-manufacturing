@@ -2,11 +2,18 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Vector3} from '../public/vendor/three.module.js';
 import {createMaterials} from '../public/cad-components.js';
-import {createPress} from '../public/cad-press.js';
-import {createDose} from '../public/cad-dose.js';
-import {flowAt,withHandling,total} from '../public/cad-flow.js';
+import {createPress,pressInfo} from '../public/cad-press.js';
+import {createDose,doseInfo} from '../public/cad-dose.js';
+import {lineInfo,flowAt,withHandling,total} from '../public/cad-flow.js';
 
 for(const [id,create] of [['press',createPress],['dose',createDose]]){
+  test(id+' · every cycle shortcut lands on its named step',()=>{
+    const m=createMaterials(),scene=withHandling(m,id,create(m));
+    const {cycle}=lineInfo(id==='press'?pressInfo:doseInfo,id);
+    cycle.forEach(([name,,time],i)=>{
+      assert.equal(scene.update({mode:'operation',time}).phase,i,name);
+    });
+  });
   test(id+' · continuous pallet transfers, no reach clipping or loss of finished parts',()=>{
     const m=createMaterials(),scene=withHandling(m,id,create(m));
     const find=name=>scene.group.getObjectByName(name);

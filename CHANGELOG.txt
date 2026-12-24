@@ -378,3 +378,17 @@ vier Projektwechsel bei 375 und 1280 Pixeln, Links auf 13 Seiten geprüft.
 Keine vollständige Kollisionsprüfung, keine ergonomische oder technische
 Freigabe. Der gezeigte Zyklus beginnt und endet mit bereitgestellten Paletten.
 Ein Zutritt zum Palettenwechsel mit Stopp ist noch nicht animiert.
+
+Runde 13 · Navigation im Funktionsablauf · Basis 3a85e2d
+
+Bei „Buchse zuführen“ blieb „Spannen“ markiert. „Befüllen“ zeigte
+„Aufrichten“. Zeitgrenze der Presse auf Nanosekunden gerundet, Sprungmarke
+der Verpackung auf die sichtbare Teileablage gesetzt. Bei reduzierter
+Bewegung verweist der Hinweis jetzt auf manuelle Auswahl. Bei Tastaturwahl
+bleibt eine gesetzte Pause bestehen. Loslassen der Maus startet wie gewünscht.
+
+51 Tests bestanden, darunter alle 18 Sprungmarken der neuen Anlagen.
+In Chrome alle 32 Schritttasten bei 375 und 1280 px auf passende Markierung
+geprüft, Hinweise visuell verglichen, Ende-Taste und Loslassen außerhalb
+beider Zeitregler geprüft. 13 Seiten auf Links geprüft. Keine geänderten
+Körperbewegungen. Offen bleibt die Darstellung des Palettenwechsels.
