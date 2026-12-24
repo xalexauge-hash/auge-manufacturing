@@ -5,7 +5,7 @@ seo:
   title: "Maschinenpark | Kondia A10 | AUGÉ Manufacturing"
   description: "Die beiden CNC-Fräszentren von AUGÉ Manufacturing im Vergleich. Karina hat einen Tellerwechsler mit 22 Plätzen, Katrina einen Revolverwechsler mit 24 Plätzen."
 ---
-<link rel="stylesheet" href="/public/machines.css?v=r15">
+<link rel="stylesheet" href="/public/machines.css?v=r5">
 <section class="page-header machine-heading">
   <h1>Maschinenpark</h1>
   <p>Beide CNC-Fräszentren vom Typ <span id="machine-model">Kondia A10</span> arbeiten mit drei Achsen.</p>
@@ -24,7 +24,11 @@ seo:
       <strong>Katrina</strong><span><span data-changer>Revolverwechsler</span><span data-capacity>24 Werkzeugplätze</span></span>
     </button>
   </div>
-  {% set details = {workspace: "Arbeitsraum", spindle: "Spindel", tools: "Werkzeugwechsler", coolant: "Kühlmitteldüsen"} %}
+  <div class="vacuum-info" data-spec="vacuum">
+    <dl><dt>Vakuumspannplatte</dt><dd>Vakuumpumpe BUSCH R5</dd></dl>
+    <p>Die Pumpe erzeugt den Unterdruck, der flache Werkstücke auf Karinas großer Rasterplatte hält.</p>
+  </div>
+  {% set details = {workspace: "Arbeitsraum", spindle: "Spindel", tools: "Werkzeugwechsler", coolant: "Kühlmitteldüsen", vacuum: "Vakuumspannplatte"} %}
   <div class="machine-explorer" hidden>
     <div class="machine-stage">
       <canvas id="machine-canvas" role="img" aria-label="Schematische Ansicht des Fräszentrums" aria-describedby="machine-caption-name"></canvas>
@@ -56,4 +60,4 @@ seo:
   <p>Wir konstruieren mit Inventor 2026 Professional und programmieren die Bearbeitung mit Inventor CAM Ultimate. Anhand Ihrer Zeichnung stimmen wir ab, welche Maße, Toleranzen und Oberflächen wir prüfen.</p>
   <a href="/leistungen/cnc/">CNC-Fräsen <span aria-hidden="true">→</span></a>
 </section>
-<script src="/public/machines.js?v=r15" defer></script>
+<script src="/public/machines.js?v=r5" defer></script>

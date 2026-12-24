@@ -3,12 +3,12 @@ import {chamferBox,createMaterials} from './cad-components.js';
 
 // The model uses centimetre-sized drawing units. Keep the same orthographic
 // transform as the HTML pins and the no-WebGL canvas.
-export function setView(camera,yaw,w,h,scale){
+export function setView(camera,yaw,w,h,scale,pitch=.28,baseline=.79*h){
   const a=-yaw*Math.PI/180;
-  camera.position.set(Math.sin(a)*Math.cos(.28),Math.sin(.28),Math.cos(a)*Math.cos(.28)).multiplyScalar(900);
+  camera.position.set(Math.sin(a)*Math.cos(pitch),Math.sin(pitch),Math.cos(a)*Math.cos(pitch)).multiplyScalar(900);
   camera.lookAt(0,0,0);
   camera.left=-w/(2*scale);camera.right=-camera.left;
-  camera.top=.79*h/scale;camera.bottom=-.21*h/scale;
+  camera.top=baseline/scale;camera.bottom=camera.top-h/scale;
   camera.updateProjectionMatrix();camera.updateMatrixWorld();
 }
 
@@ -80,7 +80,18 @@ export function buildModel(name,model){
     part.receiveShadow=part.castShadow=!isGlass;
     group.add(part);
   }
-  model(name,0,{box,cylinder,pane,setDoorGroup});
+  function hose(path){
+    const points=path.map(p=>new T.Vector3(...p));
+    const curve=new T.CatmullRomCurve3(points);
+    const pipe=new T.Mesh(new T.TubeGeometry(curve,48,1.05,12,false),material([122,130,119]));
+    pipe.name='Vakuumschlauch';
+    pipe.castShadow=pipe.receiveShadow=true;
+    group.add(pipe);
+    for(const [z,r,length] of [[52,2.1,2],[54.5,1.55,3],[56,1.8,.7]]){
+      cylinder(10,106-length/2,z,r,length,[185,172,137]).rotation.x=Math.PI/2;
+    }
+  }
+  model(name,0,{box,cylinder,pane,hose,setDoorGroup});
 
   // Recessed door seals, anti-splash returns, fasteners and telescopic ways.
   const gasket=[29,34,36],steel=[170,183,187],bright=[212,219,221];
@@ -181,24 +192,22 @@ export function machineRenderer(canvas,model){
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
   const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,1,1600);
   const inside=studio(renderer,scene),models=new Map();
-  let width,height,angle;
-  return (name,door,yaw,w,h,scale)=>{
+  let width,height;
+  return (name,door,yaw,w,h,scale,pitch,baseline)=>{
     if(!w||!h)return;
     if(width!==w||height!==h){
       width=w;height=h;
       renderer.setSize(w,h,false);
-      angle=undefined;
     }
-    if(angle!==yaw){
-      angle=yaw;setView(camera,yaw,w,h,scale);
-    }
+    setView(camera,yaw,w,h,scale,pitch,baseline);
     if(!models.has(name)){
       const item=buildModel(name,model);
       scene.add(item.body);models.set(name,item);
     }
     for(const [id,item] of models)item.body.visible=id===name;
     const {left,right}=models.get(name);
-    left.position.x=-67*door;right.position.x=67*door;
+    const opening=door*(name==='karina'?79:67);
+    left.position.x=-opening;right.position.x=opening;
     inside.intensity=9800+door*6700;
     renderer.render(scene,camera);
   };

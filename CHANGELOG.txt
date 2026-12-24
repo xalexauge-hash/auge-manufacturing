@@ -513,3 +513,20 @@ unter den Animationen samt Detailtexten und Kamerasprüngen entfällt.
 Profilstationen vorwärts und rückwärts, die vier Menülinks bei sechs
 Fenstergrößen per Tastatur und emuliertem Touch sowie alle 28 Phasen
 und 36 Betriebsschritte an beiden Einstiegen mit und ohne WebGL geprüft.
+
+Nachtrag zu Runde 15 · Werkstattfotos und Vakuumspannung · Basis 56ce450
+
+Serienteile und Bohrer im Eingriff auf der CNC-Seite. Das mobile
+Inbetriebnahmesystem MIBS für 230/400 V AC bzw. 48 V DC steht an erster
+Stelle bei Automatisierung und Robotik. Die vier 3D-Modelle zeigen
+Anwendungsbeispiele mit einer kurzen Beschreibung je Maschine.
+Die Bildnachweise verbleiben im Impressum. Die direkten Quellenlinks
+auf den Leistungsseiten entfallen.
+
+Karinas fünfter Detailpunkt zeigt die große Vakuumspannplatte als
+schematisches Modell mit Schlauch und erklärt die Funktion der BUSCH R5.
+Das Referenzfoto wird nicht veröffentlicht. Keine CAD- oder Maßprüfung.
+
+75 Tests bestanden, Links und Dateien von 13 Seiten lokal geprüft.
+Detailwechsel in Chrome bei fünf Fensterbreiten mit WebGL und Canvas
+geprüft, zusätzlich bei zwei Breiten mit Animation und ohne JavaScript.

@@ -37,6 +37,29 @@ test('home lists each service once and links from the overview land on its check
   assert.ok(links(main('/leistungen/cnc/')).includes('/maschinenpark/'));
 });
 
+test('workshop photos and MIBS specifications appear on the corresponding services',()=>{
+  const cnc=main('/leistungen/cnc/');
+  assert.match(cnc,/services\/serienteile\.jpg/);
+  assert.match(cnc,/services\/fraesen\.jpg/);
+  const controls=main('/leistungen/steuerungstechnik/').split('</section>')[0].replace(/&nbsp;|\u00a0/g,' ');
+  assert.match(main('/leistungen/'),/services\/mibs\.jpg/);
+  assert.match(controls,/services\/mibs\.jpg/);
+  assert.match(controls,/Mobiles Inbetriebnahmesystem/);
+  assert.ok(controls.includes('Auf Kundenwunsch legten wir das MIBS für den Betrieb mit 230/400 V AC bzw. 48 V DC aus.'));
+  for(const [url,html] of pages){
+    if(url.startsWith('/leistungen/'))assert.ok(!links(html).includes('/impressum/#bildnachweise'));
+  }
+  assert.match(main('/impressum/'),/id="bildnachweise"/);
+});
+
+test('Karina has a selectable vacuum plate and a text description without the reference photo',()=>{
+  const machines=main('/maschinenpark/');
+  assert.match(machines,/data-feature="vacuum"/);
+  assert.match(machines,/data-detail="vacuum"/);
+  assert.match(machines,/Vakuumpumpe BUSCH R5/);
+  for(const html of pages.values())assert.doesNotMatch(html,/karina-vakuum\.jpg/);
+});
+
 test('both 3D entry points share one slider, one status and all four examples',()=>{
   assert.ok(links(main('/')).includes('#engineering'));
   for(const url of ['/','/entwicklung/']){
@@ -46,6 +69,9 @@ test('both 3D entry points share one slider, one status and all four examples',(
     }
     assert.doesNotMatch(html,/ax-explorer|data-part-button|data-part-text/);
     assert.equal(html.match(/data-case-button=/g)?.length,4);
+    for(const id of ['inspection','packaging','press','dose']){
+      assert.equal(html.split('data-application="'+id+'"').length,2);
+    }
     assert.equal(html.match(/data-stage-button=/g)?.length,7);
     assert.equal(html.match(/type="range"/g)?.length,1);
   }

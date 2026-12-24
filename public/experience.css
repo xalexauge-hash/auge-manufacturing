@@ -38,6 +38,10 @@
   transform:skewX(-10deg);
 }
 .ax-heading p{color:#e0e6ea;max-width:68ch}
+.ax-applications{display:grid;gap:.8rem}
+/* Reserve space for the longest summary when the selected machine changes. */
+.ax-ready .ax-applications p{grid-area:1/1}
+.ax-ready .ax-applications p[aria-hidden=true]{visibility:hidden}
 .ax-heading small{display:block;color:var(--ax-dim);margin-top:4px;font-size:.86rem}
 .ax-experience button{
   cursor:pointer;
@@ -70,7 +74,7 @@
   .ax-experience button,.ax-contact{transition:filter .16s ease,color .16s ease,border-color .16s ease,box-shadow .16s ease}
 }
 .ax-experience button:enabled:active{filter:brightness(.92)}
-.ax-playlist{display:grid;grid-template-columns:1fr 1.65fr 1fr 1fr;gap:6px}
+.ax-playlist{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .ax-playlist button{display:flex;align-items:center;gap:12px;text-align:left;font-weight:600;position:relative}
 .ax-playlist span{flex:none;white-space:nowrap}
 .ax-playlist span,.ax-stages span{color:#abbac4;font:500 .8rem var(--ax-mono)}

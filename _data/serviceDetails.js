@@ -2,17 +2,16 @@ module.exports = [
   {
     id: "sondermaschinen",
     title: "Sondermaschinenbau",
-    summary: "Für neue Montagestationen planen wir den Materialfluss. Beim Retrofit passen wir die Mechanik Ihrer Anlage an neue Werkstücke an.",
+    summary: "Wir bauen Montage- und Prüfstationen und rüsten bestehende Anlagen für neue Bauteile um.",
     image: "profil.jpg", imageAlt: "Profil an einer Fertigungsanlage",
-    description: "Beim Retrofit prüfen wir, welche Baugruppen der Maschine weiterarbeiten können. Dazu vergleichen wir die neuen Werkstücke, den Einbauraum und den geforderten Durchsatz mit der vorhandenen Anlage.",
+    description: "Wir entwickeln Sondermaschinen für Ihre Fertigungslinie. Wie die Maschine Teile zuführt, bearbeitet und weitergibt, richtet sich nach dem Werkstück und dem Takt der benachbarten Stationen.",
     detailImage: "fuehrung.jpg", detailAlt: "Führung und Pneumatik an einer Montagestation",
-    example: "Ein neues Profil für die Montagestation",
-    caption: "Ändert sich der Querschnitt, muss die Führung das Profil weiterhin sicher halten. Im CAD prüfen wir, ob sich die Anschläge versetzen lassen und ob das Werkzeug an den Spannpunkten vorbeikommt.",
-    heading: "Konstruktion und Montage",
+    example: "Umbau einer Montagestation",
+    caption: "Ändert sich der Querschnitt eines Profils, passen oft die Anschläge nicht mehr. Wir prüfen im CAD, ob sich die Führung versetzen lässt und das Werkzeug die Montagestelle noch erreicht.",
+    heading: "Von der Konstruktion bis zum Probelauf",
     delivery: [
-      "Für eine neue Sondermaschine entwerfen wir das Layout und legen den Materialfluss fest. Wir erstellen CAD-Modelle, Fertigungszeichnungen und Montageunterlagen. Die Baugruppen montieren und prüfen wir bei uns im Haus.",
-      "Mit Ihnen und den Zulieferern klären wir die Anschlüsse zur Steuerung und zur Nachbaranlage. Wir vereinbaren, wer das Sicherheitskonzept erstellt, Nachweise erbringt und die Anlage freigibt.",
-      "Auch nach der Übergabe passen wir Konstruktion und Ablauf an weitere Werkstückvarianten an."
+      "Anhand Ihrer Musterteile legen wir Greifflächen und Spannpunkte fest. Aufnahmen und Greiferbacken fräsen wir in unserer Werkstatt in Riedering. Dort montieren wir die Baugruppen und prüfen den Ablauf.",
+      "Bei Ihnen vor Ort schließen wir die Maschine an die Linie an. Wer das Sicherheitskonzept erstellt, die Nachweise erbringt und die Anlage freigibt, vereinbaren wir vorab."
     ],
     request: "Angaben zur Maschine",
     inputs: [
@@ -25,17 +24,19 @@ module.exports = [
   {
     id: "steuerungstechnik",
     title: "Automatisierung & Robotik",
-    summary: "Wir programmieren Maschinensteuerungen und integrieren Roboter, Greifer und Sensoren in die Fertigungslinie.",
-    image: "cobot.jpg", imageAlt: "Kompakter Roboterarm mit Werkzeug an einer Arbeitsstation",
-    description: "Ein Roboter soll ein Teil in die nächste Station einlegen. Erst wenn deren Steuerung die Aufnahme freigibt, darf er das Teil ablegen. Wir programmieren die Signalfolge und die Bewegungen des Roboters.",
+    summary: "Unser mobiles Inbetriebnahmesystem MIBS vereint Steuerung, Bedienelemente und Anschlüsse in einem Koffer.",
+    image: "mibs.jpg", imageAlt: "Offener MIBS-Koffer mit Bedienelementen, Hauptschalter und Anschlüssen",
+    product: "MIBS",
+    productName: "Mobiles Inbetriebnahmesystem",
+    description: "Für die Inbetriebnahme vor Ort haben wir die Steuerung, die Bedienelemente und die Anschlüsse in einem transportablen Koffer untergebracht.",
+    specification: "Auf Kundenwunsch legten wir das MIBS für den Betrieb mit 230/400 V AC bzw. 48 V DC aus.",
     detailImage: "roboter.jpg", detailAlt: "Roboter in einer Fertigungslinie in Schramberg",
-    example: "Vom Greifen bis zur Rückmeldung",
-    caption: "Ein Sensor meldet zum Beispiel, dass der Greifer das Werkstück hält. Nach dem Ablegen zieht der Roboter den Greifer zurück. Sobald der Weg frei ist, erhält die nächste Station das Startsignal.",
-    heading: "Schaltschrank und Inbetriebnahme",
+    example: "Roboter an einer Prüfstation",
+    caption: "Soll ein Roboter eine Prüfstation beschicken, muss der Greifer die Prüfflächen freilassen. Wir stimmen die Form der Greiferbacken und die Position der Sensoren auf das Bauteil ab.",
+    heading: "Schaltschrank und Steuerung",
     delivery: [
-      "Wir beschreiben die Funktionen und Signale, planen die Hardware, bauen den Schaltschrank und installieren die Komponenten. Bei einem Umbau prüfen wir, welche Programme und Antriebe sich ändern müssen.",
-      "Mit dem Anlagenbetreiber und den Lieferanten klären wir, wer die Sicherheitsfunktionen prüft, die Nachweise liefert und die Freigaben erteilt.",
-      "Wir testen die Abläufe bei der Inbetriebnahme, übergeben die Betriebsunterlagen und passen die Software bei späteren Änderungen an."
+      "Wir planen die Elektrotechnik, bauen den Schaltschrank und programmieren die Bewegungen des Roboters. Bei der Inbetriebnahme testen wir den Signalaustausch mit der Maschine.",
+      "An der Prüfstation darf die Messung beispielsweise erst beginnen, wenn das Teil in der Aufnahme liegt und der Greifer zurückgefahren ist."
     ],
     request: "Unterlagen zur Steuerung",
     inputs: [
@@ -50,15 +51,14 @@ module.exports = [
     title: "Digitalisierung & KI",
     summary: "Wir werten Produktionsdaten aus und testen, ob KI die Suche in Ihren technischen Unterlagen erleichtert.",
     image: "steuerung.jpg", imageAlt: "Bedienpanel mit Prozesswerten an einer Maschine",
-    description: "An den Taktzeiten lässt sich ablesen, wann eine Linie langsamer läuft und wie oft das vorkommt. Um die Ursache einzugrenzen, vergleichen wir die Abweichungen mit den Störmeldungen der Maschine.",
+    description: "Wir werten Taktzeiten und Störmeldungen Ihrer Maschinen aus. Für die Instandhaltung entwickeln wir Suchfunktionen, die passende Stellen in Handbüchern und technischen Unterlagen finden.",
     detailImage: "daten.jpg", detailAlt: "Diagramme auf einem Notebook",
-    example: "Taktzeiten im Verlauf",
-    caption: "Eine einzelne Verzögerung kann im Schichtmittel untergehen. Wenn wir jeden Takt im Diagramm zeigen, erkennt das Produktionsteam, ob sich die Verzögerung in bestimmten Abständen wiederholt.",
-    heading: "KI für die Suche in technischen Unterlagen",
+    example: "Wo verliert die Linie Zeit?",
+    caption: "Verzögert sich jeder vierte Takt, fällt das im Schichtmittel kaum auf. Im zeitlichen Verlauf lässt sich prüfen, ob die Verzögerung etwa mit dem Wechsel einer vollen Kiste zusammenfällt.",
+    heading: "Mit KI im Maschinenhandbuch suchen",
     delivery: [
-      "Wir entwickeln einen Prototyp und testen ihn mit Fragen aus Ihrem Betrieb. Gemeinsam vergleichen wir seine Antworten mit den Originalunterlagen und dokumentieren Fehler und Grenzen.",
-      "Ihre Fachleute legen fest, welche Ergebnisse sie prüfen und welche Entscheidungen bei ihnen bleiben. Mit Ihrer IT klären wir Zugriffsrechte, Schnittstellen und Betrieb. Ändern sich die Daten, prüfen wir die Ergebnisse erneut.",
-      "Für die Anlagenplanung erstellen wir außerdem digitale Modelle, an denen sich Aufbau und Funktionen vor der Montage besprechen lassen."
+      "Zu einer Störmeldung soll die Instandhaltung die Anleitung für den richtigen Maschinentyp finden. Mit Fragen aus dem Betrieb prüfen wir am Prototyp, ob die Antworten mit der Originaldokumentation übereinstimmen.",
+      "Ihre IT legt mit uns fest, welche Unterlagen die Suche einbezieht und wer darauf zugreifen darf."
     ],
     request: "Angaben zum Softwareprojekt",
     inputs: [
@@ -72,15 +72,15 @@ module.exports = [
     id: "cnc",
     title: "CNC-Fräsen",
     summary: "Wir fräsen Einzelteile, Prototypen und Kleinserien nach Zeichnung. Bei Eilaufträgen prüfen wir eine Expressfertigung.",
-    image: "fraesteile.png", imageAlt: "Aluminiumteile auf einer technischen Zeichnung",
-    description: "Wir fräsen Stahl, Edelstahl, Aluminium und technische Kunststoffe auf drei Achsen. Ob wir Ihren Expresstermin einhalten können, prüfen wir vor der Bestellung anhand von Geometrie, Stückzahl, Materialverfügbarkeit und Maschinenbelegung.",
-    detailImage: "fraesen.jpg", detailAlt: "Fräswerkzeug und Kühlmitteldüse am Werkstück",
-    example: "Aufspannung und Werkzeugzugang",
-    caption: "Beim Fräsen einer Tasche muss Platz für das Werkzeug und die Kühlmittelzufuhr bleiben. Wir prüfen an der Zeichnung, an welchen Flächen wir das Werkstück dafür spannen können.",
+    image: "serienteile.jpg", imageAlt: "Vier Reihen gleicher Frästeile mit Bohrungen und seitlichen Aussparungen",
+    description: "Auf zwei dreiachsigen Bearbeitungszentren fertigen wir Einzelteile und Kleinserien nach Ihrer Zeichnung. Wir bearbeiten Stahl, Edelstahl, Aluminium und technische Kunststoffe.",
+    detailImage: "fraesen.jpg?v=bohren", detailAlt: "Bohrer im Eingriff am eingespannten Werkstück, zwei Düsen führen Kühlschmierstoff zu",
+    example: "Bohrungen und Fräskonturen",
+    caption: "Sind Bohrungen und Fräskonturen von derselben Seite zugänglich, können wir das Werkstück in einer Aufspannung bearbeiten. So entfällt das erneute Ausrichten zwischen den Arbeitsgängen.",
     heading: "Vom Prototyp zur Kleinserie",
     delivery: [
-      "Ein Montagemuster zeigt, ob das Teil in den Bauraum passt. Für einen Funktionstest wählen wir den Werkstoff nach der zu erwartenden Belastung.",
-      "Vor der Fertigung legen wir mit Ihnen fest, welcher Zeichnungsstand gilt und welche Maße, Toleranzen und Oberflächen wir prüfen. Zeigt der Test Änderungsbedarf, überarbeiten wir auf Wunsch das CAD-Modell. Für die nächste Serie verwenden wir den von Ihnen freigegebenen Stand."
+      "Mit einem Montagemuster prüfen Sie, ob das Teil in die Baugruppe passt. Änderungen übernehmen wir auf Wunsch ins CAD-Modell.",
+      "Für die Kleinserie fertigen wir nach dem freigegebenen Zeichnungsstand. Welche Maße und Oberflächen wir prüfen, legen wir vorab mit Ihnen fest."
     ],
     request: "Anfrage für Frästeile",
     inputs: [

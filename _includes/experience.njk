@@ -4,10 +4,18 @@
 <section id="engineering" class="ax-experience" data-experience data-stage="0" data-case="inspection" data-mode="development" data-paused="false" aria-labelledby="ax-title">
   <div class="ax-heading">
     <{{ titleTag }} id="ax-title">Anlagen in 3D</{{ titleTag }}>
-    <p>Sieben Phasen vom ersten Handgriff über den Probelauf bei AUGÉ bis zum Betrieb beim Kunden. <small>Die Beispiele sind vereinfacht und zeigen keine Kundenprojekte.</small></p>
+    <div>
+      <div class="ax-applications">
+        <p data-application="inspection">Eine Kamera prüft das Bohrbild jedes Gehäuses. Die Steuerung speichert das Ergebnis zusammen mit der Tablettnummer und der Position des Teils.</p>
+        <p data-application="packaging">Drei Roboter richten Faltkisten auf, befüllen sie mit je vier Gehäusen und stapeln zwölf Kisten auf einer Palette.</p>
+        <p data-application="press">Eine Servopresse setzt Bundbuchsen in Gehäuse ein. Die Steuerung überwacht beim Einpressen den Kraftverlauf und die Endlage der Buchse.</p>
+        <p data-application="dose">Ein Dosierportal trägt Zweikomponenten-Dichtschaum in die Nut eines Gehäusedeckels auf. Am Startpunkt schließt sich die Dichtungsraupe.</p>
+      </div>
+      <small>Die Modelle zeigen vereinfachte Anwendungsbeispiele.</small>
+    </div>
   </div>
   <div class="ax-playlist" role="group" aria-label="Beispiel auswählen">
-    {% for id, name in {inspection:'Bauteile prüfen', packaging:'Kisten aufrichten, befüllen und palettieren', press:'Buchsen einpressen', dose:'Dichtungen auftragen'} %}
+    {% for id, name in {inspection:'Prüfzelle', packaging:'Verpackungslinie', press:'Servopresse', dose:'Dosierportal'} %}
       <button type="button" data-case-button="{{ id }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"><span>0{{ loop.index }}</span>{{ name }}</button>
     {% endfor %}
   </div>
@@ -51,6 +59,6 @@
       <p class="ax-result"><span>Ergebnis</span> <strong data-story-result></strong></p>
     </div>
   </div>
-  <p class="ax-static">Die Beispiele zeigen, wie Anlagen Bauteile prüfen, Kisten packen, Buchsen einpressen und Dichtungen auftragen. Für die interaktive Auswahl ist JavaScript erforderlich.</p>
+  <p class="ax-static">Für die interaktive Auswahl ist JavaScript erforderlich.</p>
   {% if standalone %}<a class="ax-contact" href="/kontakt/">Eigene Anwendung anfragen <span aria-hidden="true">↗</span></a>{% endif %}
 </section>

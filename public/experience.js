@@ -144,6 +144,7 @@ const {createCadExperience}=await import('./cad-scenes.js').catch(error=>{
       developmentTime=starts.at(-1)+durations.at(-1);
       currentCase=next;root.dataset.case=next;viewer?.reset();
       all('[data-case-button]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.caseButton===next)));
+      all('[data-application]').forEach(p=>p.setAttribute('aria-hidden',String(p.dataset.application!==next)));
       setText('[data-case-label]',project().label);
       const labels=project().labels??project().cycle.map(row=>row[0]);cycleButtons.forEach((b,i)=>{b.hidden=i>=labels.length;if(!b.hidden)b.textContent=`${i+1} ${labels[i]}`;});
       setMode(saved?.mode??'development',saved?.elapsed,saved?.stage);

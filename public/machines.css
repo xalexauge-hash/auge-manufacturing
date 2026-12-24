@@ -164,6 +164,15 @@ main .machine-heading > p { margin: 18px 0 24px; }
   margin: 3px 0 10px;
 }
 .machine-inspector p { font-size: 1rem; color: #35433e; margin: 0; }
+.machine-inspector button { overflow-wrap: anywhere; }
+.vacuum-info { margin: 24px auto; }
+.vacuum-info dt { font-weight: 650; }
+.vacuum-info dd { margin: 0; }
+.machine-stage:has([data-feature="vacuum"][aria-pressed=true]) #machine-caption-name {
+  background: #f7faf6ee;
+  border-radius: 4px;
+  padding: 5px 8px;
+}
 @media (prefers-reduced-motion: no-preference) {
   .machine-hotspots button, .machine-select button, .machine-inspector button span {
     transition: background-color .18s, color .18s, box-shadow .18s;

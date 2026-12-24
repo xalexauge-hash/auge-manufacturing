@@ -9,19 +9,20 @@ eleventyComputed:
   title: "{{ service.title | safe }}"
   seo:
     title: "{{ service.title | safe }} | AUGÉ Manufacturing"
-    description: "{{ service.description | safe }}"
+    description: "{{ service.summary if service.product else service.description | safe }}"
 ---
 <section class="page-header service-head" id="aufgaben">
   <p class="eyebrow"><a href="/leistungen/">← Leistungen</a></p>
   <h1>{{ service.title }}</h1>
   <div class="service-lead">
     <div>
+      {% if service.product %}<h2 class="service-product"><span>{{ service.product }}</span> {{ service.productName }}</h2>{% endif %}
       <p class="intro">{{ service.description }}</p>
+      {% if service.specification %}<p class="intro">{{ service.specification }}</p>{% endif %}
       {% if service.id == 'cnc' %}<a class="service-checklist" href="/maschinenpark/">Arbeitsraum und Maschinendaten <span aria-hidden="true">→</span></a>{% endif %}
     </div>
     <figure class="service-visual">
       <img src="/public/images/services/{{ service.image }}" width="960" height="540" alt="{{ service.imageAlt }}">
-      <figcaption class="service-credit"><a href="/impressum/#bildnachweise">Beispielbilder und Quellen</a></figcaption>
     </figure>
   </div>
 </section>

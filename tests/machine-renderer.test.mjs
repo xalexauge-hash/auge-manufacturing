@@ -3,6 +3,19 @@ import assert from 'node:assert/strict';
 import {OrthographicCamera,Vector3} from '../public/vendor/three.module.js';
 import {setView} from '../public/machine-renderer.js';
 
+test('vacuum close-up keeps the full plate, hose fitting and marker in view',()=>{
+  const camera=new OrthographicCamera(-1,1,1,-1,1,1600);
+  for(const [w,h] of [[285,290],[520,440],[860,500]]){
+    const scale=Math.min(w/185,h/139),pitch=.57;
+    const baseline=.57*h+(109*Math.cos(pitch)-20*Math.sin(pitch))*scale;
+    setView(camera,0,w,h,scale,pitch,baseline);
+    for(const point of [[-76,110,-11],[76,110,-11],[-76,110,51],[76,110,51],[10,105,54],[-48,110,40]]){
+      const p=new Vector3(...point).project(camera);
+      assert.ok(p.toArray().every(n=>Math.abs(n)<1));
+    }
+  }
+});
+
 test('orthographic machine view and HTML pin positions agree on mobile and desktop',()=>{
   const camera=new OrthographicCamera(-1,1,1,-1,1,1600);
   for(const [w,h] of [[285,340],[520,500],[860,500]]){
