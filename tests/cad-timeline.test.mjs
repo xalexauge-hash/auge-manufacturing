@@ -232,7 +232,7 @@ test('rendered robot kinematics reach every sampled target without clamping or t
   const inspectionRobot = createRobot(materials, { reach: 1.25, gripTravel:.008 });
   inspectionRobot.group.position.set(...INSPECTION_BASE);
   const packagingRobots = [1.45, 1.4, 1.5].map((reach, i) => {
-    const robot = createRobot(materials, { reach, gripWidth: i === 1 ? .145 : .5, gripTravel: i === 1 ? .0105 : .036, toolOffset:i===1?.355:.23 });
+    const robot = createRobot(materials, { reach, baseGrip:i===0, gripWidth: i === 1 ? .145 : .5, gripTravel: i === 1 ? .0105 : .036, toolOffset:i===1?.355:.23 });
     robot.group.position.set(...PACK_BASES[i]);
     return robot;
   });

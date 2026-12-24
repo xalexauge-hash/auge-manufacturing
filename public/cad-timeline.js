@@ -69,17 +69,17 @@ export function packagingState(time){
   time=clamp(time,0,PACKAGING_DURATION);
   const local=Math.max(0,time-3),index=Math.min(3,Math.floor(local/26)),t=Math.min(26,local-index*26),started=time>=3;
   const stackX=time<3?-5.55+8.95*ease(time/3):3.4;
-  const stackBase=[stackX,LOWER+.01,0],pick=[3.4,LOWER+.01+(3-index)*FOLDED_HEIGHT+FOLDED_HEIGHT,0],drop=[2.4,UPPER+.01,0],fill=[0,UPPER+.01,0],pickup=[-2.4,UPPER+.01,0],dest=palletSlot(index);
+  const stackBase=[stackX,LOWER+.01,0],pick=[3.4,LOWER+.01+(3-index)*FOLDED_HEIGHT+CRATE_HEIGHT,0],drop=[2.4,UPPER+.01,0],fill=[0,UPPER+.01,0],pickup=[-2.4,UPPER+.01,0],dest=palletSlot(index);
   let r1=PACK_PARKS[0],r2=PACK_PARKS[1],r3=PACK_PARKS[2],g1=0,g2=0,g3=0,phase=0,owner='stack',fold=0,box=[...pick],filled=0,movingPart=null;
   if(started){
     phase=1;
     if(t<1)r1=at(t,PACK_PARKS[0],pick,0,1);
     else if(t<1.4){r1=pick;g1=ease((t-1)/.4);}
     else if(t<2.4){r1=at(t,pick,[3.4,1.45,0],1.4,2.4);g1=1;owner='erector';}
-    else if(t<4){r1=at(t,[3.4,1.45,0],[3.4,2.25,0],2.4,4);g1=1;owner='erector';fold=ease((t-2.4)/1.6);}
+    else if(t<4){r1=at(t,[3.4,1.45,0],[3.4,2.25,0],2.4,4);g1=1;owner='erector';fold=(t-2.4)/1.6;}
     else if(t<5.4){r1=t<4.96?at(t,[3.4,2.25,0],[2.4,2.25,0],4,4.96):at(t,[2.4,2.25,0],crateTop(drop),4.96,5.4);g1=1;owner='erector';fold=1;}
     else if(t<5.8){r1=crateTop(drop);g1=1-ease((t-5.4)/.4);owner='erector';fold=1;}
-    else if(t<6.4){r1=t<6.02?at(t,crateTop(drop),[2.4,2.25,0],5.8,6.02):at(t,[2.4,2.25,0],PACK_PARKS[0],6.02,6.4);owner='upper';fold=1;box=drop;}
+    else if(t<6.4){r1=t<6.06?at(t,crateTop(drop),[2.4,2.46,0],5.8,6.06):[2.4+ease((t-6.06)/.34),2.46-.21*ease((t-6.22)/.18),0];owner='upper';fold=1;box=drop;}
     else if(t<8){owner='upper';fold=1;box=at(t,drop,fill,6.4,8);phase=2;}
     else if(t<17.6){
       owner='filling';fold=1;box=fill;phase=3;
@@ -109,7 +109,8 @@ export function packagingState(time){
       else{r3=at(t,aboveDest,PACK_PARKS[2],25,26);owner='pallet';box=dest;}
     }
   }
-  if(owner==='erector')box=[r1[0],r1[1]-(FOLDED_HEIGHT+(CRATE_HEIGHT-FOLDED_HEIGHT)*fold),r1[2]];
+  // Keep the bottom rim fixed relative to the fingers through the whole lift.
+  if(owner==='erector')box=[r1[0],r1[1]-CRATE_HEIGHT,r1[2]];
   if(owner==='palletizer')box=[r3[0],r3[1]-CRATE_HEIGHT,r3[2]];
   const crates=Array.from({length:4},(_,i)=>i<index?{id:i,owner:'pallet',position:palletSlot(i),fold:1,filled:4}:i===index&&owner!=='stack'?{id:i,owner,position:box,fold,filled}:{id:i,owner:'stack',position:[stackBase[0],stackBase[1]+(3-i)*FOLDED_HEIGHT,0],fold:0,filled:0});
   const loaded=crates.reduce((n,c)=>n+c.filled,0),consumed=loaded+(movingPart?1:0);

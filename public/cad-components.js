@@ -188,7 +188,7 @@ export function extrusion(materials,length=1) {
   return group;
 }
 
-export function createRobot(materials,{color,reach=1,gripWidth=.22,gripTravel=.036,toolOffset=.23}={}) {
+export function createRobot(materials,{color,reach=1,gripWidth=.22,gripTravel=.036,toolOffset=.23,baseGrip=false}={}) {
   reach=Math.max(.2,reach);
   const group=new THREE.Group(),body=new THREE.Group();group.add(body);body.scale.setScalar(reach);
   const paint=color!==undefined?lacquer(color):materials.red;
@@ -302,7 +302,7 @@ export function createRobot(materials,{color,reach=1,gripWidth=.22,gripTravel=.0
   const sleeveHeight=(toolOffset-.12)*reach-(beamBottom+.075);
   if(sleeveHeight>0)cylinder(tool,materials.steel,0,beamBottom+.075+sleeveHeight/2,0,.047,sleeveHeight);
   chamferBox(tool,materials.navy,0,beamBottom+.045,0,gripWidth+.04,.06,.14,.006);
-  chamferBox(tool,materials.aluminum,0,beamBottom+.0075,0,gripWidth+.065,.015,.11,.002);
+  chamferBox(tool,materials.aluminum,0,beamBottom+.0075,0,gripWidth+(baseGrip?.17:.065),.015,.11,.002);
   for(const z of [-.034,.034])cylinder(tool,materials.chrome,0,beamBottom+.016,z,.005,gripWidth+.05,'x');
   for(const side of [-1,1]){
     box(tool,materials.steel,0,.084,side*.071,gripWidth+.018,.031,.003);
@@ -311,8 +311,16 @@ export function createRobot(materials,{color,reach=1,gripWidth=.22,gripTravel=.0
   cylinder(tool,materials.amber,.09,.1,.08,.014,.03,'z');
   const jaws=[-1,1].map(side=>{
     const jaw=new THREE.Group();tool.add(jaw);jaw.userData.side=side;
-    chamferBox(jaw,materials.steel,0,(beamBottom-.0325)/2,0,.025,beamBottom+.0525,.075,.002);
-    box(jaw,materials.rubber,-side*.016,-.008,0,.009,.052,.062);
+    if(baseGrip){
+      // Long fingers clear the swinging panels and clamp the rigid bottom rim.
+      chamferBox(jaw,materials.steel,0,-.141,0,.025,.386,.075,.002);
+      box(jaw,materials.rubber,-side*.01925,-.322,0,.0135,.028,.064);
+      box(jaw,materials.navy,side*.013,-.142,0,.004,.279,.042);
+      for(const y of [-.32,-.278,-.01])fastener(jaw,materials,side*.014,y,0,.006,'x');
+    }else{
+      chamferBox(jaw,materials.steel,0,(beamBottom-.0325)/2,0,.025,beamBottom+.0525,.075,.002);
+      box(jaw,materials.rubber,-side*.016,-.008,0,.009,.052,.062);
+    }
     fastener(jaw,materials,side*.017,.026,0,.009,'x');return jaw;
   });
   const actualTCP=new THREE.Vector3();
@@ -329,7 +337,7 @@ export function createRobot(materials,{color,reach=1,gripWidth=.22,gripTravel=.0
     const angle=Math.atan2(dy,radial),a=angle+Math.acos(clamp((1.05*1.05+d*d-.95*.95)/(2*1.05*d),-1,1));
     const b=-Math.acos(clamp((d*d-1.05*1.05-.95*.95)/(2*1.05*.95),-1,1));
     upper.rotation.z=a;forearm.rotation.z=b;wrist.rotation.z=-(a+b);
-    jaws.forEach(j=>{j.position.x=j.userData.side*(gripWidth/2+.02+gripTravel*(1-clamp(grip,0,1)));});
+    jaws.forEach(j=>{j.position.x=j.userData.side*(gripWidth/2+(baseGrip?.026:.02)+gripTravel*(1-clamp(grip,0,1)));});
     group.updateMatrixWorld(true);tool.getWorldPosition(actualTCP);return actualTCP;
   }
   setTarget(1,.9,0,0);return result;
@@ -525,10 +533,13 @@ export function crate(materials) {
   wall(-1,true);wall(1,true);wall(-1,false);wall(1,false);
   function setFold(amount){
     const t=clamp(amount,0,1);
-    hinges.forEach(({g,side,isLong},i)=>{
-      // Short end walls unfold first; long walls follow with a short offset.
-      const local=clamp((t-(isLong?.18:0))/(isLong?.82:.8),0,1),angle=(1-local)*Math.PI/2;
-      if(isLong){g.rotation.x=-side*angle;g.position.y=.035+(1-local)*(side<0?.025:.045);}
+    hinges.forEach(({g,side,isLong})=>{
+      // Open the outermost folded panel first. Opposite panels must clear
+      // the centre before the next panel swings through the same space.
+      const start=(isLong?0:.46)+(side<0?.23:0);
+      const u=clamp((t-start)/.31,0,1),local=u*u*(3-2*u);
+      const angle=(1-local)*Math.PI/2;
+      if(isLong){g.rotation.x=-side*angle;g.position.y=.035+(1-local)*(side<0?.020:.0335);}
       else{g.rotation.z=side*angle;g.position.y=.035+(1-local)*(side<0?.005:.013);}
     });
   }

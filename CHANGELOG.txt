@@ -186,3 +186,31 @@ Nächste Prüfung
 Kontakt über die gesamte Kistenlänge beim Wechsel der Förderzonen und
 Greiferfreiheit am Endanschlag prüfen. Anschließend Formular und Porträts
 in der aktualisierten Vorschau mit langsamer Bildauslieferung nachprüfen.
+
+Runde 07 · Aufrichter und Kistenübergabe · Basis d5f15c5
+
+Befund
+Beim Aufklappen schnitt eine Kistenwand die Greifertraverse im Modell
+um bis zu 41 mm. Die kurzen Finger verloren den Kontakt. Gegenüberliegende
+Wände schwenkten gleichzeitig durch die Mitte. Die gefalteten Kisten
+beanspruchten mehr als die vorgesehenen 100 mm Stapelhöhe.
+
+Umsetzung
+Längere Finger halten die Kiste am festen Bodenrand. Nach der Übergabe
+fährt der Greifer zuerst senkrecht über den Rand. Die Wände öffnen sich
+zeitversetzt von außen nach innen. Die gefaltete Außenhöhe entspricht
+der Stapelteilung. Zwei Nahaufnahmen zeigen Aufrichten und Nachrücken.
+
+Prüfung
+32 Tests bestanden, 13 Seiten gebaut und interne Ziele geprüft. Bei 641
+Posen einer Entnahme die Backen am Endanschlag, den Kontakt am Boden,
+die Traversenhöhe und das Abheben nach der Übergabe geprüft. Bei 9.800
+Zeitschritten das Bandtempo an Vorder- und Hinterkante verglichen.
+Aufrichten und Magazinvorschub bei 680 Pixeln im Browser angesehen.
+Keine Änderung an menschlichen Posen. Die Kraft zum Öffnen der Wände
+ist noch nicht als eigener Mechanismus dargestellt.
+
+Nächste Prüfung
+Kontaktformular und Bildaufbau der Profile in der Vorschau nachprüfen.
+Danach die Betätigung der Scharniere und die Freiräume zwischen den
+einzelnen Wandsegmenten genauer ausarbeiten.

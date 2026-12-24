@@ -92,7 +92,7 @@ function packagingScene(m){
     return stroke=>slide.position.z=side*(.356-.13*stroke);
   }));
   const feed=conveyor(m,{length:3.6,width:.60,height:1.65});feed.group.rotation.y=Math.PI/2;put(feed.group,[0,0,-3.95]);structure.add(feed.group);
-  const robotModels=PACK_BASES.map((p,i)=>{const r=createRobot(m,{reach:[1.45,1.4,1.5][i],gripWidth:i===1?.145:.5,gripTravel:i===1?.0105:.036,toolOffset:i===1?.355:.23,color:i===1?0xd2dce0:0xc53035});put(r.group,p);robots.add(r.group);return r;});
+  const robotModels=PACK_BASES.map((p,i)=>{const r=createRobot(m,{reach:[1.45,1.4,1.5][i],baseGrip:i===0,gripWidth:i===1?.145:.5,gripTravel:i===1?.0105:.036,toolOffset:i===1?.355:.23,color:i===1?0xd2dce0:0xc53035});put(r.group,p);robots.add(r.group);return r;});
   const palletObject=pallet(m);put(palletObject,[-3,0,1.3]);mechanics.add(palletObject);
   const prior=staticStock(group,m,true,true);
   prior.userData.stock=true;
@@ -280,14 +280,16 @@ export function createCadExperience(root){
           const x=-6.22-4.71*(1-THREE.MathUtils.smoothstep(t,0,3));
           shot(-2,-1,8,12,[x-2.37,3.54,4.65],[x,.9,0]);
           shot(12,14,20,24,[-7.6,4.85,6.45],[-5.15,.95,0]);
-          shot(28,30,34,38,[4.3,4.9,-1.55],[0,1.85,-5.42]);
+          shot(22,25,29.8,33,[4.45,2.32,2.42],[3.16,1.53,0]);
+          shot(31,34,35,38,[4.3,4.9,-1.55],[0,1.85,-5.42]);
           shot(39,42,49,53,[3.55,5.36,3.15],[0,1.78,-1.17]);
           shot(54,56,71,74,[-.4,4.35,6.51],[-3.1,1.05,1.72]);
           shot(77,79,84,87,[1.55,4.6,6.46],[-2.5,1.1,1.26]);
           shot(94,96,102,105,[5.8,3.73,3.8],[3.1,1.49,0]);
           shot(115,119,127,131,[2.94,5.75,3.63],[0,1.7,-1.13]);
           shot(145,149,157,161,[-.4,4.35,6.51],[-3,1.05,1.72]);
-          shot(168,173,187,190,[5.7,3.68,4.6],[2.65,1.26,0]);
+          shot(168,173,186,191,[5.7,3.68,4.6],[2.65,1.26,0]);
+          shot(191,193,197,201,[3.95,1.19,2.85],[2.78,.93,0]);
           shot(205,209,215,220,[4.3,4.9,-1.55],[0,1.85,-5.42]);
           shot(225,229,237,241,[3.55,5.36,3.15],[0,1.78,-1.17]);
           shot(250,254,276,280,[-.4,4.35,6.51],[-3,1.05,1.72]);

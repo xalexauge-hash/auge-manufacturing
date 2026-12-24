@@ -174,8 +174,11 @@ test('magazine gates clear passing boxes and each belt follows its load',()=>{
       BAYS.forEach((bay,j)=>{
         if(.356-.13*stops[j]-.085<.2)assert.ok(Math.abs(x-bay-.264)>=.2639);
       });
-      const zone=BAYS.filter(b=>x>=b-.415).length;
-      assert.ok(Math.abs(dx-travel[zone]+prev.magazine.travel[zone])<1e-8);
+      // Both edges must match belt speed even while straddling a zone boundary.
+      for(const edge of [x-.25,x+.25]){
+        const zone=BAYS.filter(b=>edge>=b-.415).length;
+        assert.ok(Math.abs(dx-travel[zone]+prev.magazine.travel[zone])<1e-8);
+      }
     }
     prev=s;
   }
@@ -194,5 +197,42 @@ test('inbound operator always has a planted support foot during delivery',()=>{
       if(prev&&p.y<1e-8&&prev[i].y<1e-8)assert.ok(p.distanceTo(prev[i])<1e-6);
     });
     prev=feet;
+  }
+});
+
+test('erector grips the rigid base and clears panels, stops and released crate',async()=>{
+  const {createRobot,crate}=await import('../public/cad-components.js');
+  const {Box3,Vector3}=await import('../public/vendor/three.module.js');
+  const {PACK_BASES}=await import('../public/cad-timeline.js');
+  const m=createMaterials(),arm=createRobot(m,{reach:1.45,gripWidth:.5,baseGrip:true});
+  const base=PACK_BASES[0],load=crate(m);
+  arm.group.position.set(...base);
+  const jaws=arm.tool.children.filter(o=>o.isGroup);
+  assert.equal(jaws.length,2);
+  const stops=[-1,1].map(side=>new Box3().setFromCenterAndSize(
+    new Vector3(3.664,.68,side*.226),new Vector3(.026,.032,.17)));
+  const bounds=o=>new Box3().setFromObject(o);
+  load.setFold(0);
+  const folded=bounds(load.group);
+  assert.ok(Math.abs(folded.max.y-folded.min.y-.1)<1e-6);
+  for(let k=0;k<=640;k++){
+    const s=lineCycle(42+k/100),c=s.crates[3];
+    arm.setTarget(...s.robots[0].map((v,i)=>v-base[i]),s.grips[0]);
+    load.group.position.set(...c.position);
+    load.setFold(c.fold);
+    load.group.updateMatrixWorld(true);
+    const rim=bounds(load.group.children[0]);
+    const walls=load.group.children.filter(o=>o.isGroup).map(bounds);
+    const top=Math.max(...walls.map(w=>w.max.y));
+    for(const jaw of jaws){
+      const finger=bounds(jaw),pad=bounds(jaw.children[1]);
+      assert.ok(stops.every(stop=>!finger.intersectsBox(stop)));
+      if(s.grips[0]>.9999999){
+        const gap=Math.max(rim.min.x-pad.max.x,pad.min.x-rim.max.x);
+        assert.ok(Math.abs(gap)<1e-6&&pad.min.y>=rim.min.y&&pad.max.y<=rim.max.y);
+      }
+      if(k>=580)assert.ok(walls.every(w=>!finger.intersectsBox(w)),'release '+k);
+    }
+    if(c.owner==='erector')assert.ok(top+.03<arm.actualTCP.y+.0425,'beam '+k);
   }
 });
