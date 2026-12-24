@@ -335,7 +335,7 @@ export function createRobot(materials,{color,reach=1,gripWidth=.22,gripTravel=.0
   setTarget(1,.9,0,0);return result;
 }
 
-export function conveyor(materials,{length=5,width=.9,height=1.1}={}) {
+export function conveyor(materials,{length=5,width=.9,height=1.1,breaks=[]}={}) {
   const group=new THREE.Group(),moving=[];
   // Faint interleaved polyurethane tread. Repeat in metres so weave pitch
   // is consistent on both decks and on the narrower parts conveyor.
@@ -352,7 +352,22 @@ export function conveyor(materials,{length=5,width=.9,height=1.1}={}) {
   tread.generateMipmaps=true;tread.anisotropy=4;tread.needsUpdate=true;
   belt.color.set(0x303b40);belt.roughness=.74;belt.roughnessMap=tread;
   belt.bumpMap=tread;belt.bumpScale=.00045;
-  box(group,belt,0,height-.026,0,length,.052,width-.1);
+  const edges=[-length/2,...breaks,length/2];
+  const zones=edges.slice(1).map((end,i)=>{
+    const start=edges[i],span=end-start,mat=i?belt.clone():belt;
+    const map=i?tread.clone():tread;
+    map.repeat.x=span/.23;
+    mat.roughnessMap=mat.bumpMap=map;
+    const top=breaks.length?.0045:0;
+    box(group,mat,start+span/2,height-.026+top,0,span-(breaks.length?.004:0),.052,width-.1);
+    const count=Math.max(3,Math.ceil(span/.26));
+    for(let j=0;j<count;j++){
+      const strip=box(group,materials.steel,0,height+(breaks.length?.0035:.002),0,.006,breaks.length?.002:.003,width-.12);
+      strip.userData.dynamic=true;
+      moving.push({strip,start,span,offset:j/count*span,i});
+    }
+    return map;
+  });
   for(const side of [-1,1]) {
     chamferBox(group,materials.aluminum,0,height-.08,side*width/2,length+.14,.17,.055,.005);
     box(group,materials.dark,0,height+.009,side*(width/2-.014),length+.08,.023,.03);
@@ -413,11 +428,10 @@ export function conveyor(materials,{length=5,width=.9,height=1.1}={}) {
     cable(group,materials.black,[[x,height+.075,width/2+.026],[x,height+.066,width/2+.067],[x+.035,height-.035,width/2+.067],[x+.09,height-.066,width/2+.029]],.004);
     link(group,materials.steel,[x,height-.12,width/2],[x,height+.075,width/2],.012);
   }
-  const count=Math.max(4,Math.ceil(length/.26));
-  for(let i=0;i<count;i++){const strip=box(group,materials.steel,0,height+.002,0,.006,.003,width-.12);strip.userData.dynamic=true;moving.push(strip);}
-  function animate(t){
-    tread.offset.x=-t*.45/.23;
-    moving.forEach((m,i)=>{m.position.x=((i/count*length+t*.45)%length+length)%length-length/2;});
+  function animate(t,travel){
+    zones.forEach((map,i)=>map.offset.x=-(travel?.[i]??t*.45)/.23);
+    for(const {strip,start,span,offset,i} of moving)
+      strip.position.x=start+((offset+(travel?.[i]??t*.45))%span+span)%span;
   }
   animate(0);return {group,animate};
 }

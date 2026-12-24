@@ -15,7 +15,7 @@ import {createHandover} from './cad-handover.js';
 import {createTrialKit,trial} from './cad-trials.js';
 import * as THREE from './vendor/three.module.js';
 import {createMaterials,createRobot,conveyor,extrusion,housingPart,crate,pallet,cabinet,box,chamferBox,fastener} from './cad-components.js';
-import {inspectionState,packagingState,lineCycle,INPUTS,INSPECTION_BASE,PACK_BASES} from './cad-timeline.js';
+import {inspectionState,packagingState,lineCycle,BAYS,INPUTS,INSPECTION_BASE,PACK_BASES} from './cad-timeline.js';
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 const put=(o,p)=>{o.position.set(...p);return o;};
 function cylinder(parent,mat,p,r,h,axis='y'){
@@ -83,7 +83,14 @@ function inspectionScene(m){
 }
 function packagingScene(m){
   const group=new THREE.Group(),structure=new THREE.Group(),mechanics=new THREE.Group(),robots=new THREE.Group(),controls=new THREE.Group();group.add(structure,mechanics,robots,controls);
-  const lower=conveyor(m,{length:9.9,width:.78,height:.65}),upper=conveyor(m,{length:5.8,width:.78,height:1.65});lower.group.position.x=-1.05;structure.add(lower.group,upper.group);
+  const lower=conveyor(m,{length:9.9,width:.78,height:.65,breaks:BAYS.map(x=>x+1.05-.415)}),upper=conveyor(m,{length:5.8,width:.78,height:1.65});lower.group.position.x=-1.05;structure.add(lower.group,upper.group);
+  const gates=BAYS.map(x=>[-1,1].map(side=>{
+    const station=x+.264-lower.group.position.x;
+    chamferBox(lower.group,m.navy,station,.697,side*.388,.087,.063,.17,.005);
+    const slide=box(lower.group,m.amber,station,.68,0,.026,.032,.17);
+    slide.userData.dynamic=true;
+    return stroke=>slide.position.z=side*(.356-.13*stroke);
+  }));
   const feed=conveyor(m,{length:3.6,width:.60,height:1.65});feed.group.rotation.y=Math.PI/2;put(feed.group,[0,0,-3.95]);structure.add(feed.group);
   const robotModels=PACK_BASES.map((p,i)=>{const r=createRobot(m,{reach:[1.45,1.4,1.5][i],gripWidth:i===1?.145:.5,gripTravel:i===1?.0105:.036,toolOffset:i===1?.355:.23,color:i===1?0xd2dce0:0xc53035});put(r.group,p);robots.add(r.group);return r;});
   const palletObject=pallet(m);put(palletObject,[-3,0,1.3]);mechanics.add(palletObject);
@@ -101,6 +108,7 @@ function packagingScene(m){
   box(structure,m.dark,0,.3,-.65,6.4,.07,.12);for(let x=-3;x<=3;x+=.24)box(structure,m.aluminum,x,.34,-.65,.015,.01,.16);
   function update(time,delivery=null,line=null){
     const s=line??packagingState(time);
+    gates.forEach((pair,i)=>pair.forEach(move=>move(line?.magazine.stops[i]??0)));
     const palletPos=delivery?.replacement??delivery?.pallet??[-3,0,1.3];
     prior.visible=!!line&&!delivery.replacement;put(prior,palletPos);
     put(palletObject,palletPos);
@@ -116,7 +124,7 @@ function packagingScene(m){
     feedParts.forEach((p,i)=>{p.visible=!line&&i>=s.consumed;if(p.visible)put(p,[(i%2?1:-1)*.115,1.65,-2.35-(Math.floor(i/2)-rows)*.36]);});
     moving.visible=!!s.movingPart;if(s.movingPart)put(moving,[s.movingPart.position[0],s.movingPart.position[1]-.04875,s.movingPart.position[2]]);
     if(line){
-      lower.animate((s.lowerTravel+8.12*THREE.MathUtils.smoothstep(time,8,13.5)+7.29*THREE.MathUtils.smoothstep(time,14,19.5)+6.46*THREE.MathUtils.smoothstep(time,20,25.5))/.45);
+      lower.animate(0,s.magazine.travel);
       upper.animate(-s.upperTravel/.45);feed.animate(-time*.35/.45);
       return s;
     }

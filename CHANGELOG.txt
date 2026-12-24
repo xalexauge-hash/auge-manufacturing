@@ -132,3 +132,29 @@ geöffnet, die Tastaturbedienung geprüft und mobil keine horizontale
 Nächste Prüfung
 Magazinanschläge und Kontakt der Faltkisten mit den Förderbändern
 sowie die Fußführung der Bedienperson am Einlauf prüfen.
+
+Runde 05 · Faltkistenmagazin und Anlieferung · Basis d51d78f
+
+Befund
+Beim Nachladen lief das untere Band unter wartenden Stapeln weiter.
+Die Schuhe der Bedienperson glitten in der Standphase mit dem Körper mit.
+
+Umsetzung
+Einlauf und vier Magazinplätze haben getrennte Bandbewegungen.
+Die Kufen liegen auf dem Band auf. Seitliche Anschläge geben den Weg
+vor jedem Vorschub frei. Der vorderste Anschlag bleibt stehen.
+Die Knie folgen nun den einzeln gesetzten Schritten. Der Produktionstakt
+von 4,5 Sekunden und die drei Übergabezeitpunkte bleiben erhalten.
+
+Prüfung
+29 Tests bestanden. In 9.800 Zeitschritten die Bandwege an den
+Stapelmitten und die Freigabe der Anschläge geprüft. Bei 2.501 Posen
+mindestens ein Fuß am Boden, Standfuß ortsfest, Hub maximal 56 mm.
+Keine ergonomische Freigabe. Lokal Anlieferung und Aufrichten bei
+650 Pixel Breite angesehen. Keine Konsolenfehler. 13 Seiten gebaut
+und interne Ziele, Dateien sowie Hauptüberschriften geprüft.
+
+Nächste Prüfung
+Über uns und Kontakt mobil und am Desktop prüfen. Beim nächsten
+Animationsdurchgang den Übergang zwischen den Förderzonen über die
+gesamte Kistenlänge und die Greiferfreiheit am Endanschlag untersuchen.

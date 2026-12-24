@@ -150,6 +150,23 @@ export function pickupOffset(t){
   return 5.55*(1-ease((t-66)/3)+ease((t-70)/6)-ease((t-76)/2)+ease((t-79)/2));
 }
 
+// Separate drives let a new stack pass through the free bays without
+// moving the stacks already waiting at the pickup end.
+export const BAYS=[.91,1.74,2.57,3.4];
+const indexes=[50,122,194];
+export function magazineState(t){
+  const advance=indexes.reduce((d,start)=>d+.83*ease((t-start)/1.8),0);
+  const runs=[8,14,20].map((start,i)=>(BAYS[2-i]+5.55)*ease((t-start)/5.15));
+  const travel=[runs.reduce((a,b)=>a+b,0),...BAYS.map((x,i)=>
+    advance+runs.slice(0,3-i).reduce((a,b)=>a+b,0))];
+  const stops=BAYS.map((x,i)=>{
+    if(i===3)return 1;
+    const ready=ease((t-(2-i)*6-7.5)/.4);
+    return ready-indexes.reduce((v,start)=>v+ease((t-start+.45)/.35)-ease((t-start-1.36)/.36),0);
+  });
+  return {advance,runs,travel,stops};
+}
+
 // Two open boxes and two folded ones are already in the cell at entry.
 // A new box indexes into the filling station every four picks. Parallel
 // clocks reuse the commissioned paths without advancing any other robot.
@@ -172,8 +189,7 @@ export function lineCycle(time,delivery){
   let phase=3,palletized=0;
   // The lower deck indexes all waiting stacks together. The pickup end
   // clears before the queue advances by one stack pitch.
-  const advances=[50,122,194].map(start=>ease((t-start)/1.8));
-  const lowerTravel=advances.reduce((a,b)=>a+b,0)*.83;
+  const magazine=magazineState(t),lowerTravel=magazine.advance;
   const transfer=u=>ease((u-16.6)/1.72);
   for(let i=0;i<16;i++){
     const u=t-i*period,filled=clamp(loaded-4*i,0,4);
@@ -188,8 +204,7 @@ export function lineCycle(time,delivery){
         const [x,y,z]=delivery?.stacks[stack]??[-5.55,.66,0];
         position=[x,y+layer*.1,z];
       }else{
-        const dock=3.4-(stack+1)*.83;
-        position=[-5.55+(dock+5.55)*ease((t-handoff)/5.5)+lowerTravel,.66+layer*.1,0];
+        position=[-5.55+magazine.runs[stack]+lowerTravel,.66+layer*.1,0];
       }
     }else if(i>=2&&t<start+6.4){
       const path=packagingState(3+(i%4)*26+t-start);
@@ -231,5 +246,5 @@ export function lineCycle(time,delivery){
     phase===6?(access?'Lichtvorhang unterbrochen · Palettierer gestoppt':'Palettenwechsel · Teilezufuhr läuft weiter'):
     'Takt 4,5 s · '+loaded+' Teile verpackt · '+stackRemaining+' Faltkisten im Magazin';
   return {robots,grips,crates,movingPart,loaded,index,phase,access,caption,complete,palletized,
-    stackRemaining,lowerTravel,upperTravel:2.4*crates.reduce((d,c)=>d+transfer(t-c.id*period),0)};
+    stackRemaining,magazine,lowerTravel,upperTravel:2.4*crates.reduce((d,c)=>d+transfer(t-c.id*period),0)};
 }

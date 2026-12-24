@@ -6,7 +6,7 @@ import {createManual} from '../public/cad-manual.js';
 import {createProduction} from '../public/cad-pack-line.js';
 import {createAutoTruck} from '../public/cad-auto-truck.js';
 import {createCartController} from '../public/cad-iot.js';
-import {lineCycle,packagingState,cartState,PACK_PARKS,MANUAL_PACK_DURATION} from '../public/cad-timeline.js';
+import {BAYS,lineCycle,packagingState,cartState,PACK_PARKS,MANUAL_PACK_DURATION} from '../public/cad-timeline.js';
 
 test('one continuous stream alternates between two benches through the pallet exchange',()=>{
   const scene=createManual(createMaterials(),'packaging');
@@ -161,4 +161,38 @@ test('three fixed bays rotate roles without ever moving the empty pallet',async(
     assert.equal(scene.group.getObjectByName('Faltkistenvorrat').position.x,supply);
   }
   assert.deepEqual(baysFor(3),baysFor(0));
+});
+
+test('magazine gates clear passing boxes and each belt follows its load',()=>{
+  let prev=lineCycle(0);
+  for(let k=1;k<=196*50;k++){
+    const s=lineCycle(k/50),{stops,travel}=s.magazine;
+    for(const id of [3,7,11,15]){
+      const c=s.crates[id];
+      if(c.owner!=='stack'||(id>3&&k/50<8+6*(Math.floor(id/4)-1)))continue;
+      const x=c.position[0],dx=x-prev.crates[id].position[0];
+      BAYS.forEach((bay,j)=>{
+        if(.356-.13*stops[j]-.085<.2)assert.ok(Math.abs(x-bay-.264)>=.2639);
+      });
+      const zone=BAYS.filter(b=>x>=b-.415).length;
+      assert.ok(Math.abs(dx-travel[zone]+prev.magazine.travel[zone])<1e-8);
+    }
+    prev=s;
+  }
+});
+
+test('inbound operator always has a planted support foot during delivery',()=>{
+  const scene=new Group(),truck=createAutoTruck(scene,createMaterials());
+  const shoes=[0,1].map(i=>scene.getObjectByName('Magazin Schuh '+i));
+  let prev;
+  for(let k=0;k<=2500;k++){
+    truck(k/100);
+    const feet=shoes.map(o=>o.getWorldPosition(o.position.clone()));
+    assert.ok(feet.some(p=>Math.abs(p.y)<1e-7));
+    feet.forEach((p,i)=>{
+      assert.ok(p.y>=-1e-7&&p.y<=.056001);
+      if(prev&&p.y<1e-8&&prev[i].y<1e-8)assert.ok(p.distanceTo(prev[i])<1e-6);
+    });
+    prev=feet;
+  }
 });
