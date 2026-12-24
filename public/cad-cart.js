@@ -118,6 +118,9 @@ export function technician(scene,m,porter=false) {
     const band=rod(scene,m.bright,up,V(),.065), cuff=rod(scene,cloth,up,V(),.044);
     const elbow=oval(scene,trim,0,0,0,.056,.056,.056);
     const glove=mount(scene,new THREE.Group());
+    cap.name=s<0?'left shoulder':'right shoulder';
+    glove.name=s<0?'left glove':'right glove';
+    elbow.name=s<0?'left elbow':'right elbow';
     oval(glove,m.rubber,0,.006,0,.037,.042,.053);
     for(let i=0;i<4;i++)oval(glove,m.rubber,-s*.008,-.032,(i-1.5)*.019,.016,.036,.011);
     oval(glove,m.rubber,-s*.03,.005,.021,.017,.027,.02);
@@ -127,9 +130,9 @@ export function technician(scene,m,porter=false) {
       foot.position.set(.49*step+s*.136,.047*Math.abs(Math.sin(step*Math.PI)),-.44+s*.035);
       if(continuous){
         // Longer walks span multiple strides outside the original packing station.
-        const stride=.98,phase=walk+(s>0?0:.5);
+        const stride=.44,phase=(.98*walk+.576)/stride+(s>0?0:.5);
         const f=phase-Math.floor(phase);
-        foot.position.x=s*.136+stride*(walk+.25-f+ramp(f,.5,1));
+        foot.position.x=.98*walk+s*.164+stride*(.25-f+ramp(f,.5,1));
         foot.position.y=f<.5?0:.05*Math.sin(Math.PI*(f-.5)*2);
       }
       if(distance!==undefined){
@@ -148,6 +151,11 @@ export function technician(scene,m,porter=false) {
       // the elbow first keeps the sleeve clear of the rim as the hand descends.
       const pole=V(s*.72,-1,-.28).lerp(V(s*.14,1,.82),overhand);
       pole.x+=s*.68*Math.sin(Math.PI*overhand);
+      if(continuous){
+        const relax=1-ramp(overhand,.25,.45);
+        pole.z-=1.4*relax;
+        pole.x*=1-.4*relax;
+      }
       const e=joint(shoulder,hand,.32,.357,pole);
       cap.position.copy(shoulder);sleeve(shoulder,e);elbow.position.copy(e);forearm(e,hand);
       band(shoulder.clone().lerp(e,.55),shoulder.clone().lerp(e,.645));
@@ -228,17 +236,28 @@ export function createCart(m){
     trays.push(mount(lift,tray.group,0,y,0));
     parts.push(tray.parts);
   }
-  function walk(distance=0){
+  function walk(distance=0,departure=0){
     let idx=0;
     for(const side of [-1,1])for(const x of [-.342,.342]){
       const z=side*.42;
       columns[idx++](V(x,.172,z),V(x,lift.position.y+.205,z));
     }
     wheels.forEach(w=>w.rotation.z=-distance/.063);
-    const release=ramp(-.535-worker.position.x,0,.315);
+    // Detach both hands, step back and turn about the hips, not the wrists.
+    // Only the cart translation drives the wheels. A returning worker retraces
+    // the same path without moving the load.
+    const release=ramp(departure,0,.115);
+    const turn=ramp(departure,.115,.315);
+    const retreat=.29*ramp(departure,.045,.18)+4.8*ramp(departure,.255,1);
+    const yaw=Math.PI*(.5-turn);
+    worker.rotation.y=yaw;
+    worker.position.set(-.945-retreat+.41*Math.sin(yaw),0,.41*Math.cos(yaw));
+    worker.visible=departure<1;
+    const stride=distance+retreat;
+
     const hands=[-1,1].map(s=>V(s*.214,1.04,.046).lerp(
-      V(s*.254,.842,-.38+s*.145*Math.sin(distance*Math.PI*2/.72)),release));
-    pose(...hands,V(0,1.05,.74),0,[0,0],distance);
+      V(s*.254,.842,-.38+s*.145*Math.sin(stride*Math.PI*2/.72)),release));
+    pose(...hands,V(0,1.05,.74),0,[0,0],stride);
   }
   walk();
   return {group,lift,worker,trays,parts,walk};

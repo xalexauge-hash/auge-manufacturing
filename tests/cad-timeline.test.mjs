@@ -290,8 +290,8 @@ test('inspection sweeps around the pedestal and keeps the moving arm clear of th
     return o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);
   }
   const transform=new Matrix4(),triangle=new Triangle(),vertices=[triangle.a,triangle.b,triangle.c];
-  for(const time of samples(INSPECTION_DURATION,.05)){
-    const state=inspectionState(time),[x,y,z]=state.tcp;
+  for(const returnToSource of [false,true])for(const time of samples(INSPECTION_DURATION,.05)){
+    const state=inspectionState(time,returnToSource),[x,y,z]=state.tcp;
     assert.ok(Math.hypot(x,z)>.94,'axis singularity at '+time);
     robot.setTarget(x,y-INSPECTION_BASE[1],z,state.grip);
     const blockers=fixed.map(o=>({o,box:worldBox(o),inverse:o.matrixWorld.clone().invert()}));
@@ -309,6 +309,44 @@ test('inspection sweeps around the pedestal and keeps the moving arm clear of th
           assert.ok(!o.geometry.boundingBox.intersectsTriangle(triangle),'arm self-intersection at '+time);
         }
       }
+    }
+  }
+});
+
+test('inspection gripper clears other housings, pocket guides and workholding jaws on the cart route',async()=>{
+  const {createRobot,createMaterials,housingPart}=await import('../public/cad-components.js');
+  const {Vector3,Box3}=await import('../public/vendor/three.module.js');
+  const materials=createMaterials();
+  const robot=createRobot(materials,{reach:1.25,gripTravel:.008});
+  robot.group.position.set(...INSPECTION_BASE);
+  const partEnvelope=new Box3().setFromObject(housingPart(materials));
+  const boxAt=(x,y,z,w,h,d)=>new Box3().setFromCenterAndSize(new Vector3(x,y,z),new Vector3(w,h,d));
+  const rails=INPUTS.flatMap(([x,,z])=>[-1,1].map(side=>boxAt(x+side*.146,.985+.039,z,.013,.046,.255)));
+  const meshes=[];
+  robot.tool.traverse(mesh=>{
+    if(mesh.isMesh){
+      mesh.geometry.computeBoundingBox();
+      meshes.push(mesh);
+    }
+  });
+  const bounds=new Box3();
+  for(const time of samples(INSPECTION_DURATION,.025)){
+    const state=inspectionState(time,true),[x,y,z]=state.tcp;
+    if(y>1.3)continue;
+    robot.setTarget(x,y-INSPECTION_BASE[1],z,state.grip);
+    const obstacles=[...rails];
+    for(const part of state.parts){
+      if(part.id===state.index)continue;
+      const [px,py,pz]=part.position;
+      obstacles.push(partEnvelope.clone().translate(new Vector3(px,py-.075,pz)));
+    }
+    for(const side of [-1,1]){
+      const cx=side*(.23-state.clampAmount*.0275);
+      obstacles.push(boxAt(cx,.985+.073,-.95,.12,.086,.2),boxAt(cx-side*.05,.985+.085,-.95,.055,.035,.16));
+    }
+    for(const mesh of meshes){
+      bounds.copy(mesh.geometry.boundingBox).applyMatrix4(mesh.matrixWorld);
+      assert.ok(!obstacles.some(box=>box.intersectsBox(bounds)), 'gripper collides with tray or fixture at '+time);
     }
   }
 });

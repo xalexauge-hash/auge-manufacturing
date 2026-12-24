@@ -131,7 +131,7 @@ export function cartState(time){
   const count=tray*4+part.processed;
   const next=t>=127;
   const approach=next?ramp(127,132):ramp(0,4)-ramp(122,127);
-  const away=next?0:ramp(4,6)-ramp(119,122);
+  const away=next?0:clamp((t-4)/4.2)-clamp((t-117.8)/4.2);
   const phase=t>=119.4?5:extension<1?0:part.phase;
   const caption=t<4?'Wagen 01 · 16 Gehäuse anliefern':next?'Wagen 02 · Neue Charge andocken':
     t>=122?'Wagen 01 · Geprüfte Charge abholen':t>=119.4?'Prüfprotokoll gespeichert · Wagen freigeben':
