@@ -300,3 +300,9 @@ im Build geprüft. Keine Änderungen an den 3D-Szenen.
 
 Nächste Prüfung
 Betätigung der Klappwände, Freiraum und Hand- und Schulterbewegungen prüfen.
+
+Leistungsseiten · Basis c804c96
+Der dunkle Balken mit vier Sprunglinks unterbrach nur auf den Detailseiten
+den Übergang vom Seitenkopf zum Inhalt. Die zusätzliche Navigation und
+ihre CSS-Regeln entfallen. Alle vier Anker bleiben je Seite einmal erhalten.
+Build, 13 Seiten, 37 Tests und die 16 Ankerziele geprüft.
