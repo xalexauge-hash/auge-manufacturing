@@ -17,7 +17,7 @@ import {CART_DURATION,LINE_DURATION,MANUAL_PACK_DURATION} from './cad-timeline.j
   };
 
   const packagingStages = [
-    ['Wie wird heute verpackt?', 'Alle 4,5 Sekunden kommt ein Gehäuse am Bandende an. Am Bandende wechseln sich zwei Mitarbeitende nach jeweils vier Teilen ab. Wer gerade nicht packt, palettiert die volle Kiste und richtet die nächste auf. Ein dritter Mitarbeiter tauscht die Paletten, während das Band weiterläuft.', 'Für den Kistenwechsel bleiben 18 Sekunden.', 'ANFORDERUNG'],
+    ['Wie wird heute verpackt?', 'Alle 4,5 Sekunden kommt ein Gehäuse am Bandende an. Am Bandende wechseln sich zwei Mitarbeitende nach jeweils vier Teilen ab. Wer gerade nicht packt, palettiert die volle Kiste und richtet die nächste auf. C bringt Faltkisten zum freien Stellplatz und holt zwölf volle Kisten ab. Auf der gerade geleerten Palette entsteht direkt der nächste Stapel.', 'Drei feste Stellplätze wechseln ihre Funktion. Die letzten beiden Wechsel zeigen wir mit Zeitsprüngen.', 'ANFORDERUNG'],
     ['Zwei Ebenen organisieren den Materialfluss.', 'Am CAD-Arbeitsplatz beim Kunden planen wir die Förderwege. Die untere Ebene führt Kistenstapel zum Aufrichtroboter. Oben laufen die aufgerichteten Kisten in Gegenrichtung: zuerst zur Befüllung, anschließend zur Palettierung. Die Teilezuführung bleibt separat.', 'Ein Anlagenlayout mit drei Roboterstationen.', 'KONZEPT'],
     ['Übergaben bis zum Greifer durchdenken.', 'Vereinzelung, Aufrichtgreifer, Kistenanschläge und Teilegreifer werden auf die Geometrien abgestimmt. Für die Palettierung sind Greifzugang, Lagenbild und Traglast maßgeblich.', 'Abgestimmte Baugruppen und klare Schnittstellen.', 'KONSTRUKTION'],
     ['Sensorhalter für das Förderband.', 'Wir fräsen zwei Langlöcher in jeden Halter. Damit lässt sich die Höhe des Sensors am Band einstellen. Die gelb markierten Halter fertigen wir selbst. Roboter, Sensoren und Antriebe kaufen wir zu.', 'Die Halter sind bereit für die Montage am Förderband.', 'FERTIGUNG'],
@@ -83,7 +83,7 @@ import {CART_DURATION,LINE_DURATION,MANUAL_PACK_DURATION} from './cad-timeline.j
       all('[data-case-button]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.caseButton===next)));
       const names=next==='inspection'?['01 Greifer','02 Prüfaufnahme','03 Sensorik','04 Software']:['01 Greifer','02 Fördertechnik','03 Sensorik','04 Steuerung'];partButtons.forEach((b,i)=>{b.textContent=names[i];b.setAttribute('aria-pressed',String(i===0));});
       const entry=(next==='inspection'?parts:packagingParts).gripper;setText('[data-part-title]',entry[0]);setText('[data-part-text]',entry[1]);setText('[data-part-question]',entry[2]);
-      setText('[data-case-label]',next==='inspection'?'PRÜFZELLE / 4 TABLETTS · 16 GEHÄUSE':'VERPACKUNGSLINIE / 4 KISTEN JE PALETTE');
+      setText('[data-case-label]',next==='inspection'?'PRÜFZELLE / 4 TABLETTS · 16 GEHÄUSE':'VERPACKUNGSLINIE / 4 TEILE JE KISTE');
       const labels=next==='inspection'?['Andocken','Greifen','Positionieren','Prüfen','Ablegen','IoT-Wagen','Wagenwechsel']:['Anliefern','Aufrichten','Fördern','Befüllen','Weiterfördern','Palettieren','Abholen'];cycleButtons.forEach((b,i)=>{b.hidden=i>=labels.length;if(!b.hidden)b.textContent=`${i+1} ${labels[i]}`;});
       setMode('development');
     }

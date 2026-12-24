@@ -132,14 +132,15 @@ export function createLine(g,m){
     });
     const worker=workers[lane],hand=side<0?worker.right:worker.left;
     const grip=carried.clone().add(V(-side*.045,.139,0));
-    const withdraw=ramp(u,0,.208);
+    const withdraw=ramp(u,0,.32);
     grip.y+=.36*withdraw;
     grip.sub(V(x,0,.33));
-    const active=ramp(u,-2,-1.59)-ramp(u,.195,.45);
+    const active=ramp(u,-2,-1.59)-ramp(u,.315,.84);
     hand.lerp(grip,active);
-    hand.y+=.112*(ramp(u,.213,.316)-ramp(u,.316,.45));
+    hand.y+=.112*(ramp(u,.32,.54)-ramp(u,.54,.84));
+    hand.z+=.08*(ramp(u,.37,.63)-ramp(u,.63,.84));
     worker.focus.lerp(V((carried.x-x)*.47,carried.y+.04,carried.z-.33),active);
-    worker.over[side<0?1:0]=ramp(u,-1.53,-1.09)-ramp(u,.28,.45);
+    worker.over[side<0?1:0]=ramp(u,-1.53,-1.09)-ramp(u,.49,.84);
     return workers;
   };
 }

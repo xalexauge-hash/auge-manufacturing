@@ -5,13 +5,13 @@ import {createMaterials} from '../public/cad-components.js';
 import {createManual} from '../public/cad-manual.js';
 import {createAutoTruck} from '../public/cad-auto-truck.js';
 import {createCartController} from '../public/cad-iot.js';
-import {lineCycle,packagingState,cartState,PACK_PARKS} from '../public/cad-timeline.js';
+import {lineCycle,packagingState,cartState,PACK_PARKS,MANUAL_PACK_DURATION} from '../public/cad-timeline.js';
 
 test('one continuous stream alternates between two benches through the pallet exchange',()=>{
   const scene=createManual(createMaterials(),'packaging');
-  const crates=Array.from({length:10},(_,i)=>scene.group.getObjectByName('Faltkiste '+i));
+  const crates=Array.from({length:9},(_,i)=>scene.group.getObjectByName('Faltkiste '+i));
   const count=c=>c.children.filter(o=>o.name.startsWith('Gehäuse ')&&o.visible).length;
-  const sample=t=>scene.update(t/90);
+  const sample=t=>scene.update(t/MANUAL_PACK_DURATION);
   assert.equal(count(crates[0]),4); // B is carrying the previous box at the opening.
   for(let n=0;n<20;n++){
     const t=2+4.5*n,index=Math.floor(n/4);
@@ -26,23 +26,30 @@ test('one continuous stream alternates between two benches through the pallet ex
   sample(60.4);
   assert.ok(crates.slice(0,4).every(c=>count(c)===4&&Math.abs(c.position.z-2.43)<1e-8));
   assert.ok(crates[5].position.y>.157);
+  sample(65);
+  const old=scene.group.getObjectByName('Vorcharge'),fresh=scene.group.getObjectByName('Faltkistenvorrat');
+  assert.equal(old.userData.count+4,12);
+  assert.equal(fresh.userData.count+3,12);
+  assert.equal(fresh.position.x,-2);
+  assert.equal(old.position.x,.7);
   sample(76);
+  assert.ok(old.position.z>6);
   assert.ok(crates.slice(0,4).every(c=>c.position.z>6));
-  assert.deepEqual(crates[4].position.toArray(),[-.29,.157,2.65-.22]);
+  assert.deepEqual(crates[4].position.toArray(),[-.65+.29,.157,2.65-.22]);
   sample(85);
   assert.equal(crates[6].position.x,.56);
   sample(0);
   assert.equal(count(crates[1]),0);
-  assert.equal(crates[2].position.x,1.6);
+  assert.equal(crates[2].position.x,-.65);
 });
 
 test('manual crates move continuously, including pickup and handoff to C',()=>{
   const scene=createManual(createMaterials(),'packaging');
   const crates=scene.group.children.filter(o=>o.name.startsWith('Faltkiste '));
-  assert.equal(crates.length,10);
+  assert.equal(crates.length,9);
   const last=crates.map(c=>c.position.clone());
-  for(let i=1;i<=1800;i++){
-    scene.update(i/1800);
+  for(let i=1;i<1800;i++){
+    scene.update(i/20/MANUAL_PACK_DURATION);
     crates.forEach(({position:p},k)=>{
       assert.ok(p.distanceTo(last[k])<.17,'crate '+k+' jumps at '+i/20);
       last[k].copy(p);
@@ -83,4 +90,32 @@ test('IoT controller indicates lift only during indexing or lowering',()=>{
       if(t===33)assert.equal(state.phase,5);
     }
   }finally{delete globalThis.document;}
+});
+
+
+test('three fixed bays rotate roles without ever moving the empty pallet',async()=>{
+  const {baysFor,createExchange}=await import('../public/cad-exchange.js');
+  const move=createExchange(new Group(),createMaterials());
+  const expected=[[-2,-.65,.7],[.7,-2,-.65],[-.65,.7,-2]];
+  const scene=createManual(createMaterials(),'packaging');
+  for(const [round,[supply,next,ship]] of expected.entries()){
+    const bays=baysFor(round);
+    assert.deepEqual(bays,{fresh:supply,empty:next,full:ship});
+    assert.equal(baysFor(round+1).full,next);
+    assert.equal(baysFor(round+1).fresh,ship);
+    for(let i=0;i<=700;i++){
+      const time=48+i/50;
+      const {empty,full,fresh}=move(time,round);
+      assert.deepEqual(empty.toArray(),[next,0,2.65]);
+      assert.equal(full.x,ship);
+      assert.equal(fresh.x,supply);
+      if(time>=53&&time<=56.25)assert.equal(full.z,fresh.z);
+    }
+    const caption=scene.update([65,98,113][round]/MANUAL_PACK_DURATION);
+    assert.ok(caption.includes('Wechsel '+(round+1)+'/3'));
+    assert.equal(scene.group.getObjectByName('Palette empty').position.x,next);
+    assert.equal(scene.group.getObjectByName('Vorcharge').position.x,ship);
+    assert.equal(scene.group.getObjectByName('Faltkistenvorrat').position.x,supply);
+  }
+  assert.deepEqual(baysFor(3),baysFor(0));
 });

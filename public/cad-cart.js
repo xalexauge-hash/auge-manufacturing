@@ -143,8 +143,9 @@ export function technician(scene,m,porter=false,jacket=0x274658) {
         foot.position.set(s*.115,.062*lift,-.44+(.25-f+ramp(f,.5,1))*stride);
       }
       if(lateral!==undefined){
-        const phase=lateral/.72+(s>0?.5:0),f=phase-Math.floor(phase);
-        foot.position.x+=.14*(.25-f+ramp(f,.5,1));
+        const phase=lateral/.36+(s>0?.5:0),f=phase-Math.floor(phase);
+        // Keep the stance foot planted while its partner takes a short step.
+        foot.position.x=s*.178+.36*(.25-f+ramp(f,.5,1));
         if(f>.5)foot.position.y+=.056*Math.sin(Math.PI*(f-.5)*2);
       }
       const hip=torso.position.clone().add(V(s*.097,0,0)), ankle=foot.position.clone().add(V(0,.091,0));
@@ -156,6 +157,13 @@ export function technician(scene,m,porter=false,jacket=0x274658) {
       // the elbow first keeps the sleeve clear of the rim as the hand descends.
       const pole=V(s*.72,-1,-.28).lerp(V(s*.14,1,lateral===0?1.06:.82),overhand);
       pole.x+=s*.68*Math.sin(Math.PI*overhand);
+      if(lateral===0&&overhand>0){
+        // Approach from the side. Keep the elbow below the shoulder during
+        // pickup and guide it forward only as the wrist crosses the rim.
+        const front=ramp(hand.z,-.26,.11)*overhand;
+        const down=ramp(1.48-hand.y,0,.39)*front;
+        pole.set(s*(.72-.58*down),-1+1.32*front+.68*down,-.28+.18*front+1.16*down);
+      }
       if(continuous){
         const relax=1-ramp(overhand,.25,.45);
         pole.z-=1.4*relax;

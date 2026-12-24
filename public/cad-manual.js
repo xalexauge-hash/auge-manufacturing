@@ -89,6 +89,7 @@ function workstation(g,m){
 }
 
 function inspect(g,m,pose,view){
+  const operator=g.children.slice();
   const cart=createCart(m);
   mount(g,cart.group);
   const station=workstation(g,m);
@@ -143,7 +144,7 @@ function inspect(g,m,pose,view){
     station.lamp.material=checking&&u>1.74&&u<2.48?m.green:m.bright;
     station.paper(Math.round(4*ramp(t,25.94,28.34)));
     station.pc(Math.round(4*ramp(t,29.3,31.52)));
-    const ink=ramp(t,25.4,25.93)-ramp(t,28.41,28.87);
+    const ink=ramp(t,25.63,25.94)-ramp(t,28.41,28.87);
     const writing=V(.489+.016*Math.sin(17*t),1.001,.1-.187*ramp(t,25.94,28.34));
     station.pen.position.copy(V(.596,1.011,-.15)).lerp(writing,ink);
     station.pen.position.y+=.057*Math.sin(ink*Math.PI);
@@ -162,12 +163,12 @@ function inspect(g,m,pose,view){
       const blend=ramp(t,7.36,8.46);
       x=THREE.MathUtils.lerp(desk.x,p.x,blend);
       focus.lerp(p,blend);
-      const next=index===3?.49:desk.x+local[index+1].x;
+      const next=index===3?-.152:desk.x+local[index+1].x;
       const shift=ramp(u,3.91,4.25);
       x+=(next-x)*shift;
       focus.lerp(V(x,1.12,0),ramp(u,3.8,4.13));
-      if(index===3)focus.lerp(V(.535,1,.031),shift);
-      const reach=ramp(u,0,.31)-ramp(u,3.91,4.12);
+      if(index===3)focus.lerp(V(-.152,1.12,0),shift);
+      const reach=ramp(u,0,.31)-ramp(u,3.85,4.16);
       const grasp=ramp(u,.31,.565)-ramp(u,3.64,3.91);
       overhead=.25+.2*(ramp(u,0,.26)-ramp(u,3.98,4.25))+.49*reach*(1-ramp(u,.79,.96)+ramp(u,3.29,3.46));
       hands=idle.map((h,i)=>{
@@ -178,18 +179,28 @@ function inspect(g,m,pose,view){
         return start.lerp(above,reach).lerp(handle,grasp);
       });
     }else if(t>=25){
-      overhead=.25+.2*ramp(t,25,25.32);
+      const cross=ramp(t,25,25.53);
+      overhead=.25+.2*cross;
       const typing=ramp(t,28.73,29.4);
-      x=.49+.479*typing;
-      focus.set(.535,1,.031).lerp(V(.976,1.39,.33),typing);
+      x=-.152+.642*cross+.479*typing;
+      focus.set(x,1.12,0).lerp(V(.535,1,.031),cross).lerp(V(.976,1.39,.33),typing);
       hands=deskHands.map((h,i)=>{
         const penGrip=V(.017,.094,-.025).applyEuler(station.pen.rotation);
         const hand=i===0?V(.346,1.087,-.098):station.pen.position.clone().add(penGrip);
         const key=V(.985+(i?.091:-.091)+.04*Math.sin(t*7),1.083+.012*Math.sin(14*t+i*3),-.01+.017*Math.sin(9*t));
-        return h.clone().lerp(hand,ramp(t,25,25.45)).lerp(key,typing);
+        const rest=h.clone().add(V(-.642*(1-cross),0,0));
+        return rest.lerp(hand,ramp(t,25.19,25.63)).lerp(key,typing);
       });
     }
+    // Take a half-step away from the table while drawing the tray close.
+    // Keep grips in world coordinates and solve the elbows from that stance.
+    const trayStep=ramp(t,3.2,3.8)-ramp(t,7.63,8.36);
+    const between=ramp(u,3.69,4.12)-ramp(u,4.56,4.95);
+    const approach=index===0?0:1-ramp(u,0,.4);
+    const back=.208*trayStep+.125*(between+approach);
+    for(const hand of hands)hand.z+=back;
     pose(...hands,focus,x/.98,[overhead,overhead],undefined,true);
+    for(const node of operator)node.position.z-=back;
     return t<4?'Vier Tabletts mit je vier Gehäusen anliefern':t<5.4?'Wagen übergeben und Griff lösen':t<7.36?'Erstes Tablett auf den Prüftisch heben':t<8?'Sichtprüfung vorbereiten':
       t<25?'Teil '+(index+1)+' / 4 · '+(u<1.74?'Gehäuse entnehmen':u<2.48?'Bohrbild unter der Lupe prüfen':'Gehäuse zurücklegen'):
       t<28.9?'Prüfergebnisse ins Protokoll eintragen':'Tablett 01 am PC erfassen';

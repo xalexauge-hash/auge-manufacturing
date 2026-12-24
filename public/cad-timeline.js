@@ -118,7 +118,7 @@ export function packagingState(time){
 
 // Each exchange is deterministic so seeking backwards restores the entire load.
 // Three seconds of simulated robot time per presentation second.
-export const MANUAL_PACK_DURATION=90;
+export const MANUAL_PACK_DURATION=120;
 export const CART_DURATION=133;
 export function cartState(time){
   const t=clamp(time,0,CART_DURATION);

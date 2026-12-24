@@ -35,3 +35,42 @@ Nächste Prüfung
 Den Rückweg mit der Faltkiste und die Kameraführung auf breiten
 Bildschirmen beurteilen. Begriffe und doppelte Aussagen auf Start- und
 Leistungsseiten vergleichen. Änderungen nur bei konkretem Befund.
+
+Runde 02 · Körperbewegungen und drei feste Stellplätze · Basis b408878
+
+Befund
+Beim Anheben des Tabletts kam die Hand bis auf 8,6 cm an die Schulter.
+Am Band wechselte ein Ellenbogen beim Greifen zu abrupt die Richtung.
+C musste bei Querfahrten sehr schnell seitwärts laufen. Die bisherige
+Darstellung mit vier Kisten nutzte nur einen Teil der Palettenfläche.
+Das Umsetzen der leeren Palette aus Runde 01 entfällt.
+
+Umsetzung
+Der Prüfer tritt für die Tablettübergabe zurück und geht ruhiger zum
+Schreibplatz. Am Band folgt die Ellenbogenbewegung dem Überqueren des
+Kistenrands. Volle Kisten werden unterwegs näher am Körper gehalten.
+C fährt auf einer Standplattform mit. Die drei markierten Stellplätze
+haben 15 cm Abstand. Zwölf Kisten stehen in drei Lagen zu je vier.
+Die manuelle Szene beginnt mit acht vollen Kisten auf der Palette.
+Die automatisierte Beispielcharge bleibt bei vier Kisten.
+
+Wechsel       Nachschub     Bleibt zum Befüllen     Abholung
+1             links         Mitte                   rechts
+2             rechts        links                   Mitte
+3             Mitte         rechts                  links
+
+Die leere Palette bleibt an Ort und Stelle. Zwei Zeitsprünge bei 90
+und 105 Sekunden lassen die übrigen Packzyklen aus. Die Rollen
+rotieren danach wieder in die erste Belegung.
+
+Prüfung
+25 Tests. Die drei Positionen wurden pro Wechsel an 701 Zeitpunkten
+überprüft. Arme an beiden Packplätzen und am Prüfplatz wurden im
+20-ms-Raster auf Reichweite, Längen und Bewegungssprünge geprüft.
+Browserstichproben zu allen Wechseln und Linkprüfung für 13 Seiten.
+Modellprüfungen ersetzen keine reale ergonomische Beurteilung.
+
+Nächste Prüfung
+Seitliche Schritte unter Last und Sichtbarkeit der Stellplatzmarkierungen
+auf breiten und sehr schmalen Bildschirmen kontrollieren. Danach
+Überschneidungen der Inhalte von Start und Leistungen prüfen.

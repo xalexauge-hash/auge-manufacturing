@@ -57,3 +57,26 @@ test('manual inspection clears the bench, neighbouring housings and magnifier',(
     }
   }
 });
+
+// Regression bounds for the illustrated skeleton, not ergonomic limits.
+test('manual operators keep fixed arm lengths without snapping elbows',()=>{
+  for(const [scene,span,people] of [[inspection(),32,['']],[createManual(createMaterials(),'packaging'),120,['Packplatz A','Packplatz B']]]){
+    const arms=people.flatMap(name=>{
+      const body=name?scene.group.getObjectByName(name):scene.group;
+      return ['left','right'].map(side=>({
+        joints:['shoulder','elbow','glove'].map(n=>body.getObjectByName(side+' '+n)),
+        last:null
+      }));
+    });
+    for(let i=0;i<=span*50;i++){
+      scene.update(i/(span*50));
+      for(const arm of arms){
+        const [a,b,c]=arm.joints.map(j=>j.position);
+        assert.ok(a.distanceTo(c)>.19&&a.distanceTo(c)<.677,'reach at '+i/50);
+        assert.ok(Math.abs(a.distanceTo(b)-.32)<1e-6&&Math.abs(b.distanceTo(c)-.357)<1e-6);
+        if(arm.last&&i!==4500&&i!==5250)assert.ok(b.distanceTo(arm.last)<.10,'elbow at '+i/50);
+        arm.last=b.clone();
+      }
+    }
+  }
+});
