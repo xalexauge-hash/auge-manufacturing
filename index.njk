@@ -1,8 +1,8 @@
 ---
 layout: base.njk
-title: Sondermaschinen und Roboterzellen
+title: Sondermaschinenbau und industrielle Automatisierung
 seo:
-  title: "Sondermaschinen und Roboterzellen in Riedering | AUGÉ Manufacturing"
+  title: "Sondermaschinenbau und industrielle Automatisierung | AUGÉ Manufacturing"
   description: "AUGÉ Manufacturing in Riedering bei Rosenheim baut Sondermaschinen und Roboterzellen, modernisiert Anlagen und fräst Einzelteile und Kleinserien."
 examples:
   sondermaschinen: "Montage, Prüfung und Verpackung"
@@ -12,29 +12,39 @@ examples:
 ---
 <section class="engineering-hero">
   <div>
-    <p class="eyebrow">Riedering bei Rosenheim</p>
-    <h1>Sondermaschinen<br>und <span>Roboterzellen</span></h1>
-    <p class="lead">Wir entwickeln und bauen Maschinen für Ihre Fertigung. Wir automatisieren einzelne Arbeitsplätze oder verbinden Montage, Prüfung und Verpackung zu einer Linie.</p>
+    <p class="eyebrow">Entwicklung, Konstruktion und Fertigung in Oberbayern</p>
+    <h1>Sondermaschinenbau<br>und industrielle<br><span>Automatisierung</span></h1>
+    <p class="lead">In Riedering bei Rosenheim bauen wir Sondermaschinen, Betriebsmittel und Roboterzellen nach Ihren Vorgaben.</p>
     <div class="actions">
-      <a class="btn-quote" href="/kontakt/">Anfrage stellen</a>
-      <a href="#engineering">Anwendungsbeispiele in 3D <span aria-hidden="true">↓</span></a>
+      <a class="btn-quote" href="/kontakt/">Projekt anfragen</a>
+      <a href="/leistungen/">Unsere Leistungen <span aria-hidden="true">↗</span></a>
     </div>
   </div>
   <nav class="system-map" aria-label="Leistungen">
     <ol>
       {% for service in serviceDetails %}
       <li><a href="/leistungen/{{ service.id }}/">
-        <span aria-hidden="true">0{{ loop.index }}</span> {{ service.title }}
+        {{ service.title }}
         <small>{{ examples[service.id] }}</small>
       </a></li>
       {% endfor %}
     </ol>
+    <a class="view-examples" href="#engineering">Anwendungsbeispiele in 3D <span aria-hidden="true">↓</span></a>
   </nav>
 </section>
 {% include "experience.njk" %}
-<section class="content-section" id="zusammenarbeit">
-  <h2>Ihre Ansprechpartner bei AUGÉ</h2>
-  <p class="intro">Gemeinsam mit Ihnen legen wir fest, welche Arbeitsschritte die Maschine übernehmen soll. Wir konstruieren die Mechanik, programmieren die Steuerung und nehmen die Anlage bei Ihnen in Betrieb.</p>
+<section class="content-section advantages" id="zusammenarbeit">
+  <h2>Was AUGÉ Manufacturing auszeichnet</h2>
+  <div class="advantage-list">
+    {% for item in advantages %}
+      <article>
+        {% set drawing = item.drawing %}
+        {% include "technical-drawing.njk" %}
+        <h3>{{ item.title }}</h3>
+        <p>{{ item.copy }}</p>
+      </article>
+    {% endfor %}
+  </div>
   <a class="team-link" href="/ueber-uns/">
     <span class="team-faces" aria-hidden="true"><template>
       <img src="/public/images/alexander-auge.webp" alt="" width="58" height="58">

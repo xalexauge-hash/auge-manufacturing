@@ -21,12 +21,12 @@ export function inspectionTerminal(m){
     const id=count+'-'+cart;if(id===last)return;last=id;
     ctx.fillStyle='#102733';ctx.fillRect(0,0,768,512);
     ctx.fillStyle='#fff';ctx.font='bold 42px Arial';ctx.fillText('Prüfprotokoll',38,67);
-    ctx.fillStyle='#a5d6e0';ctx.font='30px monospace';ctx.fillText('WAGEN 0'+cart,538,67);
+    ctx.fillStyle='#a5d6e0';ctx.font='30px monospace';ctx.fillText('WAGEN '+String.fromCharCode(64+cart),538,67);
     for(let i=0;i<16;i++){
       const x=38+176*(i%4),y=100+76*Math.floor(i/4);
       ctx.fillStyle=i<count?'#11705e':'#254350';ctx.fillRect(x,y,162,65);
       ctx.fillStyle=i<count?'#e7fff5':'#88a4ae';ctx.font='bold 30px monospace';
-      ctx.fillText(String(i+1).padStart(2,'0')+(i<count?'  i.O.':'   –'),x+16,y+43);
+      ctx.fillText(String.fromCharCode(65+Math.floor(i/4))+(i%4+1)+(i<count?'  i.O.':'   –'),x+16,y+43);
     }
     ctx.fillStyle='#a1f9d1';ctx.font='bold 33px Arial';
     ctx.fillText(count===16?'16 / 16    Protokoll gespeichert':count+' / 16    Gehäuse geprüft',38,467);

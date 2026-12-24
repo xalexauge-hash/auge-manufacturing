@@ -42,12 +42,50 @@ test('machining, machine construction and automation each pair one description w
     const page=main('/leistungen/'+id+'/');
     const service=services.find(s=>s.id===id);
     assert.equal(page.match(/id="ergebnisse"/g)?.length,1);
-    assert.equal(page.match(/<h2\b/g)?.length,service.project?3:2);
+    const work=page.match(/<section[^>]*id="vorgehen"[^>]*>([\s\S]*?)<\/section>/)[1];
+    assert.equal(work.match(/<h2\b/g)?.length,1);
     assert.ok(page.includes(service.detailImage));
     for(const paragraph of service.delivery)assert.equal(page.split(paragraph).length,2);
   }
   assert.match(main('/leistungen/sondermaschinen/'),/Unsere Partnerfirmen erstellen das Sicherheitskonzept/);
   assert.match(main('/leistungen/steuerungstechnik/'),/FAIRINO, Stäubli oder ein anderer Hersteller.*Roboter Ihrer Wahl/);
+});
+
+test('service links, machine controls and 3D selectors use labels and icons without serial numbers',()=>{
+  for(const path of ['/','/entwicklung/','/maschinenpark/']){
+    assert.doesNotMatch(main(path),/>(?:\s*<span[^>]*>)?\s*0[1-9](?:\s|<)/);
+  }
+  const machines=main('/maschinenpark/');
+  for(const kind of ['feature','detail']){
+    const buttons=[...machines.matchAll(new RegExp('<button[^>]+data-'+kind+'="[^"]+"[^>]*>([\\s\\S]*?)</button>','g'))];
+    assert.equal(buttons.length,5);
+    for(const [,body] of buttons)assert.match(body,/<svg /);
+  }
+});
+
+test('home introduces the four strengths and retains both project and service routes',()=>{
+  const home=main('/');
+  assert.ok(links(home).includes('/leistungen/'));
+  assert.ok(links(home).includes('/kontakt/'));
+  assert.equal(home.match(/class="technical-drawing"/g)?.length,4);
+  for(const name of ['Eigene Fertigung','Herstellerunabhängigkeit','Industrial AI','Direkter Kontakt'])assert.ok(home.includes('<h3>'+name+'</h3>'));
+});
+
+test('each service includes its specialties, technical diagram and named contact',()=>{
+  const counts={sondermaschinen:6,steuerungstechnik:6,'digitalisierung-ki':5,cnc:5};
+  for(const {id,title,capabilities} of services){
+    const page=main('/leistungen/'+id+'/');
+    assert.equal(page.match(/<details>/g)?.length,counts[id]);
+    assert.equal(page.match(/class="technical-drawing"/g)?.length,1);
+    for(const [label,copy] of capabilities){
+      assert.ok(page.includes('<summary>'+label+'</summary>'));
+      assert.ok(page.includes('<p>'+copy+'</p>'));
+    }
+    const person=id==='digitalisierung-ki'?'Sebestyén Bokor':'Alexander Augé';
+    const mail=links(page).filter(h=>h.startsWith('mailto:'));
+    assert.equal(mail.length,1);
+    assert.equal(decodeURIComponent(mail[0]),'mailto:info@auge-manufacturing.de?subject=An '+person+' – '+title);
+  }
 });
 
 test('AI services explain process signals, cycle times and early signs of wear',()=>{
@@ -100,12 +138,18 @@ test('both 3D entry points share one slider, one status and all four examples',(
       assert.equal(html.split('data-application="'+id+'"').length,2);
     }
     assert.equal(html.match(/data-stage-button=/g)?.length,7);
+    const phases=[...html.matchAll(/data-stage-button="\d"[^>]*>\s*([^<]+)<\/button>/g)].map(m=>m[1]);
+    assert.deepEqual(phases,['Aufgabenstellung','Konzeptentwicklung','Engineering','Teilefertigung','Maschinenmontage','Inbetriebnahme','Auslieferung &amp; Integration']);
+    assert.doesNotMatch(html,/Deployment/i);
     assert.equal(html.match(/type="range"/g)?.length,1);
   }
 });
 
 test('about page has two portrait timelines with five scroll-highlighted milestones each',()=>{
   const team=main('/ueber-uns/');
+  assert.match(team,/<h1>Über AUGÉ Manufacturing<\/h1>/);
+  assert.doesNotMatch(team,/Zusammenhänge verstehen|Machbarkeit offen besprechen|Praxisnah entwickeln/);
+  assert.equal(links(team).filter(h=>h.startsWith('mailto:')).length,2);
   const profiles=[...team.matchAll(/<section class="milestone-profile" aria-labelledby="([^"]+)">([\s\S]*?)<\/section>/g)];
   assert.deepEqual(profiles.map(match=>match[1]),['alexander','sebestyen']);
   for(const [,id,profile] of profiles){

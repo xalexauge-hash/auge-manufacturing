@@ -49,11 +49,34 @@ eleventyComputed:
   {% endif %}
 </section>
 
+<section class="content-section scope" aria-labelledby="scope-heading">
+  <div class="scope-heading">
+    <h2 id="scope-heading">Leistungen im Detail</h2>
+    {% set drawing = service.id %}
+    {% include "technical-drawing.njk" %}
+  </div>
+  <div class="scope-items">
+    {% for label, copy in service.capabilities %}
+    <details>
+      <summary>{{ label }}</summary>
+      <p>{{ copy }}</p>
+    </details>
+    {% endfor %}
+  </div>
+</section>
+
 <section class="content-section service-inquiry" id="einstieg">
   <h2>{{ service.request }}</h2>
   <ul>
     {% for input in service.inputs %}<li>{{ input }}</li>{% endfor %}
   </ul>
   {% if service.formats %}<p>{{ service.formats }}</p>{% endif %}
-  <a class="btn-quote" href="/kontakt/">Anfrage stellen <span aria-hidden="true">↗</span></a>
+  <div class="service-contact">
+    <div>
+      <h3>Ihr Ansprechpartner</h3>
+      {% set person = company.engineers[service.contact] %}
+      {% include "engineer.njk" %}
+    </div>
+    <a class="btn-quote" href="/kontakt/">Anfrage stellen <span aria-hidden="true">↗</span></a>
+  </div>
 </section>

@@ -2,13 +2,17 @@
 layout: base.njk
 title: Über uns
 seo:
-  title: "Über uns | Alexander Augé & Sebestyén Bokor"
+  title: "Über AUGÉ Manufacturing | Alexander Augé & Sebestyén Bokor"
   description: "Lernen Sie Alexander Augé und Sebestyén Bokor kennen: Erfahrung in Engineering, Automatisierung, Robotik, Konstruktion, Data Science und künstlicher Intelligenz."
 ---
-<section class="page-header">
-  <p class="eyebrow">Über uns</p>
-  <h1>Alexander Augé und Sebestyén Bokor</h1>
-  <p>Wie lässt sich ein Werkstück sicher greifen? Welche Daten braucht die Steuerung? Bei AUGÉ Manufacturing bringen wir Erfahrung aus der Fertigung, der Robotik und der Softwareentwicklung zusammen, um solche Fragen zu klären.</p>
+<section class="page-header company-intro">
+  <h1>Über AUGÉ Manufacturing</h1>
+  <p class="company-motto">Maschinenbau aus Leidenschaft. Verwurzelt in Oberbayern.</p>
+  <div class="company-copy">
+    <p>Die AUGÉ Manufacturing GmbH mit Sitz in Riedering bei Rosenheim ist ein Unternehmen für Sondermaschinenbau, industrielle Automatisierung und CNC-Fertigung.</p>
+    <p>Wir entwickeln und bauen Maschinen für Unternehmen, deren Anforderungen sich mit marktüblichen Standardlösungen nicht ausreichend abdecken lassen.</p>
+    <p>Unsere besondere Stärke liegt in der Verbindung von klassischem Maschinenbau, Robotik und künstlicher Intelligenz.</p>
+  </div>
 </section>
 <section class="milestone-profile" aria-labelledby="alexander"><figure class="milestone-portrait"><img src="/public/Portrait.jpg" width="2953" height="4134" alt="" loading="lazy"></figure><div class="milestone-story"><p class="eyebrow">Alexander Augé, M.Sc.</p><h2 id="alexander">Vom Werkstück zum intelligenten System.</h2><p class="milestone-intro">Maschinenbau, Fertigung und Robotik: Alexander verbindet praktische Erfahrung mit dem Blick auf das gesamte System.</p><ol class="milestone-list"><li><h3>Das Fundament</h3><p>Maschinenbau und praktische CNC-Fertigung für die Halbleiterindustrie – Konstruktion mit Verständnis für Material, Werkzeug und Bearbeitung.</p></li><li><h3>Die Entwicklung</h3><p>Bei NexGen Wafer Systems: Erfahrung in der Entwicklung von Anlagen und im Zusammenspiel ihrer technischen Komponenten.</p></li><li><h3>Die Spezialisierung</h3><p>Master in Systems Design mit Fokus auf robotische Systeme.</p></li><li><h3>Die Anwendung</h3><p>Als Field Solution Engineer bei RobCo: Roboterzellen entwickeln, programmieren und in Betrieb nehmen.</p></li><li><h3>AUGÉ Manufacturing</h3><p>Engineering und praktische Umsetzung zusammenführen – von der technischen Aufgabe bis zur abgestimmten Lösung.</p></li></ol></div></section>
 <section class="milestone-profile" aria-labelledby="sebestyen"><figure class="milestone-portrait"><img src="/public/images/sebestyen-bokor-white.png" width="1145" height="1374" alt="" loading="lazy"></figure><div class="milestone-story"><p class="eyebrow">Sebestyén Bokor, M.Sc.</p><h2 id="sebestyen">Vom Maschinenbau zur künstlichen Intelligenz.</h2><p class="milestone-intro">Sebestyén verbindet seine Erfahrung in der Konstruktion von Sondermaschinen mit seinem Master in Data Science und künstlicher Intelligenz. Bei AUGÉ beschäftigt er sich insbesondere mit der Auswertung und Optimierung industrieller Prozesse.</p>
@@ -20,13 +24,12 @@ seo:
     <li><h3>Industrial AI</h3><p>Mit seinem Master in Data Science und künstlicher Intelligenz verbindet Sebestyén den klassischen Maschinenbau mit der KI-gestützten Auswertung von Prozessdaten. Ein Anwendungsbereich ist die frühzeitige Erkennung von Verschleißerscheinungen an Produktionsanlagen.</p></li>
   </ol>
 </div></section>
-<section class="content-section">
-  <p class="eyebrow">Unsere Arbeitsweise</p>
-  <h2>Klare Aufgaben. Direkte Abstimmung.</h2>
-  <div class="process-grid">
-    <div><h3>Zusammenhänge verstehen</h3><p>Wir betrachten Bauteil, Prozess und Schnittstellen gemeinsam. Die Anforderungen Ihrer Anwendung bestimmen die Lösung.</p></div>
-    <div><h3>Machbarkeit offen besprechen</h3><p>Wir klären technische Fragen und Randbedingungen früh und stimmen den konkreten Leistungsumfang mit Ihnen ab.</p></div>
-    <div><h3>Praxisnah entwickeln</h3><p>Fertigung, Montage und Bedienung fließen in unsere Überlegungen ein. Im persönlichen Austausch klären wir Ihre Anforderungen und die nächsten Schritte.</p></div>
+<section class="content-section team-contacts">
+  <h2>Ihre Ansprechpartner</h2>
+  <div class="contact-pair">
+    {% for key, person in company.engineers %}
+      {% include "engineer.njk" %}
+    {% endfor %}
   </div>
 </section>
 <link rel="stylesheet" href="/public/milestones.css?v=portrait-size">

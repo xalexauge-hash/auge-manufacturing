@@ -61,7 +61,7 @@ export function inspectionBase(g,m,w,d,h){
   for(const x of [-1.62,1.62])for(const z of [-1.19,1.19]){
     for(let k=0;k<5;k++)turned(g,m.dark,x+(x<0?1:-1)*k*.12,h+.0003,z,.009,.001);
   }
-  plate(g,'VISION   /   01',-1.325,.661,front-.094,.57);
+  plate(g,'VISION',-1.325,.661,front-.094,.57);
 }
 
 export function opticsDetail(gantry,optics,m){

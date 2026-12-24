@@ -558,3 +558,17 @@ Nachtrag · Profil von Sebestyén Bokor · Basis f3e0879
 
 Einleitung und fünf Stationen nach Auswahl 0A, 1A, 2C, 3A, 4C und 5B.
 Porträts, Scrollnavigation und das Profil von Alexander Augé bleiben unverändert.
+
+Nachtrag · Leistungsübersicht und Ansprechpartner · Basis 14e2b04
+
+Startseite mit gekürztem Einstieg und vier animierten technischen
+Illustrationen im 2×2-Raster, auf schmalen Handys untereinander.
+22 ausklappbare Leistungen ohne Nummern. Ansprechpartner mit Porträt
+und E-Mail an das gemeinsame Postfach mit Namen im Betreff.
+Unternehmenstext vor beiden unveränderten Scrollprofilen. Die früheren
+Arbeitsweise-Blöcke entfallen. Kein zusätzliches Fertigungskapitel.
+
+Sieben Phasen von Aufgabenstellung bis Auslieferung und Integration.
+Laufende Nummern in der Navigation und den Animationen entfallen.
+Der Maschinenpark verwendet passende Piktogramme in Modell und Liste.
+80 Tests, 13 Seiten und Browserprüfungen der Layouts und Bedienelemente.

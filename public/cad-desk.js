@@ -72,7 +72,7 @@ function office(g,m){
       c.fillRect(x-30,y,60,1);c.fillRect(x,y-30,1,60);
     }
     c.strokeRect(82,515,356,96);c.strokeRect(82,586,356,25);
-    c.fillRect(16,646,488,3);c.font='18px monospace';c.fillText('QS  /  04                     REV. A',47,690);
+    c.fillRect(16,646,488,3);c.font='18px monospace';c.fillText('PRÜFUNG                       REV. A',47,690);
   });
   panel(sheet,draft,0,.004,0,.211,.297,true);
   box(sheet,m.satin,0,.008,-.141,.088,.008,.023);
@@ -185,7 +185,7 @@ export function createDesk(renderer,m){
       const c=ui.image.getContext('2d');
       c.fillStyle='#172c38';c.fillRect(0,0,1600,84);
       c.fillStyle='#f9ffff';c.font='bold 37px Arial';
-      c.fillText(concept?'02    KONZEPT':'03    KONSTRUKTION',29,55);
+      c.fillText(concept?'KONZEPTENTWICKLUNG':'ENGINEERING',29,55);
       c.fillStyle='#8fd5d7';c.font='30px Arial';
       c.fillText(example?models[example][0]:inspect?'Gehäuseprüfung':'Verpackungslinie',536,54);
       c.fillStyle='#c1d9e3';c.font='25px monospace';

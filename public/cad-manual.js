@@ -72,12 +72,12 @@ function workstation(scene,m){
       prev=count;
       ctx.fillStyle=paper?'#f9faf7':'#142d40';ctx.fillRect(0,0,c.width,c.height);
       ctx.fillStyle=paper?'#153444':'#e6f4f8';ctx.font='bold 36px Arial';
-      ctx.fillText(paper?'Prüfprotokoll':'Sichtprüfung   /   Tablett 01',34,68);
-      ctx.font='25px Arial';ctx.fillText(paper?'Tablett 01   /   Bohrbild':'Gehäuse      ·      Bohrbild',34,117);
+      ctx.fillText(paper?'Prüfprotokoll':'Sichtprüfung',34,68);
+      ctx.font='25px Arial';ctx.fillText(paper?'Tablett   /   Bohrbild':'Gehäuse      ·      Bohrbild',34,117);
       for(let i=0;i<4;i++){
         const y=paper?210+i*105:180+i*66;
         ctx.fillStyle=paper?'#bfd1dc':'#345263';ctx.fillRect(28,y-36,c.width-56,2);
-        ctx.fillStyle=paper?'#253f51':'#e6f4f8';ctx.fillText('Teil 0'+(i+1),35,y);
+        ctx.fillStyle=paper?'#253f51':'#e6f4f8';ctx.fillText('Teil '+String.fromCharCode(65+i),35,y);
         if(i<count){
           ctx.fillStyle=paper?'#1460ae':'#66fabc';
           ctx.fillText('✓   i. O.',paper?281:578,y);
@@ -253,7 +253,7 @@ function inspect(g,m,pose,view){
     for(const node of operator)node.position.z-=back;
     return t<4?'Vier Tabletts mit je vier Gehäusen anliefern':t<5.4?'Wagen übergeben und Griff lösen':t<7.36?'Erstes Tablett auf den Prüftisch heben':t<8?'Sichtprüfung vorbereiten':
       t<25?'Teil '+(index+1)+' / 4 · '+(u<1.74?'Gehäuse entnehmen':u<2.48?'Bohrbild unter der Lupe prüfen':'Gehäuse zurücklegen'):
-      t<28.9?'Prüfergebnisse ins Protokoll eintragen':'Tablett 01 am PC erfassen';
+      t<28.9?'Prüfergebnisse ins Protokoll eintragen':'Prüfprotokoll am PC erfassen';
   };
 }
 

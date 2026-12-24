@@ -224,7 +224,7 @@ export function createStudio(T, renderer, scene) {
           box(wall,dark,x+dx,.65,.69,.145,.12,.145);
           box(wall,steel,x+dx,.035,.69,.26,.07,.26);
         }
-        sign(wall,x<0?'PRODUKTION   /   01':'PRODUKTION   /   02',x,2.7,.305,2.3,.36,'#315565','#ffffff');
+        sign(wall,'PRODUKTION',x,2.7,.305,2.3,.36,'#315565','#ffffff');
       }
     }
     if(!workshop&&!side){

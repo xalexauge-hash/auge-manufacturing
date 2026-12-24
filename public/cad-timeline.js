@@ -136,9 +136,9 @@ export function cartState(time){
   const away=next?0:clamp((t-4)/4.2)-clamp((t-117.8)/4.2);
   const changing=tray<3&&t>=start+25.7;
   const phase=t>=119.4?6:changing?5:extension<1?0:part.phase;
-  const caption=t<4?'Wagen 01 · 16 Gehäuse anliefern':next?'Wagen 02 · Neue Charge andocken':
+  const caption=t<4?'16 Gehäuse anliefern':next?'Wagen mit neuer Charge andocken':
     changing?(t<start+27.4?'IoT-Wagen · Mikrocontroller für den Teleskophub':'Teleskophub · Tablett '+(tray+2)+' auf Übergabehöhe'):
-    t>=122?'Wagen 01 · Geprüfte Charge abholen':t>=119.4?'Prüfprotokoll gespeichert · Wagen freigeben':
+    t>=122?'Geprüfte Charge abholen':t>=119.4?'Prüfprotokoll gespeichert · Wagen freigeben':
     'Tablett '+(tray+1)+' / 4 · '+(extension<1?(local===0?'Einziehen':'Zurückgeben'):count+' / 16 geprüft');
   return {tray,extension,lift,local,count,next,approach,away,phase,caption,complete:t>=132};
 }

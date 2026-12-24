@@ -171,7 +171,7 @@ export function lineInfo(source,id){
   stages[5][1]='Wir prüfen das Kernmodul mit einem Musterteil. '+stages[5][1];
   stages[6]=['Zelle beim Kunden einrichten',
     'Nach dem Transport montieren wir die Roboter und Andockstationen. Wir prüfen den Schutz und referenzieren die Achsen mit leeren Trägern.',
-    'Vor der Zelle stehen links vier '+name+' auf einem Einschubwagen und rechts ein leerer Wagen bereit.','DEPLOYMENT'];
+    'Vor der Zelle stehen links vier '+name+' auf einem Einschubwagen und rechts ein leerer Wagen bereit.','AUSLIEFERUNG & INTEGRATION'];
   return {...source,stages,duration:total,cycle:[
     ['Andocken','Bei stillstehender Anlage fahren die beiden Wagen durch die Lichtvorhänge. Erst wenn beide verriegelt und die Zugänge frei sind, starten die Roboter.',0],
     ['Beladen','Links fährt jeweils ein Tablett aus. Der Roboter hebt das Teil senkrecht an und setzt es auf einen leeren Werkstückträger.',load],

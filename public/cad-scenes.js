@@ -305,7 +305,7 @@ export function createCadExperience(root){
           (1-THREE.MathUtils.smoothstep(elapsed,6.1,10.4));
         view=blendView(customerView,machineView,zoom);
         caption=elapsed<4.5?'Probelauf · Erstes Gehäuse auf dem Förderband':
-          clock<-2?'Kennzeichnung · Ein Gehäuse alle 4,5 Sekunden':'Übergabe an Roboter 02 · Produktion läuft';
+          clock<-2?'Kennzeichnung · Ein Gehäuse alle 4,5 Sekunden':'Übergabe an Packroboter · Produktion läuft';
       }else{
         location='customer';
         const u=(p-.83)/.17;

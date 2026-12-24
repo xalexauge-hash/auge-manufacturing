@@ -1,6 +1,15 @@
 module.exports = [
   {
     id: "sondermaschinen",
+    contact: "alexander",
+    capabilities: [
+      ["Entwicklung und Konstruktion", "Aus Ihren Bauteildaten und dem vorgesehenen Ablauf entstehen das Anlagenlayout, die CAD-Modelle und die Fertigungszeichnungen."],
+      ["Montage- und Prüftechnik", "Wir konstruieren Stationen zum Fügen und Prüfen von Bauteilen. Die Werkstückaufnahme richten wir nach den Montageflächen und Prüfmerkmalen aus."],
+      ["Förder- und Handhabungstechnik", "Wir planen, wie Teile zwischen den Stationen transportiert, ausgerichtet und übergeben werden."],
+      ["Vorrichtungs- und Betriebsmittelbau", "Für Ihre Werkstücke konstruieren und fertigen wir Aufnahmen, Anschläge und Montagehilfen."],
+      ["Maschinenumbau und Retrofit", "Bei einem Produktwechsel prüfen wir, welche Baugruppen weiterverwendet werden können. Mechanik und Steuerung passen wir an den neuen Ablauf an."],
+      ["Prototypenbau", "Vor dem Bau der Maschine erproben wir einzelne Funktionen mit Musterteilen, etwa das Greifen oder Einlegen eines Bauteils."]
+    ],
     title: "Sondermaschinenbau",
     summary: "Wir bauen Montage- und Prüfstationen und rüsten bestehende Anlagen für neue Bauteile um.",
     image: "profil.jpg", imageAlt: "Profil an einer Fertigungsanlage",
@@ -21,6 +30,15 @@ module.exports = [
   },
   {
     id: "steuerungstechnik",
+    contact: "alexander",
+    capabilities: [
+      ["Roboterintegration", "Wir legen die Position des Roboters fest und stimmen seine Reichweite, die Werkzeugwege und die Übergabepunkte mit den Nachbarstationen ab."],
+      ["SPS-Programmierung", "Wir programmieren die Betriebsarten und Schrittfolgen der Maschine sowie den Signalaustausch mit Robotern und Antrieben."],
+      ["Greiferentwicklung", "Form, Gewicht und Oberfläche des Werkstücks bestimmen, wo der Greifer ansetzen kann. Die passenden Greiferbacken fertigen wir in Riedering."],
+      ["Schaltschrankbau", "Wir planen die elektrischen Komponenten, bauen den Schaltschrank auf und verdrahten die Steuerung."],
+      ["Herstellerunabhängige Robotik", "Wenn Sie in der Fertigung bereits einen Roboterhersteller einsetzen, können wir uns bei der neuen Zelle an Ihrem Werksstandard orientieren."],
+      ["Inbetriebnahme und Anlagenoptimierung", "Wir testen die Bewegungen mit Ihren Werkstücken und stimmen die einzelnen Stationen im gemeinsamen Takt aufeinander ab."]
+    ],
     title: "Automatisierung & Robotik",
     summary: "Das mobile Inbetriebnahmesystem (MIBS) ist eine Sonderanfertigung. Wir haben es nach den Vorgaben eines Kunden entwickelt und gebaut.",
     image: "mibs.jpg", imageAlt: "Offener MIBS-Koffer mit Bedienelementen, Hauptschalter und Anschlüssen",
@@ -44,6 +62,14 @@ module.exports = [
   },
   {
     id: "digitalisierung-ki",
+    contact: "sebestyen",
+    capabilities: [
+      ["Prozessdatenerfassung", "Wir erfassen, wann die Steuerung einen Befehl ausgibt und wann der zugehörige Sensor antwortet."],
+      ["KI-gestützte Prozessanalyse", "Wir vergleichen die Signalfolgen aus vielen Maschinenzyklen. Dabei berücksichtigen wir, welche Werkstückvariante die Anlage gerade bearbeitet."],
+      ["Anomalieerkennung", "Die KI untersucht, welche Zyklen vom üblichen Ablauf abweichen. Anhand der Signale lässt sich der betroffene Arbeitsschritt eingrenzen."],
+      ["Frühzeitige Verschleißerkennung", "Wir untersuchen, ob sich die Bewegungszeiten einzelner Komponenten bei gleicher Belastung über längere Zeit verändern."],
+      ["Taktzeitanalyse", "Wir zerlegen den Gesamttakt in Bearbeitungs-, Transport- und Wartezeiten und ermitteln, an welcher Station Zeit verloren geht."]
+    ],
     title: "Digitalisierung & KI",
     summary: "Wir werten Maschinendaten mit KI aus, um Zeitverluste in der Fertigung und frühe Anzeichen von Verschleiß zu erkennen.",
     image: "steuerung.jpg", imageAlt: "Bedienpanel mit Prozesswerten an einer Maschine",
@@ -66,7 +92,15 @@ module.exports = [
   },
   {
     id: "cnc",
-    title: "CNC-Fräsen",
+    contact: "alexander",
+    title: "CNC-Fertigung",
+    capabilities: [
+      ["Einzelteilfertigung", "Wir fräsen einzelne Bauteile wie Adapterplatten, Greiferbacken und Werkstückaufnahmen."],
+      ["Prototypenfertigung", "Für Montage- oder Funktionsversuche fertigen wir erste Muster. Änderungen können wir direkt ins CAD-Modell übernehmen."],
+      ["Kleinserien", "Wir fertigen wiederkehrende Bauteile nach dem vereinbarten Zeichnungsstand und prüfen die festgelegten Maße."],
+      ["Expressfertigung", "Bei eiligen Aufträgen prüfen wir anhand von Werkstoff, Stückzahl und Maschinenbelegung, welcher Liefertermin möglich ist."],
+      ["Fertigung nach Kundenzeichnung", "Ihre Zeichnung legt die Maße, Toleranzen und Oberflächen fest. Für die Fräsprogrammierung können Sie uns zusätzlich ein STEP-Modell übermitteln."]
+    ],
     summary: "Wir fräsen Einzelteile, Prototypen und Kleinserien nach Zeichnung. Bei Eilaufträgen prüfen wir eine Expressfertigung.",
     image: "serienteile.jpg", imageAlt: "Vier Reihen gleicher Frästeile mit Bohrungen und seitlichen Aussparungen",
     description: "Auf zwei dreiachsigen Bearbeitungszentren fertigen wir Einzelteile und Kleinserien nach Ihrer Zeichnung. Wir bearbeiten Stahl, Edelstahl, Aluminium und technische Kunststoffe.",

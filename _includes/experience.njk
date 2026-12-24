@@ -16,7 +16,7 @@
   </div>
   <div class="ax-playlist" role="group" aria-label="Beispiel auswählen">
     {% for id, name in {inspection:'Prüfzelle', packaging:'Verpackungslinie', press:'Servopresse', dose:'Dosierportal'} %}
-      <button type="button" data-case-button="{{ id }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"><span>0{{ loop.index }}</span>{{ name }}</button>
+      <button type="button" data-case-button="{{ id }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ name }}</button>
     {% endfor %}
   </div>
   <div class="ax-modes" role="group" aria-label="Abschnitt auswählen">
@@ -28,15 +28,15 @@
   <div class="ax-workspace">
     <div class="ax-viewport">
       <div class="ax-stages" role="group" aria-label="Entwicklungsphase auswählen">
-        {% for phase in ['Anforderung','Konzept','Konstruktion','Fertigung','Montage','Inbetriebnahme','Deployment'] %}
-          <button type="button" data-stage-button="{{ loop.index0 }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"><span>0{{ loop.index }}</span> {{ phase }}</button>
+        {% for phase in ['Aufgabenstellung','Konzeptentwicklung','Engineering','Teilefertigung','Maschinenmontage','Inbetriebnahme','Auslieferung & Integration'] %}
+          <button type="button" data-stage-button="{{ loop.index0 }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"> {{ phase }}</button>
         {% endfor %}
       </div>
       <div class="ax-scene-top">
         <span data-case-label></span>
         <button type="button" class="ax-motion" data-motion hidden>Animation pausieren</button>
       </div>
-      <div class="ax-cad-host" data-cad-host><p class="ax-text-only">3D ist nicht verfügbar. Die Schritte sind als Text abrufbar.</p><canvas data-cad-canvas role="img" aria-label="Interaktive 3D-Anlage mit nachvollziehbarem Materialfluss"></canvas><div class="ax-shipment" data-shipment hidden><span>07 / Deployment</span><strong>Von Riedering zu Ihnen</strong><svg viewBox="0 0 360 44" aria-hidden="true"><path d="M10 22H350" stroke="currentColor" stroke-dasharray="4 5"/><g fill="#f66b65"><circle cx="10" cy="22" r="6"/><circle cx="350" cy="22" r="6"/></g><path fill="#f5f6ef" d="M158 9h30v20h-30zM190 14h9l7 8v7h-16z"/><circle cx="166" cy="32" r="4" fill="white"/><circle cx="197" cy="32" r="4" fill="white"/></svg></div><span class="ax-site" data-location>Beim Kunden</span></div>
+      <div class="ax-cad-host" data-cad-host><p class="ax-text-only">3D ist nicht verfügbar. Die Schritte sind als Text abrufbar.</p><canvas data-cad-canvas role="img" aria-label="Interaktive 3D-Anlage mit nachvollziehbarem Materialfluss"></canvas><div class="ax-shipment" data-shipment hidden><span>Auslieferung &amp; Integration</span><strong>Von Riedering zu Ihnen</strong><svg viewBox="0 0 360 44" aria-hidden="true"><path d="M10 22H350" stroke="currentColor" stroke-dasharray="4 5"/><g fill="#f66b65"><circle cx="10" cy="22" r="6"/><circle cx="350" cy="22" r="6"/></g><path fill="#f5f6ef" d="M158 9h30v20h-30zM190 14h9l7 8v7h-16z"/><circle cx="166" cy="32" r="4" fill="white"/><circle cx="197" cy="32" r="4" fill="white"/></svg></div><span class="ax-site" data-location>Beim Kunden</span></div>
       <div class="ax-cad-toolbar">
         <span>Ziehen zum Drehen</span>
         <input aria-label="Zeit in der Entwicklungsphase" type="range" min="0" max="32" step="0.01" value="0" data-scene-seek>

@@ -5,7 +5,17 @@ seo:
   title: "Maschinenpark | Kondia A10 | AUGÉ Manufacturing"
   description: "Die beiden CNC-Fräszentren von AUGÉ Manufacturing im Vergleich. Karina hat einen Tellerwechsler mit 22 Plätzen, Katrina einen Revolverwechsler mit 24 Plätzen."
 ---
-<link rel="stylesheet" href="/public/machines.css?v=r5">
+<link rel="stylesheet" href="/public/machines.css?v=symbole">
+{% macro featureIcon(key) %}
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    {% if key == 'workspace' %}<path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10"/>
+    {% elif key == 'spindle' %}<path d="M6 3h12v6l-3 5H9L6 9zM6 9h12m-8 5v6l2 2 2-2v-6m-4 4 4-2"/>
+    {% elif key == 'tools' %}<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path stroke-width="3" d="M12 6h.01M7 9h.01M7 15h.01M12 18h.01M17 15h.01M17 9h.01"/>
+    {% elif key == 'coolant' %}<path d="M12 2C10 6 5 11 5 15a7 7 0 0014 0c0-4-5-9-7-13zM9 15q0 3 3 3"/>
+    {% elif key == 'vacuum' %}<path d="M3 15h18v5H3zM7 15v5m5-5v5m5-5v5M7 3v9m-3-3 3 3 3-3m7-6v9m-3-3 3 3 3-3"/>
+    {% endif %}
+  </svg>
+{% endmacro %}
 <section class="page-header machine-heading">
   <h1>Maschinenpark</h1>
   <p>Beide CNC-Fräszentren vom Typ <span id="machine-model">Kondia A10</span> arbeiten mit drei Achsen.</p>
@@ -36,7 +46,7 @@ seo:
       <div class="machine-hotspots" role="group" aria-label="Maschinendetails">
         <button type="button" data-door="open" aria-label="Türen öffnen">↔</button>
         {% for key, label in details %}
-        <button type="button" data-feature="{{ key }}" aria-label="{{ label }}" aria-controls="machine-readout" hidden>{{ loop.index }}</button>
+        <button type="button" data-feature="{{ key }}" aria-label="{{ label }}" title="{{ label }}" aria-controls="machine-readout" hidden>{{ featureIcon(key) }}</button>
         {% endfor %}
         <button type="button" data-door="close" aria-label="Türen schließen und zurücksetzen" hidden>×</button>
       </div>
@@ -49,7 +59,7 @@ seo:
       </div>
       {% for key, label in details %}
       <button type="button" data-detail="{{ key }}" aria-pressed="false" aria-controls="machine-readout">
-        <span>{{ loop.index }}</span>{{ label }}
+        <span>{{ featureIcon(key) }}</span>{{ label }}
       </button>
       {% endfor %}
     </div>

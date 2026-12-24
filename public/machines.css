@@ -99,6 +99,8 @@ main .machine-heading > p { margin: 18px 0 24px; }
   box-shadow: 0 0 0 5px #b5263024;
 }
 .machine-hotspots [data-door="open"] { height: 68px; border-radius: 18px; font-size: 1.2rem; }
+.machine-hotspots [data-feature] { padding: 0; }
+.machine-lab button svg { display: block; margin: auto; pointer-events: none; }
 .machine-hotspots [data-door="close"] { background: #293630; }
 .machine-hotspots button:hover, .machine-hotspots button[aria-pressed=true] {
   background: #172226;
@@ -137,9 +139,11 @@ main .machine-heading > p { margin: 18px 0 24px; }
   font-weight: 600;
 }
 .machine-inspector button span {
-  font-size: .9rem;
+  display: grid;
+  place-items: center;
+  height: 1.9rem;
   color: #ad242c;
-  min-width: 1.75rem;
+  min-width: 1.9rem;
   text-align: center;
   line-height: 1.75rem;
   border-radius: 50%;

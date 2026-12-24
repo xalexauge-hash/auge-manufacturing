@@ -38,11 +38,11 @@ const {createCadExperience}=await import('./cad-scenes.js').catch(error=>{
     ],
     packaging:[
       ['Faltkisten nachliefern','Eine Fachkraft setzt vier Stapel zu je drei Faltkisten von der Palette auf das untere Band. Oben läuft die Verpackung weiter.'],
-      ['Kiste aufrichten','Roboter 01 richtet die oberste Faltkiste auf und setzt sie auf das obere Band.'],
+      ['Kiste aufrichten','Der Aufrichtroboter richtet die oberste Faltkiste auf und setzt sie auf das obere Band.'],
       ['Zur Befüllung fördern','Die Kiste fährt bis zum Anschlag an der zweiten Station.'],
-      ['Kiste befüllen','Roboter 02 legt alle 4,5 Sekunden ein Gehäuse in die Kiste. Roboter 01 richtet bereits die nächste Kiste auf.'],
+      ['Kiste befüllen','Der Packroboter legt alle 4,5 Sekunden ein Gehäuse in die Kiste. Der Aufrichtroboter richtet bereits die nächste Kiste auf.'],
       ['Volle Kiste freigeben','Nach dem vierten Teil fährt die Kiste zur Palettierstation.'],
-      ['Palettieren','Roboter 03 stapelt drei Lagen zu je vier Kisten und fährt in Parkposition.'],
+      ['Palettieren','Der Palettierroboter stapelt drei Lagen zu je vier Kisten und fährt in Parkposition.'],
       ['Palette abholen','Der Hubwagen unterbricht den Lichtvorhang. Der Palettierer steht still, die nächste Kiste wartet. Erst nach dem Palettenwechsel und der Freigabe greift der Roboter wieder zu.']
     ]
   };
@@ -146,7 +146,7 @@ const {createCadExperience}=await import('./cad-scenes.js').catch(error=>{
       all('[data-case-button]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.caseButton===next)));
       all('[data-application]').forEach(p=>p.setAttribute('aria-hidden',String(p.dataset.application!==next)));
       setText('[data-case-label]',project().label);
-      const labels=project().labels??project().cycle.map(row=>row[0]);cycleButtons.forEach((b,i)=>{b.hidden=i>=labels.length;if(!b.hidden)b.textContent=`${i+1} ${labels[i]}`;});
+      const labels=project().labels??project().cycle.map(row=>row[0]);cycleButtons.forEach((b,i)=>{b.hidden=i>=labels.length;if(!b.hidden)b.textContent=labels[i];});
       setMode(saved?.mode??'development',saved?.elapsed,saved?.stage);
     }
     function stop(){if(raf)cancelAnimationFrame(raf);raf=0;lastTime=0;}

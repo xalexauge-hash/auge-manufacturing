@@ -1,0 +1,9 @@
+<div class="engineer">
+  <img src="/public/images/{{ person.portrait }}" alt="" loading="lazy" width="82" height="82">
+  <div>
+    <strong>{{ person.name }}, M.Sc.</strong>
+    <p>{{ person.specialties }}</p>
+    {% set subject = "An " + person.name + " – " + (service.title if service else "Projektanfrage") %}
+    <a href="mailto:{{ company.email }}?subject={{ subject | urlencode }}">E-Mail an {{ person.name }} <span aria-hidden="true">↗</span></a>
+  </div>
+</div>
