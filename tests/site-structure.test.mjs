@@ -50,6 +50,16 @@ test('machining, machine construction and automation each pair one description w
   assert.match(main('/leistungen/steuerungstechnik/'),/FAIRINO, Stäubli oder ein anderer Hersteller.*Roboter Ihrer Wahl/);
 });
 
+test('AI services explain process signals, cycle times and early signs of wear',()=>{
+  const url='/leistungen/digitalisierung-ki/';
+  const page=main(url);
+  assert.match(page,/Prozessabbild Ihrer Anlage mit KI/);
+  assert.match(page,/Wo verliert die Linie Zeit\?/);
+  assert.match(page,/Wechsel einer vollen Kiste/);
+  assert.match(page,/Verschleiß früh erkennen/);
+  for(const path of ['/leistungen/',url])assert.doesNotMatch(pages.get(path),/Maschinenhandbuch|Suchfunktionen|Suche in Ihren technischen Unterlagen/);
+});
+
 test('workshop photos and MIBS specifications appear on the corresponding services',()=>{
   const cnc=main('/leistungen/cnc/');
   assert.match(cnc,/services\/serienteile\.jpg/);

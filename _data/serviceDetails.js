@@ -45,23 +45,23 @@ module.exports = [
   {
     id: "digitalisierung-ki",
     title: "Digitalisierung & KI",
-    summary: "Wir werten Produktionsdaten aus und testen, ob KI die Suche in Ihren technischen Unterlagen erleichtert.",
+    summary: "Wir werten Maschinendaten mit KI aus, um Zeitverluste in der Fertigung und frühe Anzeichen von Verschleiß zu erkennen.",
     image: "steuerung.jpg", imageAlt: "Bedienpanel mit Prozesswerten an einer Maschine",
-    description: "Wir werten Taktzeiten und Störmeldungen Ihrer Maschinen aus. Für die Instandhaltung entwickeln wir Suchfunktionen, die passende Stellen in Handbüchern und technischen Unterlagen finden.",
+    description: "Wir werten das Prozessabbild Ihrer Anlage mit KI aus. Die Ein- und Ausgangssignale der Steuerung zeigen uns, wie lange einzelne Arbeitsschritte dauern und wo Wartezeiten entstehen.",
     detailImage: "daten.jpg", detailAlt: "Diagramme auf einem Notebook",
     example: "Wo verliert die Linie Zeit?",
     caption: "Verzögert sich jeder vierte Takt, fällt das im Schichtmittel kaum auf. Im zeitlichen Verlauf lässt sich prüfen, ob die Verzögerung etwa mit dem Wechsel einer vollen Kiste zusammenfällt.",
-    heading: "Mit KI im Maschinenhandbuch suchen",
+    heading: "Verschleiß früh erkennen",
     delivery: [
-      "Zu einer Störmeldung soll die Instandhaltung die Anleitung für den richtigen Maschinentyp finden. Mit Fragen aus dem Betrieb prüfen wir am Prototyp, ob die Antworten mit der Originaldokumentation übereinstimmen.",
-      "Ihre IT legt mit uns fest, welche Unterlagen die Suche einbezieht und wer darauf zugreifen darf."
+      "Je länger die Anlage läuft, desto mehr Maschinenzyklen kann die KI vergleichen. So lassen sich schleichende Veränderungen leichter von den üblichen Schwankungen im Betrieb unterscheiden.",
+      "Bei einem Zylinder messen wir zum Beispiel die Zeit zwischen dem Schaltbefehl und der Rückmeldung des Endlagensensors. Nimmt diese Zeit unter gleichen Bedingungen über Wochen zu, kann das auf Verschleiß hindeuten."
     ],
-    request: "Angaben zum Softwareprojekt",
+    request: "Angaben zur Prozessauswertung",
     inputs: [
-      "Aufgabe, Nutzer und erwartetes Ergebnis",
-      "Beispieldaten oder verfügbare Quellen",
-      "Vorhandene Software und Schnittstellen",
-      "Vorgaben zu Datennutzung, Zugriff und Betrieb"
+      "Anlage und betroffener Arbeitsschritt",
+      "Steuerung und verfügbare Schnittstellen",
+      "Taktzeiten und bisherige Auffälligkeiten",
+      "Vorhandene Signalaufzeichnungen oder Störmeldungen"
     ]
   },
   {

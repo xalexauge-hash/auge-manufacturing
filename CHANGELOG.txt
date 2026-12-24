@@ -547,3 +547,9 @@ Nachtrag · Herstellerunabhängige Robotik · Basis a9afbd7
 
 Auf der Automatisierungsseite entfällt das Prüfstation-Beispiel. Kunden
 wählen den Roboterhersteller selbst. FAIRINO und Stäubli sind Beispiele.
+
+Nachtrag · Digitalisierung und KI · Basis 188a32b
+
+KI-Auswertung des Prozessabbilds und Hinweise auf Verschleiß anstelle der
+Handbuchsuche. Das Taktzeitbeispiel mit dem Kistenwechsel bleibt erhalten.
+Der Zylinder veranschaulicht einen möglichen zeitlichen Verlauf.
