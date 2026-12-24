@@ -553,3 +553,8 @@ Nachtrag · Digitalisierung und KI · Basis 188a32b
 KI-Auswertung des Prozessabbilds und Hinweise auf Verschleiß anstelle der
 Handbuchsuche. Das Taktzeitbeispiel mit dem Kistenwechsel bleibt erhalten.
 Der Zylinder veranschaulicht einen möglichen zeitlichen Verlauf.
+
+Nachtrag · Profil von Sebestyén Bokor · Basis f3e0879
+
+Einleitung und fünf Stationen nach Auswahl 0A, 1A, 2C, 3A, 4C und 5B.
+Porträts, Scrollnavigation und das Profil von Alexander Augé bleiben unverändert.
