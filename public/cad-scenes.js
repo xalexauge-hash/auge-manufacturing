@@ -1,10 +1,12 @@
+import {createComposite} from './cad-composite.js';
+import {inspectionBase,opticsDetail,machiningDetail} from './cad-tooling.js';
 import {createStudio} from './cad-studio.js';
 import {createManual} from './cad-manual.js';
 import {createBuild} from './cad-build.js';
 import {createHandover} from './cad-handover.js';
 import {createTrialKit,trial} from './cad-trials.js';
 import * as THREE from './vendor/three.module.js';
-import {createMaterials,createRobot,conveyor,extrusion,housingPart,crate,pallet,cabinet,box,fastener} from './cad-components.js';
+import {createMaterials,createRobot,conveyor,extrusion,housingPart,crate,pallet,cabinet,box,chamferBox,fastener} from './cad-components.js';
 import {inspectionState,packagingState,INPUTS,OUTPUTS,INSPECTION_BASE,PACK_BASES} from './cad-timeline.js';
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 const put=(o,p)=>{o.position.set(...p);return o;};
@@ -19,9 +21,10 @@ function batchRigid(group){
   buckets.forEach(items=>{if(items.length<3)return;const b=new THREE.InstancedMesh(items[0].geometry,items[0].material,items.length);b.castShadow=true;b.receiveShadow=true;items.forEach((o,i)=>{o.updateMatrix();b.setMatrixAt(i,o.matrix);group.remove(o);});b.instanceMatrix.needsUpdate=true;group.add(b);});
 }
 function table(m,w,d,h){
-  const g=new THREE.Group();box(g,m.bright,0,h-.035,0,w,.07,d);
+  const g=new THREE.Group();chamferBox(g,m.satin,0,h-.035,0,w,.07,d,.008);
   for(const x of [-w/2+.1,w/2-.1])for(const z of [-d/2+.1,d/2-.1]){const leg=extrusion(m,h-.1);put(leg,[x,.05,z]);g.add(leg);cylinder(g,m.rubber,[x,.025,z],.07,.05);fastener(g,m,x,h+.006,z,.018);}
-  for(const z of [-d/2+.1,d/2-.1])box(g,m.aluminum,0,.4,z,w-.2,.06,.06);return g;
+  if(w>3)inspectionBase(g,m,w,d,h);
+  else for(const z of [-d/2+.1,d/2-.1])box(g,m.aluminum,0,.4,z,w-.2,.06,.06);return g;
 }
 function inspectionScene(m){
   const group=new THREE.Group(),structure=new THREE.Group(),mechanics=new THREE.Group(),robots=new THREE.Group(),controls=new THREE.Group();group.add(structure,mechanics,robots,controls);
@@ -34,10 +37,16 @@ function inspectionScene(m){
   };
   tray(INPUTS);tray(OUTPUTS);
   const fixture=new THREE.Group();put(fixture,[0,tableTop,-.95]);mechanics.add(fixture);
-  box(fixture,m.steel,0,.015,0,.56,.03,.49);box(fixture,m.aluminum,0,.033,0,.43,.016,.36);
+  chamferBox(fixture,m.steel,0,.015,0,.56,.03,.49);chamferBox(fixture,m.satin,0,.033,0,.43,.016,.36);
   for(const x of [-.21,.21])for(const z of [-.18,.18])fastener(fixture,m,x,.04,z,.016);
   for(const x of [-.105,.105])for(const z of [-.075,.075])cylinder(fixture,m.bright,[x,.044,z],.014,.035);
-  const clamps=[-1,1].map(side=>{const g=new THREE.Group();fixture.add(g);box(g,m.navy,0,.06,0,.12,.09,.2);box(g,m.bright,-side*.05,.085,0,.055,.035,.12);cylinder(g,m.amber,[side*.04,.08,.07],.012,.025,'z');return g;});
+  const clamps=[-1,1].map(side=>{const g=new THREE.Group();fixture.add(g);
+    chamferBox(g,m.navy,0,.073,0,.12,.086,.2);
+    chamferBox(g,m.chrome,-side*.05,.085,0,.055,.035,.16);
+    for(const z of [-.072,.072])fastener(g,m,side*.025,.119,z,.012);
+    for(let i=0;i<4;i++)box(g,m.steel,side*.06,.047+i*.014,0,.002,.006,.136);
+    cylinder(g,m.brass,[side*.029,.08,.104],.012,.012,'z');
+    return g;});
   const gantry=new THREE.Group();mechanics.add(gantry);
   for(const x of [-.48,.48]){const upright=extrusion(m,2.95);put(upright,[x,tableTop,-1.32]);gantry.add(upright);box(gantry,m.steel,x,tableTop,-1.32,.18,.015,.18);}
   box(gantry,m.aluminum,0,3.93,-1.32,1.04,.08,.08);box(gantry,m.steel,0,3.93,-1.12,.12,.04,.4);
@@ -45,6 +54,7 @@ function inspectionScene(m){
   box(optics,m.navy,0,3.81,-.95,.21,.19,.2);for(const x of [-.07,.07])fastener(optics,m,x,3.91,-.95,.012);
   cylinder(optics,m.black,[0,3.67,-.95],.075,.12);const light=cylinder(optics,m.green,[0,3.60,-.95],.12,.025);
   const lens=cylinder(optics,m.display,[0,3.58,-.95],.065,.025);
+  opticsDetail(gantry,optics,m);
   const beamMat=new THREE.MeshBasicMaterial({color:0x56e2bc,transparent:true,opacity:.08,depthWrite:false});const beam=new THREE.Mesh(new THREE.CylinderGeometry(.06,.17,2.5,32,1,true),beamMat);put(beam,[0,2.32,-.95]);mechanics.add(beam);
   const robot=createRobot(m,{reach:1.25,gripTravel:.008});put(robot.group,INSPECTION_BASE);robots.add(robot.group);
   const parts=INPUTS.map((p,i)=>{const g=housingPart(m);put(g,[p[0],p[1]-.075,p[2]]);group.add(g);return g;});
@@ -97,9 +107,18 @@ function fabricationScene(m){
   box(group,m.steel,0,.72,0,1.65,.14,1.0);
   for(let z=-.4;z<.5;z+=.12)box(group,m.dark,0,.795,z,1.6,.012,.02);
   box(group,m.navy,0,.85,0,.85,.11,.65);
-  for(const x of [-.31,.31]){box(group,m.steel,x,.97,0,.13,.15,.6);for(const z of [-.23,.23])fastener(group,m,x,1.05,z,.024);}
+  for(const side of [-1,1]){
+    const x=side*.316;
+    chamferBox(group,m.steel,x,.97,0,.13,.15,.6,.005);
+    // Narrow jaw inserts bear on the housing between its mounting ears.
+    chamferBox(group,m.satin,side*.236,1.01,0,.032,.094,.144,.002);
+    for(const z of [-.23,.23])fastener(group,m,x,1.05,z,.024);
+    for(const z of [-.049,.049])fastener(group,m,side*.241,1.058,z,.007);
+    for(let i=0;i<5;i++)box(group,m.dark,x,.934+i*.015,.301,.067,.004,.002);
+  }
+  box(group,m.satin,0,.9075,0,.438,.005,.35);
   const part=housingPart(m);part.scale.setScalar(2);put(part,[0,.91,0]);group.add(part);
-  const spindle=new THREE.Group();group.add(spindle);box(spindle,m.red,0,1.66,0,.38,.56,.34);box(spindle,m.navy,0,1.99,0,.25,.15,.26);
+  const spindle=new THREE.Group();group.add(spindle);chamferBox(spindle,m.red,0,1.66,0,.38,.56,.34,.016);box(spindle,m.navy,0,1.99,0,.25,.15,.26);
   cylinder(spindle,m.bright,[0,1.34,0],.13,.1);cylinder(spindle,m.dark,[0,1.25,0],.075,.08);const tool=cylinder(spindle,m.bright,[0,1.17,0],.025,.1);
   tool.userData.dynamic=true;
   for(const x of [-.15,.15]){cylinder(spindle,m.navy,[x,1.29,.15],.015,.16);cylinder(spindle,m.amber,[x,1.21,.15],.018,.025);}
@@ -114,10 +133,19 @@ function fabricationScene(m){
   cylinder(group,m.steel,[.45,.95,0],.05,.17,'x');
   cylinder(group,m.navy,[.55,.95,0],.067,.06,'x');
   cylinder(group,m.bright,[.55,.95,0],.014,.38,'z');
+  // Finish the four inside faces with a small corner blend.
+  const path=new THREE.Path();
+  path.moveTo(0,.116);
+  path.lineTo(.142,.116);path.quadraticCurveTo(.156,.116,.156,.102);
+  path.lineTo(.156,-.102);path.quadraticCurveTo(.156,-.116,.142,-.116);
+  path.lineTo(-.142,-.116);path.quadraticCurveTo(-.156,-.116,-.156,-.102);
+  path.lineTo(-.156,.102);path.quadraticCurveTo(-.156,.116,-.142,.116);
+  path.lineTo(0,.116);
+  const follow=machiningDetail(group,spindle,m);
   batchRigid(group);
-  return {group,camera:[2.7,2.5,3.3],target:[0,1.05,0],update(progress){const angle=THREE.MathUtils.smoothstep(progress,.18,.83)*Math.PI*2;
-    spindle.position.x=Math.sin(angle)*.154;spindle.position.z=Math.cos(angle)*.113;
-    spindle.position.y=.23*(1-THREE.MathUtils.smoothstep(progress,0,.18)+THREE.MathUtils.smoothstep(progress,.83,1));tool.rotation.y=progress*60;}};
+  return {group,camera:[2.7,2.5,3.3],target:[0,1.05,0],update(progress){const point=path.getPoint(THREE.MathUtils.smoothstep(progress,.18,.83));
+    spindle.position.x=point.x;spindle.position.z=point.y;
+    spindle.position.y=.23*(1-THREE.MathUtils.smoothstep(progress,0,.18)+THREE.MathUtils.smoothstep(progress,.83,1));follow();tool.rotation.y=progress*60;}};
 }
 export function createCadExperience(root){
   const host=root.querySelector('[data-cad-host]'),canvas=root.querySelector('[data-cad-canvas]');
@@ -127,13 +155,37 @@ export function createCadExperience(root){
   renderer.localClippingEnabled=true;
   const scene=new THREE.Scene(),m=createMaterials(),studio=createStudio(THREE,renderer,scene);
   const factory=fabricationScene(m);scene.add(factory.group);
-  const camera=new THREE.PerspectiveCamera(36,1,.05,100);const examples={inspection:inspectionScene(m),packaging:packagingScene(m)};Object.values(examples).forEach(s=>scene.add(s.group));
+  const camera=new THREE.PerspectiveCamera(36,1,.05,100);const composite=createComposite(renderer,camera);const examples={inspection:inspectionScene(m),packaging:packagingScene(m)};Object.values(examples).forEach(s=>scene.add(s.group));
   for(const [name,s] of Object.entries(examples)){
     s.manual=createManual(m,name);
     s.build=createBuild(s,name,m);
     s.delivery=createHandover(s,name,m);
     s.kit=createTrialKit(s,name,m);
     scene.add(s.manual.group,s.build.group,s.delivery.group,s.kit.group);
+  }
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  // Keep the first cycle and the completed batch wide. Hold a stationary
+  // detail view during contact, and respect direct camera manipulation.
+  function detailView(s,inspect,t){
+    if(!inspect&&!reduced.matches&&!orbitX&&!orbitY){
+      const blend=THREE.MathUtils.smoothstep(t,0,3);
+      const crop=THREE.MathUtils.smoothstep(camera.aspect,1.32,2.05)*.235*blend;
+      s={camera:V(...s.camera).lerp(V(0,1.35,-.65),crop).toArray(),target:V(...s.target).lerp(V(0,1.35,-.65),blend).toArray()};
+    }
+    if(reduced.matches||orbitX||orbitY)return s;
+    const shots=inspect?[
+      [17,19,20.7,23,[-2.18,2.24,2.07],[-1,1.31,.56]],
+      [39,42,46,49,[1.37,2.06,-.44],[0,1.19,-.95]]
+    ]:[
+      [34,38,46,49,[1.16,3.42,1.69],[0,1.94,0]],
+      [71,75,79,82,[-1.22,3.21,5.48],[-2.92,1.39,.82]]
+    ];
+    for(const [start,a,b,end,eye,focus] of shots){
+      if(t<=start||t>=end)continue;
+      const zoom=THREE.MathUtils.smoothstep(t,start,a)*(1-THREE.MathUtils.smoothstep(t,b,end));
+      return {camera:V(...s.camera).lerp(V(...eye),zoom).toArray(),target:V(...s.target).lerp(V(...focus),zoom).toArray()};
+    }
+    return s;
   }
   let orbitX=0,orbitY=0,drag=null,last=null;
   function resize(){const r=host.getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix();if(last)update(last);}
@@ -192,6 +244,7 @@ export function createCadExperience(root){
       }
     }else{
       result=s.update(state.time);caption=result.caption;
+      view=detailView(s,inspect,state.time);
       if(state.selectedPart){
         const targets=inspect?{gripper:result.tcp,fixture:[0,1.15,-.95],sensor:[0,3.6,-.95],software:[-2.25,1,-1.05]}:{gripper:result.robots[0],fixture:[0,1.6,0],sensor:[0,1.7,.4],software:[1.55,1,-1.4]};
         const target=targets[state.selectedPart];
@@ -199,7 +252,7 @@ export function createCadExperience(root){
       }
     }
     studio.update(location,example,step===6&&p<.83?THREE.MathUtils.smoothstep(Math.min(p,.83-p),0,.19):0);
-    pose(view);renderer.render(scene,camera);
+    pose(view);composite(scene);
     const site=transition>.6?'Transport':location==='customer'?'Beim Kunden':'AUGÉ · Werkstatt';
     const badge=root.querySelector('[data-location]');if(badge.textContent!==site)badge.textContent=site;
     host.dataset.signal=signal;
