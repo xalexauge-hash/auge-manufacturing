@@ -306,3 +306,11 @@ Der dunkle Balken mit vier Sprunglinks unterbrach nur auf den Detailseiten
 den Übergang vom Seitenkopf zum Inhalt. Die zusätzliche Navigation und
 ihre CSS-Regeln entfallen. Alle vier Anker bleiben je Seite einmal erhalten.
 Build, 13 Seiten, 37 Tests und die 16 Ankerziele geprüft.
+
+Teamprofil und Ladevolumen · Basis ed7d0da
+Master in Data Science und KI nach Angabe von Alexander auf der Startseite
+und als Meilenstein von Sebestyén ergänzt. Das Studienprojekt zur Planung
+konkretisiert den KI-Bezug. Keine Änderung der Rollen.
+Chrome, Vorschau bei 1440 × 900, neuer Browserkontext, vor Textänderung
+0,45–0,47 MB initial, kein Mehrtransfer beim Wechsel der 3D-Beispiele.
+4,82 MB einschließlich nachgeladener Porträts (4,35 MB). Bildgrößen prüfen.
