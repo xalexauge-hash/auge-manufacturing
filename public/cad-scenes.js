@@ -1,5 +1,8 @@
+import {createDesk} from './cad-desk.js';
+import {createMills} from './cad-mills.js';
+import {createLogistics,inspectionTerminal} from './cad-logistics.js';
 import {createComposite} from './cad-composite.js';
-import {inspectionBase,opticsDetail,machiningDetail} from './cad-tooling.js';
+import {inspectionBase,opticsDetail} from './cad-tooling.js';
 import {createStudio} from './cad-studio.js';
 import {createManual} from './cad-manual.js';
 import {createBuild} from './cad-build.js';
@@ -7,7 +10,7 @@ import {createHandover} from './cad-handover.js';
 import {createTrialKit,trial} from './cad-trials.js';
 import * as THREE from './vendor/three.module.js';
 import {createMaterials,createRobot,conveyor,extrusion,housingPart,crate,pallet,cabinet,box,chamferBox,fastener} from './cad-components.js';
-import {inspectionState,packagingState,INPUTS,OUTPUTS,INSPECTION_BASE,PACK_BASES} from './cad-timeline.js';
+import {inspectionState,packagingState,INPUTS,INSPECTION_BASE,PACK_BASES} from './cad-timeline.js';
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 const put=(o,p)=>{o.position.set(...p);return o;};
 function cylinder(parent,mat,p,r,h,axis='y'){
@@ -35,7 +38,7 @@ function inspectionScene(m){
     positions.forEach((p,i)=>{box(g,m.plastic,p[0],tableTop+.014,p[2],.29,.025,.25);box(g,m.dark,p[0],tableTop+.029,p[2],.24,.005,.19);for(const dx of [-.145,.145])box(g,m.bright,p[0]+dx,tableTop+.04,p[2],.016,.04,.25);});
     mechanics.add(g);return g;
   };
-  tray(INPUTS);tray(OUTPUTS);
+  const input=tray(INPUTS),terminal=inspectionTerminal(m);mechanics.add(terminal.group);
   const fixture=new THREE.Group();put(fixture,[0,tableTop,-.95]);mechanics.add(fixture);
   chamferBox(fixture,m.steel,0,.015,0,.56,.03,.49);chamferBox(fixture,m.satin,0,.033,0,.43,.016,.36);
   for(const x of [-.21,.21])for(const z of [-.18,.18])fastener(fixture,m,x,.04,z,.016);
@@ -62,14 +65,16 @@ function inspectionScene(m){
   // Rear guarding and an accessible front; translucent panels keep the mechanism legible.
   for(const x of [-1.88,1.88]){const post=extrusion(m,1.65);put(post,[x,.98,-1.4]);structure.add(post);}
   box(structure,m.glass,0,1.83,-1.43,3.75,1.65,.015);box(structure,m.aluminum,0,2.65,-1.43,3.85,.035,.04);
-  function update(time){
-    const s=inspectionState(time);robot.setTarget(s.tcp[0],s.tcp[1]-INSPECTION_BASE[1],s.tcp[2],s.grip);parts.forEach((p,i)=>put(p,[s.parts[i].position[0],s.parts[i].position[1]-.075,s.parts[i].position[2]]));
+  function update(time,automated=false){
+    const s=inspectionState(time,true);
+    if(!automated)terminal.record(s.processed);
+    robot.setTarget(s.tcp[0],s.tcp[1]-INSPECTION_BASE[1],s.tcp[2],s.grip);parts.forEach((p,i)=>put(p,[s.parts[i].position[0],s.parts[i].position[1]-.075,s.parts[i].position[2]]));
     clamps.forEach((c,i)=>c.position.x=(i?1:-1)*(.23-s.clampAmount*.0275));beam.visible=s.capture;light.material=s.capture?m.green:m.bright;lens.material=s.capture?m.green:m.display;
     return {...s,caption:s.complete?'Charge vollständig · 4 / 4 geprüft':`Teil ${s.index+1} / 4 · ${s.processed} abgelegt`,clamped:robot.clamped};
   }
   batchRigid(structure);batchRigid(controls);batchRigid(robots);parts.forEach(batchRigid);batchRigid(fixture);batchRigid(gantry);
   parts.forEach(part=>part.userData.stock=true);
-  return {group,structure,mechanics,robots,controls,update,optics,beam,camera:[5.55,5.1,7.15],target:[0,1.83,0],span:5.8,focus:fixture};
+  return {group,structure,mechanics,robots,controls,update,optics,beam,terminal,input,parts,camera:[5.55,5.1,7.15],target:[0,1.83,0],span:5.8,focus:fixture};
 }
 function packagingScene(m){
   const group=new THREE.Group(),structure=new THREE.Group(),mechanics=new THREE.Group(),robots=new THREE.Group(),controls=new THREE.Group();group.add(structure,mechanics,robots,controls);
@@ -100,61 +105,14 @@ function packagingScene(m){
   [structure,mechanics,robots,controls].forEach(batchRigid);crates.forEach(c=>batchRigid(c.group));
   return {group,structure,mechanics,robots,controls,update,camera:[6.2,6.8,11.3],target:[0,1,-1.2],span:10.6,focus:upper.group};
 }
-function fabricationScene(m){
-  const group=new THREE.Group();group.add(table(m,2.1,1.6,.65));
-  box(group,m.navy,0,.98,-.62,.65,.66,.3);box(group,m.aluminum,0,1.45,-.62,.42,1.2,.22);
-  for(let y=.85;y<1.95;y+=.08)box(group,m.steel,0,y,-.49,.36,.014,.015);
-  box(group,m.steel,0,.72,0,1.65,.14,1.0);
-  for(let z=-.4;z<.5;z+=.12)box(group,m.dark,0,.795,z,1.6,.012,.02);
-  box(group,m.navy,0,.85,0,.85,.11,.65);
-  for(const side of [-1,1]){
-    const x=side*.316;
-    chamferBox(group,m.steel,x,.97,0,.13,.15,.6,.005);
-    // Narrow jaw inserts bear on the housing between its mounting ears.
-    chamferBox(group,m.satin,side*.236,1.01,0,.032,.094,.144,.002);
-    for(const z of [-.23,.23])fastener(group,m,x,1.05,z,.024);
-    for(const z of [-.049,.049])fastener(group,m,side*.241,1.058,z,.007);
-    for(let i=0;i<5;i++)box(group,m.dark,x,.934+i*.015,.301,.067,.004,.002);
-  }
-  box(group,m.satin,0,.9075,0,.438,.005,.35);
-  const part=housingPart(m);part.scale.setScalar(2);put(part,[0,.91,0]);group.add(part);
-  const spindle=new THREE.Group();group.add(spindle);chamferBox(spindle,m.red,0,1.66,0,.38,.56,.34,.016);box(spindle,m.navy,0,1.99,0,.25,.15,.26);
-  cylinder(spindle,m.bright,[0,1.34,0],.13,.1);cylinder(spindle,m.dark,[0,1.25,0],.075,.08);const tool=cylinder(spindle,m.bright,[0,1.17,0],.025,.1);
-  tool.userData.dynamic=true;
-  for(const x of [-.15,.15]){cylinder(spindle,m.navy,[x,1.29,.15],.015,.16);cylinder(spindle,m.amber,[x,1.21,.15],.018,.025);}
-  // Helical flutes and the clamping screw remain readable in the machining close-up.
-  for(let i=0;i<3;i++){
-    const path=Array.from({length:24},(_,j)=>{
-      const a=i*2*Math.PI/3+j*.14;
-      return V(.025*Math.cos(a),-.048+j*.0038,.025*Math.sin(a));
-    });
-    tool.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(path),24,.003,6,false),m.dark));
-  }
-  cylinder(group,m.steel,[.45,.95,0],.05,.17,'x');
-  cylinder(group,m.navy,[.55,.95,0],.067,.06,'x');
-  cylinder(group,m.bright,[.55,.95,0],.014,.38,'z');
-  // Finish the four inside faces with a small corner blend.
-  const path=new THREE.Path();
-  path.moveTo(0,.116);
-  path.lineTo(.142,.116);path.quadraticCurveTo(.156,.116,.156,.102);
-  path.lineTo(.156,-.102);path.quadraticCurveTo(.156,-.116,.142,-.116);
-  path.lineTo(-.142,-.116);path.quadraticCurveTo(-.156,-.116,-.156,-.102);
-  path.lineTo(-.156,.102);path.quadraticCurveTo(-.156,.116,-.142,.116);
-  path.lineTo(0,.116);
-  const follow=machiningDetail(group,spindle,m);
-  batchRigid(group);
-  return {group,camera:[2.7,2.5,3.3],target:[0,1.05,0],update(progress){const point=path.getPoint(THREE.MathUtils.smoothstep(progress,.18,.83));
-    spindle.position.x=point.x;spindle.position.z=point.y;
-    spindle.position.y=.23*(1-THREE.MathUtils.smoothstep(progress,0,.18)+THREE.MathUtils.smoothstep(progress,.83,1));follow();tool.rotation.y=progress*60;}};
-}
 export function createCadExperience(root){
   const host=root.querySelector('[data-cad-host]'),canvas=root.querySelector('[data-cad-canvas]');
   let renderer;
   try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});}catch(e){host.classList.add('cad-unavailable');root.querySelector('[data-cad-status]').textContent='Die 3D-Ansicht ist auf diesem Gerät nicht verfügbar. Die Prozessschritte können Sie weiterhin unten auswählen.';return {update:()=>null,reset:()=>{}};}
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
-  renderer.localClippingEnabled=true;
+
   const scene=new THREE.Scene(),m=createMaterials(),studio=createStudio(THREE,renderer,scene);
-  const factory=fabricationScene(m);scene.add(factory.group);
+  const mills=createMills(scene,m),desk=createDesk(renderer,m);
   const camera=new THREE.PerspectiveCamera(36,1,.05,100);const composite=createComposite(renderer,camera);const examples={inspection:inspectionScene(m),packaging:packagingScene(m)};Object.values(examples).forEach(s=>scene.add(s.group));
   for(const [name,s] of Object.entries(examples)){
     s.manual=createManual(m,name);
@@ -163,6 +121,7 @@ export function createCadExperience(root){
     s.kit=createTrialKit(s,name,m);
     scene.add(s.manual.group,s.build.group,s.delivery.group,s.kit.group);
   }
+  const logistics=createLogistics(scene,examples.inspection,m,batchRigid);
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   // Keep the first cycle and the completed batch wide. Hold a stationary
   // detail view during contact, and respect direct camera manipulation.
@@ -204,7 +163,8 @@ export function createCadExperience(root){
       obj.kit.group.visible=obj===s&&step===5;
       if(obj.optics)obj.optics.position.x=0;
     }
-    factory.group.visible=step===3;
+    const design=step===1||step===2;
+    if(!inspect||step!==-1)logistics(null);
     const shipping=step===6&&p<.83;
     const transition=shipping?1-THREE.MathUtils.smoothstep(Math.abs(p-.47),.018,.085):0;
     const overlay=root.querySelector('[data-shipment]');
@@ -214,8 +174,11 @@ export function createCadExperience(root){
     if(step===0){
       caption=s.manual.update(p);view=s.manual;
     }else if(step===3){
-      factory.update(p);view={target:[0,1.18,0],camera:[1.42,1.95,1.84]};
-      caption=p<.18?'Werkzeug zustellen':p<.83?'Kontur fräsen':'Werkzeug zurückziehen';
+      const z=inspect?-4.6:-6.6;
+      const wide={target:[0,1.35,z],camera:[1.35,3.2,z+Math.max(8.6,16/Math.max(1.32,camera.aspect))]};
+      const x=p<.51?-2.35:2.35;
+      view=p<.2||p>.83?wide:{target:[x,1.23,z+.09],camera:[x+(p<.51?.32:-.32),1.59,z+.753]};
+      caption=p<.2?'Karina und Katrina · Bearbeitung starten':p<.51?'Karina · Innenkontur fräsen':p<.83?'Katrina · Gehäuse bearbeiten':'Werkzeuge zurückziehen';
     }else if(step===5){
       const run=trial(example,p);
       result=s.update(run.time);s.kit.update(run);caption=run.caption;
@@ -237,22 +200,37 @@ export function createCadExperience(root){
         caption=u<.99?'Vor Ort · Probelauf mit Musterteilen':'Abnahme · Anlage betriebsbereit';
       }
     }else if(step>0){
+      if(design)location="customer";
       s.update(0);caption=s.build.update(step,p);
       if(step===4){
         const pullback=1-THREE.MathUtils.smoothstep(p,.79,1);
-        view={target:[0,s.target[1]+.32*pullback,s.target[2]],camera:V(...s.camera).multiplyScalar(1+.12*pullback).toArray()};
+        view={target:[0,s.target[1],s.target[2]+pullback],camera:V(...s.camera).lerp(V(2,5.1,inspect?10:14),pullback).toArray()};
       }
     }else{
-      result=s.update(state.time);caption=result.caption;
-      view=detailView(s,inspect,state.time);
+      result=inspect?logistics(state.time):s.update(state.time);caption=result.caption;
+      view=detailView(s,inspect,inspect?result.local:state.time);
+      if(inspect){
+        const t=state.time;
+        const frame=t<6.7||t>=118.7||result.extension<1;
+        if(frame){
+          const x=-1.24-3.8*(1-result.approach);
+          view={target:[x,1.45,.1],camera:[x+.6,4.35,9.75]};
+        }
+        else if(result.tray===1||result.tray===2)
+          view={target:[-.55,1.58,0],camera:[-5.8,5.25,7.15]};
+        if(!reduced.matches&&!orbitX&&!orbitY&&t>=114.7&&t<119.4)
+          view={target:[1.17,1.62,.75],camera:[1.37,1.79,2.38]};
+      }
       if(state.selectedPart){
-        const targets=inspect?{gripper:result.tcp,fixture:[0,1.15,-.95],sensor:[0,3.6,-.95],software:[-2.25,1,-1.05]}:{gripper:result.robots[0],fixture:[0,1.6,0],sensor:[0,1.7,.4],software:[1.55,1,-1.4]};
+        const targets=inspect?{gripper:result.tcp,fixture:[0,1.15,-.95],sensor:[0,3.6,-.95],software:[1.17,1.62,.75]}:{gripper:result.robots[0],fixture:[0,1.6,0],sensor:[0,1.7,.4],software:[1.55,1,-1.4]};
         const target=targets[state.selectedPart];
         view={target,camera:V(...target).add(V(1.2,.95,1.7)).toArray()};
       }
     }
-    studio.update(location,example,step===6&&p<.83?THREE.MathUtils.smoothstep(Math.min(p,.83-p),0,.19):0);
-    pose(view);composite(scene);
+    mills(location==="workshop",step===3?p:null,example);
+    studio.update(design?"design":location,example,step===6&&p<.83?THREE.MathUtils.smoothstep(Math.min(p,.83-p),0,.19):0);
+    pose(view);
+    if(design)desk(scene,camera,step,p,inspect);else composite(scene);
     const site=transition>.6?'Transport':location==='customer'?'Beim Kunden':'AUGÉ · Werkstatt';
     const badge=root.querySelector('[data-location]');if(badge.textContent!==site)badge.textContent=site;
     host.dataset.signal=signal;
@@ -265,5 +243,5 @@ export function createCadExperience(root){
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();host.classList.add('cad-unavailable');});
   canvas.addEventListener('webglcontextrestored',()=>{host.classList.remove('cad-unavailable');if(last)update(last);});
   new ResizeObserver(resize).observe(host);resize();host.classList.add('cad-ready');
-  return {update,reset(){orbitX=orbitY=0;if(last)update(last);},getState:()=>renderState};
+  return {update,reset(){orbitX=orbitY=0;if(last)update(last);},getState:()=>last};
 }

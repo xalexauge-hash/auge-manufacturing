@@ -89,35 +89,3 @@ export function opticsDetail(gantry,optics,m){
   }
   turned(optics,m.green,.073,3.811,-.846,.007,.006,'z');
 }
-
-export function machiningDetail(g,spindle,m){
-  // Faceplate with removable panels, linear guides and a keyed tool holder.
-  for(const side of [-1,1]){
-    const x=side*.16;
-    box(g,m.chrome,x,1.51,-.482,.032,1.04,.028);
-    for(let k=0;k<9;k++)fastener(g,m,x,1.075+k*.11,-.463,.006,'z');
-    for(const z of [-.205,.205])fastener(g,m,side*.38,.911,z,.017);
-    for(const y of [1.459,1.851])fastener(spindle,m,x,y,.174,.011,'z');
-    for(let i=0;i<9;i++)box(spindle,m.dark,side*.19,1.525+i*.026,0,.004,.012,.193);
-    for(let i=0;i<6;i++)turned(spindle,m.navy,side*.15,1.235+i*.02,.15,.019,.012);
-  }
-  chamferBox(spindle,m.dark,0,1.414,0,.392,.071,.352,.01);
-  chamferBox(spindle,m.satin,0,1.92,0,.386,.034,.348,.007);
-  plate(spindle,'MILL   /   03',0,1.784,.171,.293);
-  for(const [y,r,h,mat] of [[1.375,.15,.019,m.steel],[1.339,.132,.007,m.navy],[1.30,.134,.015,m.chrome],[1.28,.092,.012,m.steel],[1.24,.077,.012,m.chrome],[1.212,.063,.017,m.bright]])
-    turned(spindle,mat,0,y,0,r,h);
-  for(let i=0;i<12;i++){
-    const a=i*Math.PI/6;
-    turned(spindle,m.black,.074*Math.cos(a),1.258,.074*Math.sin(a),.006,.026,'y',8);
-  }
-  // Motor saddle slides in X while its telescoping ram follows Z and depth.
-  const saddle=new T.Group();g.add(saddle);
-  chamferBox(saddle,m.navy,0,1.74,-.41,.4,.423,.103,.015);
-  const ram=box(saddle,m.steel,0,1.74,-.25,.25,.225,.25);
-  for(const x of [-.13,.13])fastener(saddle,m,x,1.882,-.355,.012,'z');
-  return ()=>{
-    saddle.position.set(spindle.position.x,spindle.position.y,0);
-    ram.scale.z=spindle.position.z+.20;
-    ram.position.z=-.367+ram.scale.z/2;
-  };
-}

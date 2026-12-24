@@ -328,3 +328,35 @@ test('both crate tools clear the rim vertically and stacked crates clear the pal
     }
   }
 });
+
+test('cart lift indexes only retracted trays and releases a fully recorded load',()=>{
+  let count=0;
+  const seen=new Set();
+  for(let i=0;i<=timeline.CART_DURATION*100;i++){
+    const s=timeline.cartState(i/100);
+    assert.ok(s.count>=count && s.count-count<=1);
+    if(s.count>count)seen.add(s.tray+':'+(s.count-1)%4);
+    count=s.count;
+    if(s.extension>0){
+      assert.equal(s.approach,1);
+      assert.equal(s.lift,s.tray);
+    }
+    if(s.local>0&&s.local<72)assert.equal(s.extension,1);
+    if(s.next||s.complete)assert.equal(count,16);
+  }
+  assert.equal(seen.size,16);
+  const end=timeline.cartState(timeline.CART_DURATION);
+  assert.ok(end.next&&end.complete&&end.approach===1&&end.lift===0);
+});
+
+test('each housing returns to its own cart pocket with continuous gripper motion',()=>{
+  let previous=inspectionState(0,true);
+  for(let i=1;i<=7200;i++){
+    const s=inspectionState(i/100,true);
+    assert.ok(Math.hypot(...s.tcp.map((x,j)=>x-previous.tcp[j]))<.055);
+    for(const p of s.parts)if(p.owner==='output')assert.deepEqual(p.position,INPUTS[p.id]);
+    previous=s;
+  }
+  assert.equal(previous.processed,4);
+  assert.deepEqual(previous.tcp,PARK);
+});

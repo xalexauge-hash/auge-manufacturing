@@ -1,143 +1,7 @@
 import * as THREE from './vendor/three.module.js';
 import {box, extrusion, fastener, housingPart, crate, pallet} from './cad-components.js';
 
-const V = (...p) => new THREE.Vector3(...p);
-const up = V(0,1,0);
-const ramp = (t,a,b) => {
-  const x = THREE.MathUtils.clamp((t-a)/(b-a),0,1);
-  return x*x*(3-2*x);
-};
-function track(t, keys) {
-  for (let i=1; i<keys.length; i++) {
-    const [a,p]=keys[i-1], [b,q]=keys[i];
-    if (t<=b) return p.clone().lerp(q,ramp(t,a,b));
-  }
-  return keys.at(-1)[1].clone();
-}
-function mount(parent,child,x=0,y=0,z=0) {
-  parent.add(child);
-  child.position.set(x,y,z);
-  return child;
-}
-function solid(parent,geom,material,...xyz) {
-  const o=mount(parent,new THREE.Mesh(geom,material),...xyz);
-  o.castShadow=o.receiveShadow=true;
-  return o;
-}
-const sphere = new THREE.SphereGeometry(1,24,16);
-function oval(parent,mat,x,y,z,w,h,d) {
-  const o=solid(parent,sphere,mat,x,y,z);
-  o.scale.set(w,h,d);
-  return o;
-}
-function rod(parent,mat,a,b,r,tip=r) {
-  const o=solid(parent,new THREE.CylinderGeometry(tip,r,1,20),mat);
-  const position=(p,q)=>{
-    o.position.copy(p).lerp(q,.5);
-    o.scale.y=p.distanceTo(q);
-    o.quaternion.setFromUnitVectors(up,q.clone().sub(p).normalize());
-  };
-  position(a,b);
-  return position;
-}
-function joint(a,b,l1,l2,pole) {
-  const axis=b.clone().sub(a), d=Math.max(.001,axis.length());
-  axis.normalize();
-  const along=(l1*l1-l2*l2+d*d)/(2*d);
-  const normal=pole.addScaledVector(axis,-pole.dot(axis)).normalize();
-  return a.clone().addScaledVector(axis,along).addScaledVector(normal,Math.sqrt(Math.max(0,l1*l1-along*along)));
-}
-
-// Local +Z faces the bench. Both hands follow the same world coordinates as
-// the pieces. Pole vectors keep elbows outside the body and knees forward.
-function technician(scene,m) {
-  const cloth=new THREE.MeshStandardMaterial({color:0x274658,roughness:.88});
-  const trim=new THREE.MeshStandardMaterial({color:0x628698,roughness:.74});
-  const visor=new THREE.MeshStandardMaterial({color:0x374956,roughness:.19,metalness:.32});
-  const face=new THREE.MeshStandardMaterial({color:0xc2a48b,roughness:.81});
-  const torso=mount(scene,new THREE.Group());
-  const sections=[[.86,.143,.097],[.93,.164,.113],[1,.156,.101],[1.22,.19,.117],[1.335,.207,.11],[1.384,.155,.095],[1.411,.075,.075]];
-  const pts=[], indices=[];
-  sections.forEach(([y,w,d],i)=>{
-    for(let k=0;k<32;k++){
-      const a=k*Math.PI/16;
-      pts.push(Math.sin(a)*w,y-.87,Math.cos(a)*d);
-      if(i){
-        const j=(i-1)*32+k,n=(i-1)*32+(k+1)%32;
-        indices.push(j,n,j+32,n,n+32,j+32);
-      }
-    }
-  });
-  const shell=new THREE.BufferGeometry();
-  shell.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
-  shell.setIndex(indices);shell.computeVertexNormals();
-  solid(torso,shell,cloth);
-  oval(torso,m.dark,0,.025,0,.165,.108,.115);
-  oval(torso,m.rubber,0,.091,0,.165,.028,.111);
-  box(torso,m.steel,0,.09,.11,.07,.037,.01);
-  box(torso,trim,0,.32,.115,.008,.366,.006);
-  for(const s of [-1,1]){
-    box(torso,trim,s*.09,.36,.101,.091,.083,.012);
-    box(torso,cloth,s*.09,.39,.11,.1,.022,.009);
-    box(torso,m.bright,s*.09,.391,.115,.048,.009,.002);
-  }
-  rod(torso,face,V(0,.51,0),V(0,.63,0),.067);
-  const head=mount(torso,new THREE.Group(),0,.67,0);
-  oval(head,face,0,0,.008,.094,.127,.106);
-  oval(head,face,0,-.045,.031,.081,.082,.084);
-  oval(head,face,0,-.022,.113,.018,.024,.021);
-  oval(head,visor,0,.008,.082,.102,.035,.04);
-  for(const s of [-1,1]){
-    oval(head,face,s*.091,0,.006,.016,.028,.014);
-    box(head,m.dark,s*.095,.008,.033,.008,.014,.101);
-  }
-  // Bump cap, brim, centre reinforcement and contrasting seam.
-  solid(head,new THREE.SphereGeometry(.115,32,14,0,Math.PI*2,0,Math.PI/2),m.amber,0,.051,0).scale.set(1,.83,1.08);
-  oval(head,m.amber,0,.054,.03,.122,.009,.145);
-  oval(head,m.amber,0,.059,0,.026,.094,.12);
-  oval(head,m.dark,0,.043,0,.11,.011,.115);
-  const limbs=[-1,1].map(s=>{
-    const foot=mount(scene,new THREE.Group());
-    oval(foot,m.rubber,0,.056,.038,.071,.056,.145);
-    box(foot,m.black,0,.023,.035,.134,.033,.247);
-    const thigh=rod(scene,m.dark,up,V(),.083,.065), shin=rod(scene,m.dark,up,V(),.066,.054);
-    const knee=oval(scene,cloth,0,0,0,.069,.074,.071);
-    const cap=oval(scene,cloth,0,0,0,.08,.08,.08);
-    const sleeve=rod(scene,cloth,up,V(),.078,.054), forearm=rod(scene,trim,up,V(),.055,.039);
-    const band=rod(scene,m.bright,up,V(),.065), cuff=rod(scene,cloth,up,V(),.044);
-    const elbow=oval(scene,trim,0,0,0,.056,.056,.056);
-    const glove=mount(scene,new THREE.Group());
-    oval(glove,m.rubber,0,.006,0,.037,.042,.053);
-    for(let i=0;i<4;i++)oval(glove,m.rubber,-s*.008,-.032,(i-1.5)*.019,.016,.036,.011);
-    oval(glove,m.rubber,-s*.03,.005,.021,.017,.027,.02);
-    return (hand,walk,overhand)=>{
-      const stride=walk*4-(s>0?0:1);
-      const step=ramp(stride,0,1)+ramp(stride,2,3);
-      foot.position.set(.49*step+s*.136,.047*Math.abs(Math.sin(step*Math.PI)),-.44+s*.035);
-      const hip=torso.position.clone().add(V(s*.097,0,0)), ankle=foot.position.clone().add(V(0,.091,0));
-      const k=joint(hip,ankle,.42,.421,V(s*.15,0,1));
-      thigh(hip,k);shin(k,ankle);knee.position.copy(k);
-      const shoulder=torso.localToWorld(V(s*.19,.457,0));
-      // When reaching into a deep tote the wrist enters from above. Raising
-      // the elbow first keeps the sleeve clear of the rim as the hand descends.
-      const pole=V(s*.72,-1,-.28).lerp(V(s*.14,1,.82),overhand);
-      pole.x+=s*.68*Math.sin(Math.PI*overhand);
-      const e=joint(shoulder,hand,.32,.357,pole);
-      cap.position.copy(shoulder);sleeve(shoulder,e);elbow.position.copy(e);forearm(e,hand);
-      band(shoulder.clone().lerp(e,.55),shoulder.clone().lerp(e,.645));
-      cuff(e.clone().lerp(hand,.78),e.clone().lerp(hand,.91));
-      glove.position.copy(hand);
-    };
-  });
-  return (left,right,focus,walk=0,overhand=[0,0])=>{
-    torso.position.set(.98*walk,.858-.018*Math.sin(walk*2*Math.PI)**2,-.41);
-    torso.rotation.y=Math.atan2(focus.x-torso.position.x,.48)*.35;
-    torso.rotation.x=.25+.17*ramp(1.25-focus.y,0,.4);
-    head.rotation.x=.35;
-    head.rotation.y=torso.rotation.y*.84;
-    limbs[0](left,walk,overhand[0]);limbs[1](right,walk,overhand[1]);
-  };
-}
+import {V,ramp,track,mount,rod,solid,technician,createCart} from './cad-cart.js';
 
 function bench(g,m,w,h) {
   box(g,m.woodLight,0,h-.03,.115,w,.06,.75);
@@ -156,49 +20,160 @@ function bench(g,m,w,h) {
   for(let i=0;i<14;i++)box(g,m.steel,-.41+i*.03,h-.098,.473,.016,.03,.003);
 }
 
-function inspect(g,m,pose){
-  bench(g,m,1.52,.9);
-  for(const s of [-1,1]){
-    box(g,m.navy,s*.403,.915,.064,.34,.03,.505);
-    for(const z of [-.051,.18])box(g,m.plastic,s*.403,.936,z,.275,.012,.202);
-    for(const x of [-.157,.157])box(g,m.steel,s*.403+x,.936,.064,.012,.012,.5);
-    box(g,s<0?m.amber:m.green,s*.403,.932,.308,.32,.006,.016);
-  }
-  box(g,m.dark,0,.917,.038,.347,.034,.31);
-  box(g,m.steel,0,.938,.038,.312,.008,.26);
-  for(const s of [-1,1])for(const z of [-.078,.154])fastener(g,m,.143*s,.942,z,.008);
-  // Articulated magnifier on a bench stand, tilted towards the inspector.
-  rod(g,m.navy,V(0,.9,.381),V(0,.942,.381),.085);
-  rod(g,m.steel,V(0,.942,.381),V(0,1.46,.381),.019);
-  for(const side of [-1,1])rod(g,m.aluminum,V(side*.022,1.425,.381),V(side*.022,1.313,.094),.009);
-  for(const p of [V(0,1.425,.381),V(0,1.313,.094)])rod(g,m.navy,p.clone().add(V(-.04,0,0)),p.clone().add(V(.04,0,0)),.033);
-  const ring=mount(g,new THREE.Group(),0,1.272,-.044);
+function workstation(g,m){
+  const desk=mount(g,new THREE.Group(),.15,0,.043);
+  desk.scale.z=1.2;
+  bench(desk,m,2.4,.985);
+  const x=.14;
+  box(g,m.dark,x,1.002,.063,.366,.034,.31);
+  box(g,m.steel,x,1.023,.063,.322,.008,.26);
+  for(const s of [-1,1])for(const z of [-.037,.163])fastener(g,m,x+.145*s,1.028,z,.008);
+  rod(g,m.navy,V(x,.985,.449),V(x,1.026,.449),.085);
+  rod(g,m.steel,V(x,1.026,.449),V(x,1.54,.449),.019);
+  for(const s of [-1,1])rod(g,m.aluminum,V(x+s*.022,1.505,.449),V(x+s*.022,1.393,.122),.009);
+  for(const p of [V(x,1.505,.449),V(x,1.393,.122)])rod(g,m.navy,p.clone().add(V(-.04,0,0)),p.clone().add(V(.04,0,0)),.033);
+  const ring=mount(g,new THREE.Group(),x,1.352,-.016);
   ring.rotation.x=1.28;
   solid(ring,new THREE.TorusGeometry(.144,.019,12,56),m.dark);
   solid(ring,new THREE.TorusGeometry(.128,.009,8,56),m.bright,0,0,.01);
   solid(ring,new THREE.CircleGeometry(.128,48),m.glass);
   const lamp=solid(ring,new THREE.TorusGeometry(.14,.009,10,56),m.bright,0,0,.019);
-  const pieces=[0,1].map(()=>mount(g,housingPart(m)));
-  const rest=[V(-.245,1.11,-.16),V(.245,1.11,-.16)];
+  // Monitor and clipboard face the operator on the -Z side of the table.
+  box(g,m.navy,.976,1.001,.387,.289,.032,.224);
+  box(g,m.steel,.976,1.175,.404,.067,.346,.052);
+  box(g,m.dark,.976,1.394,.352,.652,.389,.044);
+  box(g,m.green,.691,1.216,.328,.016,.005,.003);
+  box(g,m.black,.985,.997,-.01,.442,.024,.153);
+  for(let i=0;i<5;i++)for(let j=0;j<14;j++)
+    box(g,i===0&&j===0?m.amber:m.steel,.789+j*.03,1.014,.042-i*.027,.026,.012,.021);
+  box(g,m.navy,.535,.991,.031,.311,.012,.409);
+  box(g,m.chrome,.535,1.004,.225,.129,.012,.028);
+  function record(paper){
+    const c=document.createElement('canvas');
+    c.width=paper?480:800;c.height=paper?650:450;
+    const ctx=c.getContext('2d'),texture=new THREE.CanvasTexture(c);
+    texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=4;
+    const page=solid(g,new THREE.PlaneGeometry(paper?.284:.616,paper?.384:.347),
+      new THREE.MeshBasicMaterial({map:texture,toneMapped:false}),...(paper?[.535,.998,.031]:[.976,1.394,.329]));
+    page.rotation.order='YXZ';
+    page.rotation.y=Math.PI;
+    if(paper)page.rotation.x=-Math.PI/2;
+    let prev=-1;
+    return count=>{
+      if(prev===count)return;
+      prev=count;
+      ctx.fillStyle=paper?'#f9faf7':'#142d40';ctx.fillRect(0,0,c.width,c.height);
+      ctx.fillStyle=paper?'#153444':'#e6f4f8';ctx.font='bold 36px Arial';
+      ctx.fillText(paper?'Prüfprotokoll':'Sichtprüfung   /   Tablett 01',34,68);
+      ctx.font='25px Arial';ctx.fillText(paper?'Tablett 01   /   Bohrbild':'Gehäuse      ·      Bohrbild',34,117);
+      for(let i=0;i<4;i++){
+        const y=paper?210+i*105:180+i*66;
+        ctx.fillStyle=paper?'#bfd1dc':'#345263';ctx.fillRect(28,y-36,c.width-56,2);
+        ctx.fillStyle=paper?'#253f51':'#e6f4f8';ctx.fillText('Teil 0'+(i+1),35,y);
+        if(i<count){
+          ctx.fillStyle=paper?'#1460ae':'#66fabc';
+          ctx.fillText('✓   i. O.',paper?281:578,y);
+          if(!paper){ctx.fillStyle='#387e6c';ctx.fillRect(213,y-20,261,21);}
+        }
+      }
+      texture.needsUpdate=true;
+    };
+  }
+  const pen=mount(g,new THREE.Group());
+  rod(pen,m.navy,V(0,0,0),V(.056,.123,-.042),.008);
+  rod(pen,m.chrome,V(0,0,0),V(.007,.015,-.005),.001,.009);
+  return {lamp,pen,paper:record(true),pc:record(false)};
+}
+
+function inspect(g,m,pose,view){
+  const cart=createCart(m);
+  mount(g,cart.group);
+  const station=workstation(g,m);
+  const arrival=V(-1.568,.985,.143),desk=V(-.586,.985,.143),center=V(.14,1.027,.063);
+  const tray=cart.trays[0];
+  g.add(tray);
+  const pieces=cart.parts[0],local=pieces.map(o=>o.position.clone());
+  const marks=local.map(p=>box(tray,m.amber,p.x,.033,p.z+.153,.094,.008,.018));
+  const idle=[V(-.261,1.11,-.16),V(.261,1.11,-.16)];
+  const grip=(pos,s)=>pos.clone().add(V(s*.242,.056,-.396));
+  const deskHands=idle.map(h=>h.clone().add(V(.49,0,0)));
+  const moveCam=(eye,target,blend)=>{
+    view.camera.lerp(V(...eye),blend);
+    view.target.lerp(V(...target),blend);
+  };
   return t=>{
-    const index=Math.min(1,Math.floor(t/7)),u=t-7*index;
-    const source=i=>V(-.403,.942,i===0?-.051:.18);
-    const dest=i=>V(.403,.942,i===0?-.051:.18);
-    const center=V(0,.942,.038);
-    const p=track(u,[[0,source(index)],[1,source(index)],[1.48,V(-.403,1.042,source(index).z)],[2.28,V(0,1.042,.038)],[2.7,center],[4.42,center],[4.85,V(0,1.042,.038)],[5.75,V(.403,1.042,dest(index).z)],[6.15,dest(index)]]);
-    pieces.forEach((piece,i)=>piece.position.copy(i<index?dest(i):i>index?source(i):p));
-    const checking=u>2.9&&u<4.2;
-    lamp.material=checking?m.green:m.bright;
-    const hands=rest.map((home,i)=>{
-      const sign=i===0?-1:1;
-      const grip=p.clone().add(V(sign*.143,.076,0));
-      const release=ramp(u,2.73,3.15)-ramp(u,3.93,4.39);
-      grip.x+=sign*.042*release;
-      grip.z-=.122*release;
-      return home.clone().lerp(grip,ramp(u,.08,.95)-ramp(u,6.18,6.95));
+    const distance=2.88*ramp(t,0,4);
+    cart.group.position.copy(arrival);
+    cart.group.position.y=0;cart.group.position.x+=distance-2.88;
+    cart.walk(distance);
+    const transfer=track(t,[[0,arrival],[4.8,arrival],[5.23,V(arrival.x,1.041,.143)],[6.68,V(desk.x,1.041,.143)],[7,desk]]);
+    if(t<4)transfer.x=cart.group.position.x;
+    tray.position.copy(transfer);
+    view.camera.set(-1.93,2.46,5.08);
+    view.target.set(-2.127,.94,.06);
+    moveCam([-1.51,2.19,2.89],[-1.28,.985,.06],ramp(t,1.5,4));
+    moveCam([.782,2.123,1.714],[-.184,1.136,.056],ramp(t,5.63,8.5));
+    // Change to the operator's side once, with the whole record in view.
+    if(t>=25){
+      view.camera.set(1.19,2.184,-.554);
+      view.target.set(.68,1.081,.105);
+      moveCam([1.89,1.692,-.81],[.946,1.307,.208],ramp(t,28,30));
+    }
+    const index=Math.min(3,Math.max(0,Math.floor((t-8)/4.25)));
+    const u=t-8-index*4.25;
+    const src=desk.clone().add(local[index]);
+    const high=V(src.x,1.207,src.z);
+    const clear=V(.14,1.142,.063);
+    const p=track(u,[[0,src],[.53,src],[.94,high],[1.44,clear],[1.74,center],[2.48,center],[2.78,clear],[3.3,high],[3.65,src]]);
+    const checking=t>=8&&t<25;
+    pieces.forEach((piece,i)=>{
+      piece.position.copy(local[i]);
+      if(checking&&i===index)piece.position.copy(p).sub(desk);
+      marks[i].material=t>=8+4.25*i+2.48?m.green:m.amber;
     });
-    pose(...hands,center.clone().lerp(p,ramp(u,0,.8)-ramp(u,6.17,7)));
-    return u<1?'Gehäuse entnehmen':u<2.8?'Unter der Lupe ausrichten':u<4.4?'Bohrbild von Hand prüfen':'Geprüftes Gehäuse ablegen';
+    station.lamp.material=checking&&u>1.74&&u<2.48?m.green:m.bright;
+    station.paper(Math.round(4*ramp(t,25.94,28.34)));
+    station.pc(Math.round(4*ramp(t,29.3,31.52)));
+    const ink=ramp(t,25.4,25.93)-ramp(t,28.41,28.87);
+    const writing=V(.489+.016*Math.sin(17*t),1.001,.1-.187*ramp(t,25.94,28.34));
+    station.pen.position.copy(V(.596,1.008,-.15)).lerp(writing,ink);
+    station.pen.position.y+=.057*Math.sin(ink*Math.PI);
+    station.pen.rotation.z=-1.145*(1-ink);
+    let focus=transfer.clone(),x=-.576-.992*ramp(t,2.3,4.65)+.982*ramp(t,5.23,6.68);
+    let hands=idle.map((h,i)=>h.clone().add(V(x,0,0)).lerp(grip(transfer,i?1:-1),ramp(t,4.1,4.78)-ramp(t,7,7.36)));
+    if(t>=7.36&&t<25){
+      const blend=ramp(t,7.36,8.46);
+      x=THREE.MathUtils.lerp(desk.x,p.x,blend);
+      focus.lerp(p,blend);
+      hands=idle.map((h,i)=>{
+        const sign=i?1:-1;
+        const handle=p.clone().add(V(sign*.139,.083,0));
+        handle.z-=.072*(ramp(u,1.74,2.01)-ramp(u,2.21,2.47));
+        const start=h.clone().add(V(x,0,0));
+        return start.lerp(handle,ramp(u,0,.5)-ramp(u,3.69,4.21));
+      });
+      // Reposition for the next pick while neither hand is holding a part.
+      if(u>3.69){
+        const next=index===3?.49:desk.x+local[index+1].x;
+        const delta=(next-x)*ramp(u,3.69,4.25);
+        x+=delta;
+        hands.forEach(h=>h.x+=delta);
+      }
+    }else if(t>=25){
+      const typing=ramp(t,28.73,29.4);
+      x=.49+.479*typing;
+      focus=V(.535,1,.031).lerp(V(.976,1.39,.33),typing);
+      hands=deskHands.map((h,i)=>{
+        const penGrip=V(.032,.077,-.025).applyEuler(station.pen.rotation);
+        const hand=i===0?V(.346,1.087,-.098):station.pen.position.clone().add(penGrip);
+        const key=V(.985+(i?.091:-.091)+.04*Math.sin(t*7),1.083+.012*Math.sin(14*t+i*3),-.01+.017*Math.sin(9*t));
+        return h.clone().lerp(hand,ramp(t,25,25.45)).lerp(key,typing);
+      });
+    }
+    pose(...hands,focus,x/.98,[0,0],undefined,true);
+    return t<4?'Vier Tabletts mit je vier Gehäusen anliefern':t<7.36?'Erstes Tablett auf den Prüftisch ziehen':t<8?'Sichtprüfung vorbereiten':
+      t<25?'Teil '+(index+1)+' / 4 · '+(u<1.74?'Gehäuse entnehmen':u<2.48?'Bohrbild unter der Lupe prüfen':'Gehäuse zurücklegen'):
+      t<28.9?'Prüfergebnisse ins Protokoll eintragen':'Tablett 01 am PC erfassen';
   };
 }
 
@@ -268,8 +243,16 @@ function pack(g,m,pose){
 export function createManual(m,example){
   const group=new THREE.Group(),inspection=example==='inspection';
   const pose=technician(group,m);
-  const animate=inspection?inspect(group,m,pose):pack(group,m,pose);
-  const update=progress=>animate(14*THREE.MathUtils.clamp(progress,0,1));
-  update(0);
-  return {group,update,camera:inspection?[1.32,2.19,2.24]:[1.87,2.25,2.98],target:inspection?[0,1.01,0]:[.353,.946,0]};
+  const view={camera:V(),target:V()};
+  const animate=inspection?inspect(group,m,pose,view):pack(group,m,pose);
+  const scene={group,camera:[1.87,2.25,2.98],target:[.353,.946,0],update(progress){
+    const caption=animate((inspection?32:14)*THREE.MathUtils.clamp(progress,0,1));
+    if(inspection){
+      view.camera.toArray(scene.camera);
+      view.target.toArray(scene.target);
+    }
+    return caption;
+  }};
+  scene.update(0);
+  return scene;
 }

@@ -227,6 +227,28 @@ export function createStudio(T, renderer, scene) {
         sign(wall,x<0?'PRODUKTION   /   01':'PRODUKTION   /   02',x,2.7,.305,2.3,.36,'#315565','#ffffff');
       }
     }
+    if(!workshop&&!side){
+      // Customer intralogistics. High-bay bins and a dedicated handover aisle.
+      for(const x of [-9,-1.96,5.98]){
+        for(const dx of [-1.52,1.52])for(const z of [.33,1.32])
+          box(wall,blue,x+dx,1.61,z,.095,3.22,.095);
+        for(let i=0;i<4;i++){
+          const y=.16+i*.735;
+          for(const z of [.33,1.32])box(wall,amber,x,y,z,3.15,.095,.086);
+          box(wall,steel,x,y,.81,3.1,.07,.99);
+          for(let j=0;j<3;j++){
+            const cx=x+.95*(j-1);
+            if((i+j)%5===0)continue;
+            box(wall,(j+i)%2?blue:ink,cx,y+.322,.81,.87,.55,.88);
+            box(wall,steel,cx,y+.576,.81,.91,.055,.92);
+            box(wall,ivory,cx,y+.325,1.26,.39,.148,.019);
+            for(let k=0;k<8;k++)box(wall,dark,cx-.128+k*.036,y+.325,1.272,.013+.004*(k%3),.084,.008);
+          }
+        }
+        sign(wall,'MATERIAL   /   '+(x<-5?'A':x<0?'B':'C'),x,3.02,1.38,2.24,.36,'#18394d','#ffffff');
+      }
+    }
+    if(workshop&&!side)sign(wall,'AUGÉ    /    FERTIGUNG',0,4.14,.31,5.5,.82,'#1c3038','#ffffff');
     batch(wall);
     if(side)wall.rotation.y=Math.PI/2;
     return wall;
@@ -239,6 +261,10 @@ export function createStudio(T, renderer, scene) {
       const x=sx*3.1,z=sz*2.35;
       box(marks,workshop?ivory:amber,x-sx*.35,.0002,z,.74,.001,.04);
       box(marks,workshop?ivory:amber,x,.0002,z-sz*.35,.04,.001,.7);
+    }
+    if(!workshop){
+      for(const z of [-.08,1.58])box(marks,amber,-6.2,.001,z,8.35,.002,.058);
+      for(let i=0;i<13;i++)box(marks,ivory,-2.36-i*.62,.001,.75,.32,.002,.04);
     }
     batch(marks);rooms[name]={rear,side,marks};
   }
@@ -255,18 +281,20 @@ export function createStudio(T, renderer, scene) {
   function update(location,example,shipping=0){
     const id=location+example+shipping;if(lastKey===id)return;lastKey=id;
     const wide=example==='packaging', shop=location==='workshop';
-    active=rooms[shop?'workshop':'customer'];
+    floor.visible=location!=='design';
+    active=rooms[location];
     Object.values(rooms).forEach(room=>Object.values(room).forEach(o=>o.visible=room===active));
-    active.rear.position.z=wide?-8:-4.7;
-    active.side.position.x=(wide?-7.7:-5.2)-shipping*34;
+    if(!active)return;
+    active.rear.position.z=shop?(wide?-9:-7):(wide?-8:-5.5);
+    active.side.position.x=(wide?-7.7:shop?-6.5:-10.8)-shipping*34;
     active.marks.scale.set(wide?1.67:1,1,wide?1.88:1);
     active.marks.position.z=wide?-1.98:0;
-    concrete.color.set(shop?0xa9b1b5:0x99a6ae);
+    concrete.color.set(shop?0xc0b5aa:0x75939d);
     hemisphere.intensity=shop?.72:.62;
     // Keep texels dense enough for a gripper jaw. Expand the footprint only
     // while the packed modules separate, and centre on the parts feed for R2.
-    const span=(wide?6.7:4.15)+shipping*(wide?9:4.7);
-    const z=wide?-1.35*(1-shipping):0;
+    const span=(shop?8:wide?6.7:5.7)+shipping*(wide?9:4.7);
+    const z=shop?-2:wide?-1.35*(1-shipping):0;
     key.target.position.set(0,.95,z);
     key.position.set(5.2,10.4,z+3.8);
     Object.assign(key.shadow.camera,{left:-span,right:span,top:span,bottom:-span,near:.1,far:31});

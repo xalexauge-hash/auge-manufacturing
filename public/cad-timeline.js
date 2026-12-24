@@ -24,9 +24,10 @@ function transfer(t,from,to,start,end){
   return [Math.cos(a)*radius,from[1]+(to[1]-from[1])*u,Math.sin(a)*radius];
 }
 const topOfNest=above(NEST);
-export function inspectionState(time){
+export function inspectionState(time,returnToSource=false){
+  const destinations=returnToSource?INPUTS:OUTPUTS;
   time=clamp(time,0,INSPECTION_DURATION);
-  const index=Math.min(3,Math.floor(time/18)),t=Math.min(18,time-index*18),input=INPUTS[index],out=OUTPUTS[index],topIn=above(input),topNest=topOfNest,topOut=above(out);
+  const index=Math.min(3,Math.floor(time/18)),t=Math.min(18,time-index*18),input=INPUTS[index],out=destinations[index],topIn=above(input),topNest=topOfNest,topOut=above(out);
   let tcp=PARK,grip=0,owner='input',clampAmount=0,capture=false,phase=0;
   if(t<.8)tcp=transfer(t,PARK,topIn,0,.8);
   else if(t<1.5)tcp=at(t,topIn,input,.8,1.5);
@@ -50,7 +51,7 @@ export function inspectionState(time){
   else if(t<15.8){tcp=at(t,out,topOut,15,15.8);owner='output';phase=4;}
   else if(t<17){tcp=transfer(t,topOut,PARK,15.8,17);owner='output';phase=4;}
   else{owner='output';phase=4;}
-  const parts=INPUTS.map((p,i)=>({id:i,owner:i<index?'output':i>index?'input':owner,position:i<index?OUTPUTS[i]:i>index?p:owner==='held'?tcp:owner==='nest'?NEST:owner==='output'?out:p}));
+  const parts=INPUTS.map((p,i)=>({id:i,owner:i<index?'output':i>index?'input':owner,position:i<index?destinations[i]:i>index?p:owner==='held'?tcp:owner==='nest'?NEST:owner==='output'?out:p}));
   return {tcp,grip,parts,clampAmount,capture,phase,index,complete:time>=72,processed:parts.filter(p=>p.owner==='output').length};
 }
 export const LOWER=.65,UPPER=1.65,CRATE_HEIGHT=.34,FOLDED_HEIGHT=.10;
@@ -113,4 +114,27 @@ export function packagingState(time){
   const crates=Array.from({length:4},(_,i)=>i<index?{id:i,owner:'pallet',position:palletSlot(i),fold:1,filled:4}:i===index&&owner!=='stack'?{id:i,owner,position:box,fold,filled}:{id:i,owner:'stack',position:[stackBase[0],stackBase[1]+(3-i)*FOLDED_HEIGHT,0],fold:0,filled:0});
   const loaded=crates.reduce((n,c)=>n+c.filled,0),consumed=loaded+(movingPart?1:0);
   return {robots:[r1,r2,r3],grips:[g1,g2,g3],crates,movingPart,consumed,loaded,index,phase,stackRemaining:crates.filter(c=>c.owner==='stack').length,palletized:crates.filter(c=>c.owner==='pallet').length,complete:time>=107};
+}
+
+// Each exchange is deterministic so seeking backwards restores the entire load.
+// Three seconds of simulated robot time per presentation second.
+export const CART_DURATION=133;
+export function cartState(time){
+  const t=clamp(time,0,CART_DURATION);
+  const ramp=(a,b)=>ease((t-a)/(b-a));
+  const tray=clamp(Math.floor((t-5)/29),0,3);
+  const start=5+tray*29;
+  const extension=ramp(start,start+1.7)-ramp(start+25.7,start+27.4);
+  const lift=tray+(tray<3?ramp(start+27.4,start+29):-3*ramp(119.4,121));
+  const local=clamp((t-start-1.7)*3,0,72);
+  const part=inspectionState(local,true);
+  const count=tray*4+part.processed;
+  const next=t>=127;
+  const approach=next?ramp(127,132):ramp(0,4)-ramp(122,127);
+  const away=next?0:ramp(4,6)-ramp(119,122);
+  const phase=t>=119.4?5:extension<1?0:part.phase;
+  const caption=t<4?'Wagen 01 · 16 Gehäuse anliefern':next?'Wagen 02 · Neue Charge andocken':
+    t>=122?'Wagen 01 · Geprüfte Charge abholen':t>=119.4?'Prüfprotokoll gespeichert · Wagen freigeben':
+    'Tablett '+(tray+1)+' / 4 · '+(extension<1?(local===0?'Einziehen':'Zurückgeben'):count+' / 16 geprüft');
+  return {tray,extension,lift,local,count,next,approach,away,phase,caption,complete:t>=132};
 }

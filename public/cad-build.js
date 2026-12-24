@@ -1,3 +1,4 @@
+import {transportFrame} from './cad-handover.js';
 import * as THREE from './vendor/three.module.js';
 
 // A deliberately sparse layout drawing. Only the load paths, principal axes,
@@ -62,8 +63,8 @@ export function createBuild(s,example,m) {
   group.visible=false;
   s.update(0);
   s.group.updateMatrixWorld(true);
-  const modules=[],omitted=[],displaced=[],clipped=[];
-  const section=new THREE.Plane(vec(0,-1,0),0),materials=new Map();
+  const modules=[],omitted=[],displaced=[];
+
   function add(nodes,description,offset,sketch) {
     const assets=[].concat(nodes).filter(Boolean);
     const outline=drawing(group);
@@ -82,7 +83,13 @@ export function createBuild(s,example,m) {
   const robots=s.robots.children;
   const rootModules=[s.structure,s.robots,s.mechanics,s.controls];
   omitted.push(...s.group.children.filter(o=>!rootModules.includes(o)));
-  const arm=(i,name,offset)=>add(robots[i],name,offset,d=>d.robot(robots[i]));
+  const arm=(i,name,offset)=>{
+    add(robots[i],name,offset,d=>d.robot(robots[i]));
+    const mod=modules.at(-1),center=mod.bounds.getCenter(vec());
+    const frame=transportFrame(m,mod.bounds.getSize(vec()),i+1,true);
+    group.add(frame.carrier);
+    mod.receipt={...frame,center,station:vec(pack?(i-1)*3:-1.55,.15-mod.bounds.min.y,pack?3.5:2.86)};
+  };
   if(pack) {
     add(base,'Untere Förderstrecke',[0,1.2,1.55],d=>{
       d.frame(.5,.57,0,6.8,.16,.78);
@@ -114,7 +121,7 @@ export function createBuild(s,example,m) {
       for(const x of [-1.8,1.8])for(const z of [-1.35,1.35])d.line([x,.02,z],[x,.9,z]);
     });
     add(input,'Eingangstablett',[-.85,1.12,.42],d=>d.frame(-1.17,1.015,.75,.77,.06,.79));
-    add(output,'Ausgangstablett',[.85,1.12,.42],d=>d.frame(1.17,1.015,.75,.77,.06,.79));
+    add(output,'Protokollanzeige',[.85,1.12,.42],d=>d.frame(1.17,1.62,.75,1.05,.735,.085));
     add(nest,'Prüfaufnahme',[0,1.1,.42],d=>d.frame(0,1.05,-.95,.57,.13,.5));
     add(portal,'Kameraportal',[0,.88,-.65],d=>{
       d.line([-.48,.985,-1.32],[-.48,3.93,-1.32],[.48,3.93,-1.32],[.48,.985,-1.32]);
@@ -128,7 +135,7 @@ export function createBuild(s,example,m) {
   add(s.controls,'Steuerung und Bedienfeld',[pack?1.1:-1.1,.65,-.5],d=>d.frame(...cabinet,.68,1.4,.43));
   const route=drawing(group,red);
   const path=pack?[[-2.4,.85,0],[3.4,.85,0],[3.4,1.95,0],[0,1.95,0],[-2.4,1.95,0],[-3,1.95,1.3],[-3,.35,1.3]]
-    :[[-1.17,1.12,.75],[-1.17,1.5,.75],[0,1.5,-.95],[0,1.12,-.95],[0,1.5,-.95],[1.17,1.5,.75],[1.17,1.12,.75]];
+    :[[-1.17,1.12,.75],[-1.17,1.5,.75],[0,1.5,-.95],[0,1.12,-.95],[0,1.5,-.95],[-1.17,1.5,.75],[-1.17,1.12,.75]];
   route.line(...path);
   if(pack)route.line([0,1.82,-5.5],[0,1.82,-2.35],[0,1.95,0]);
   const flow=route.finish(),guide=new THREE.CurvePath();
@@ -144,26 +151,18 @@ export function createBuild(s,example,m) {
       node.visible=visible;
       if(x!==undefined)node.position.set(x,y,z);
     }
-    for(const [mesh,material] of clipped)mesh.material=material;
-    displaced.length=clipped.length=0;
+    displaced.length=0;
   }
   function show(node,visible,offset) {
     displaced.push(offset?[node,node.visible,...node.position.toArray()]:[node,node.visible]);
     node.visible=visible;
     if(offset)node.position.add(offset);
   }
+  // Reveal complete CAD components in their assembly order. Avoid changing
+  // shared material shader programs between the viewport and the physical desk.
   function sectionView(module,ratio) {
-    const {min,max}=module.bounds;
-    section.constant=THREE.MathUtils.lerp(min.y-.015,max.y+.015,ratio);
-    for(const obj of module.meshes) {
-      const original=obj.material;
-      if(!materials.has(original)) {
-        const mat=original.clone();
-        mat.clippingPlanes=[section];mat.clipShadows=true;
-        materials.set(original,mat);
-      }
-      clipped.push([obj,original]);obj.material=materials.get(original);
-    }
+    const n=Math.ceil(ratio*module.meshes.length);
+    for(let i=n;i<module.meshes.length;i++)show(module.meshes[i],false);
   }
   function update(step,progress) {
     reset();
@@ -178,6 +177,7 @@ export function createBuild(s,example,m) {
     modules.forEach((mod,i)=>{
       const t=unit(cursor-i);
       mod.lines.visible=t<1||concept;
+      if(mod.receipt)mod.receipt.carrier.visible=false;
       if(concept) {
         mod.lines.geometry.setDrawRange(0,2*Math.ceil(mod.lines.geometry.attributes.position.count*t/2));
         mod.lines.material.opacity=.93;
@@ -186,6 +186,22 @@ export function createBuild(s,example,m) {
       mod.lines.geometry.setDrawRange(0,Infinity);
       mod.lines.material.opacity=assembly?.14*(1-t):.52*(1-t);
       if(assembly) {
+        if(mod.receipt){
+          const {carrier,center,station,shell,cap,h}=mod.receipt;
+          const arrive=ease(progress/.19),open=ease((progress-.19)/.105);
+          const origin=station.clone();origin.x+=10*(1-arrive);
+          carrier.position.set(origin.x,0,origin.z);
+          carrier.visible=t<1;
+          shell.visible=open<1;
+          cap.position.y=open*(h+.2);
+          shell.scale.y=Math.max(.001,1-ease((open-.42)/.58));
+          const delta=origin.clone().sub(vec(center.x,0,center.z));
+          delta.multiplyScalar(1-ease((t-.18)/.55));
+          delta.y=origin.y*(1-ease(t))+(pack?2.45:1.55)*(ease(t/.26)-ease((t-.7)/.3));
+          for(const node of mod.assets)show(node,true,delta);
+          carrier.position.z+=ease((t-.55)/.45)*9;
+          return;
+        }
         // First align the suspended module, then seat it vertically on its datum.
         const lateral=1-ease(t/.65),vertical=1-ease((t-.35)/.65);
         const delta=mod.offset.clone().multiplyScalar(lateral);delta.y=mod.offset.y*vertical;
@@ -195,6 +211,7 @@ export function createBuild(s,example,m) {
         if(t>0&&t<1)sectionView(mod,ease(t));
       }
     });
+    if(assembly&&p<.295)return p<.19?'Wareneingang · Roboter in Transportkisten':'Zukaufteile auspacken und bereitstellen';
     if(concept)return p>.7?'Konzept · Materialfluss prüfen':'Konzept · Stationen anordnen';
     return (assembly?'Montage · ':'Konstruktion · ')+modules[Math.min(count-1,Math.floor(cursor))].description;
   }
