@@ -5,11 +5,11 @@ import {mount,rod,technician,V,ramp} from './cad-cart.js';
 // Electric walk-behind pallet truck. Local origin is the centre of the pallet.
 // The two fork lanes lie between the three longitudinal skids, so the load
 // rollers can stay on the floor when the lift frame rises.
-export function createPalletTruck(g,m,{sideEntry=false,custom=false}={}){
+export function createPalletTruck(g,m,{sideEntry=false,custom=false,unloadByHand=false}={}){
   const truck=mount(g,new Group()),lift=mount(truck,new Group());
   const driver=mount(truck,new Group(),1.336,0,0);
   driver.rotation.y=-Math.PI/2;
-  const pose=technician(driver,m,true);
+  const pose=technician(driver,m,!unloadByHand,0x395e63);
   const wheels=[],links=[];
   function wheel(x,z,r,w){
     const axle=mount(truck,new Group(),x,r,z);

@@ -153,25 +153,44 @@ export function pickupOffset(t){
 
 // Separate drives let a new stack pass through the free bays without
 // moving the stacks already waiting at the pickup end.
-export const BAYS=[.91,1.74,2.57,3.4];
-const indexes=[50,122,194];
+export const BAYS=[.08,.91,1.74,2.57,3.4];
+export const HANDOFFS=[8,14,20,26];
+const indexes=[50,104,158,212];
 export function magazineState(t){
   const advance=indexes.reduce((d,start)=>d+.83*ease((t-start)/1.8),0);
-  const runs=[8,14,20].map((start,i)=>(BAYS[2-i]+5.55)*ease((t-start)/5.15));
+  const runs=HANDOFFS.map((start,i)=>(BAYS.at(-2-i)+5.55)*ease((t-start)/5.15));
   const travel=[runs.reduce((a,b)=>a+b,0),...BAYS.map((x,i)=>
-    advance+runs.slice(0,3-i).reduce((a,b)=>a+b,0))];
+    advance+runs.slice(0,HANDOFFS.length-i).reduce((a,b)=>a+b,0))];
   const stops=BAYS.map((x,i)=>{
-    if(i===3)return 1;
-    const ready=ease((t-(2-i)*6-7.5)/.4);
+    if(i===BAYS.length-1)return 1;
+    const ready=ease((t-HANDOFFS.at(-1-i)+.5)/.4);
     return ready-indexes.reduce((v,start)=>v+ease((t-start+.45)/.35)-ease((t-start-1.36)/.36),0);
   });
   return {advance,runs,travel,stops};
+}
+
+// Run the customer's marking machine from an empty feed to the first
+// pickup. The zero of this clock is shared with the operating sequence.
+export const FEED_TRAVEL=12, MARK_DWELL=.7;
+export const STARTUP=FEED_TRAVEL+MARK_DWELL;
+export const PACK_DEPLOYMENT=30+STARTUP;
+export function deploymentClock(progress){
+  const seconds=clamp(progress)*PACK_DEPLOYMENT;
+  return {assembly:Math.min(.83,seconds/30*.83),time:Math.min(0,seconds-PACK_DEPLOYMENT)};
 }
 
 // Two open boxes and two folded ones are already in the cell at entry.
 // A new box indexes into the filling station every four picks. Parallel
 // clocks reuse the commissioned paths without advancing any other robot.
 export function lineCycle(time,delivery){
+  if(time<0){
+    const s=lineCycle(0,delivery);
+    const above=[0,2.25,FEED_PICK[2]];
+    s.robots[1]=time<-.6?at(time,PACK_PARKS[1],above,-2,-.6):at(time,above,FEED_PICK,-.6,0);
+    s.grips[1]=ease((time+.16)/.16);
+    s.movingPart=null;
+    return s;
+  }
   const t=clamp(time,0,LINE_DURATION),period=PART_PERIOD*4;
   const access=pickupOffset(t)<=1.5625;
   const robots=PACK_PARKS.slice(),grips=[0,0,0],crates=[];
@@ -196,10 +215,10 @@ export function lineCycle(time,delivery){
     const u=t-i*period,filled=clamp(loaded-4*i,0,4);
     let owner='upper',position=[2.4,1.66,0],fold=1;
     const start=i*period-12;
+    const stack=Math.floor((i-4)/3),layer=i<4?3-i:2-(i-4)%3;
     if(i>=2&&t<start){
       owner='stack';fold=0;
-      const stack=Math.floor(i/4)-1,layer=3-i%4;
-      const handoff=8+stack*6;
+      const handoff=HANDOFFS[stack];
       if(stack<0)position=[3.4,.66+layer*.1,0];
       else if(t<handoff){
         const [x,y,z]=delivery?.stacks[stack]??[-5.55,.66,0];
@@ -208,8 +227,8 @@ export function lineCycle(time,delivery){
         position=[-5.55+magazine.runs[stack]+lowerTravel,.66+layer*.1,0];
       }
     }else if(i>=2&&t<start+6.4){
-      const path=packagingState(3+(i%4)*26+t-start);
-      const c=path.crates[i%4];
+      const row=3-layer,path=packagingState(3+row*26+t-start);
+      const c=path.crates[row];
       ({position,owner,fold}=c);robots[0]=path.robots[0];grips[0]=path.grips[0];
       if(t<start+5.8)phase=1;
     }else if(u<16.6){
@@ -237,13 +256,13 @@ export function lineCycle(time,delivery){
     }
     crates.push({id:i,position,owner,filled,fold});
   }
-  if(t<20)phase=0;
+  if(t<HANDOFFS.at(-1))phase=0;
   else if(t%period>=16.6)phase=4;
   else if(t%period<.32)phase=2;
   if(t>=65&&t<81.5)phase=6;
   const complete=t>=277.2;
   const stackRemaining=crates.filter(c=>c.owner==='stack').length;
-  const caption=complete?'12 Kisten palettiert · Nächste Kiste in Arbeit':t<20?'Magazin · '+[8,14,20].filter(v=>t>=v).length+' / 3 Stapel übergeben':
+  const caption=complete?'12 Kisten palettiert · Nächste Kiste in Arbeit':t<HANDOFFS.at(-1)+1?'Magazin · '+HANDOFFS.filter(v=>t>=v).length+' / 4 Stapel übergeben':
     phase===6?(access?'Lichtvorhang unterbrochen · Palettierer gestoppt':'Palettenwechsel · Teilezufuhr läuft weiter'):
     'Takt 4,5 s · '+loaded+' Teile verpackt · '+stackRemaining+' Faltkisten im Magazin';
   return {robots,grips,crates,movingPart,loaded,index,phase,access,caption,complete,palletized,

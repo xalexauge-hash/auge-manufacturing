@@ -15,7 +15,7 @@ import {createHandover} from './cad-handover.js';
 import {createTrialKit,trial} from './cad-trials.js';
 import * as THREE from './vendor/three.module.js';
 import {createMaterials,createRobot,conveyor,extrusion,housingPart,crate,pallet,cabinet,box,chamferBox,fastener} from './cad-components.js';
-import {inspectionState,packagingState,lineCycle,BAYS,INPUTS,INSPECTION_BASE,PACK_BASES} from './cad-timeline.js';
+import {inspectionState,packagingState,lineCycle,deploymentClock,STARTUP,BAYS,INPUTS,INSPECTION_BASE,PACK_BASES} from './cad-timeline.js';
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 const put=(o,p)=>{o.position.set(...p);return o;};
 function cylinder(parent,mat,p,r,h,axis='y'){
@@ -189,10 +189,18 @@ export function createCadExperience(root){
     const u=reduced.matches||orbitX||orbitY?1:THREE.MathUtils.smoothstep(progress,.54,.75);
     return {target:[-2.57,.61+.35*u,1.30-.45*u],camera:[-2.31-.7*u,.78+.9*u,2.06+1.6*u]};
   }
+  const customerView={target:[-.55,1.3,-1.62],camera:[6.75,8.52,12.85]};
+  const machineView={target:[0,1.85,-5.42],camera:[4.3,4.9,-1.55]};
+  function blendView(from,to,f){
+    return {camera:V(...from.camera).lerp(V(...to.camera),f).toArray(),
+      target:V(...from.target).lerp(V(...to.target),f).toArray()};
+  }
   function update(state){
     last=state;
-    const {example,stage,stageProgress:p}=state, s=examples[example];
+    const {example,stage,stageProgress}=state, s=examples[example];
     const inspect=example==='inspection',step=state.mode==='development'?stage:-1;
+    const deployment=!inspect&&step===6?deploymentClock(stageProgress):null;
+    const p=deployment?.assembly??stageProgress;
     for(const obj of Object.values(examples)){
       obj.delivery.reset();obj.build.reset();
       obj.group.visible=obj===s&&step!==0&&step!==3;
@@ -204,10 +212,12 @@ export function createCadExperience(root){
     const design=step===1||step===2;
     const reveal=inspect&&step===0&&p*38>=32;
     if(reveal){s.manual.group.visible=false;s.group.visible=true;}
-    production.visible=!inspect&&step===-1;
-    const delivery=truck(production.visible?state.time:null);
-    const line=delivery?lineCycle(state.time,delivery):null;
-    if(line)markPart(state.time);
+    const running=!inspect&&(step===-1||(step===6&&p>=.83));
+    production.visible=!inspect&&(step===-1||(step===6&&p>=.47));
+    const clock=deployment?.time??state.time;
+    const delivery=truck(running?Math.max(0,clock):null);
+    const line=running?lineCycle(clock,delivery):null;
+    if(production.visible)markPart(running?clock:null);
     guard(example,reveal||step===-1||step===5||(step===6&&p>=.83)||(step===4&&p>.91),line?.access);
     if(!inspect||step!==-1)logistics(null);
     const shipping=step===6&&p<.83;
@@ -245,11 +255,22 @@ export function createCadExperience(root){
         const hand=s.delivery.update(p);
         location=hand.customer?'customer':'workshop';caption=hand.caption;
         const distance=Math.max(10,hand.width/(.54*Math.min(1.75,Math.max(1.25,camera.aspect))));
-        view={camera:V(...s.camera).lerp(V(.16*distance,distance*.36+1,distance),hand.zoom).toArray(),target:V(...s.target).lerp(V(0,1.5,0),hand.zoom).toArray()};
+        const sceneView=!inspect&&hand.customer?customerView:s;
+        view=blendView(sceneView,{camera:[.16*distance,distance*.36+1,distance],target:[0,1.5,0]},hand.zoom);
+        if(!inspect&&hand.customer&&p>.69)caption='Teilezuführung mit der Kennzeichnungsmaschine verbinden';
+      }else if(deployment){
+        location='customer';
+        result=s.update(clock,delivery,line);
+        const elapsed=STARTUP+clock;
+        const zoom=reduced.matches||orbitX||orbitY?0:THREE.MathUtils.smoothstep(elapsed,0,2.4)*
+          (1-THREE.MathUtils.smoothstep(elapsed,6.1,10.4));
+        view=blendView(customerView,machineView,zoom);
+        caption=elapsed<4.5?'Probelauf · Erstes Gehäuse auf dem Förderband':
+          clock<-2?'Kennzeichnung · Ein Gehäuse alle 4,5 Sekunden':'Übergabe an Roboter 02 · Produktion läuft';
       }else{
         location='customer';
         const u=(p-.83)/.17;
-        result=s.update(u*(inspect?17:29));
+        result=s.update(u*17);
         caption=u<.99?'Vor Ort · Probelauf mit Musterteilen':'Abnahme · Anlage betriebsbereit';
       }
     }else if(step>0){
@@ -270,18 +291,20 @@ export function createCadExperience(root){
       if(line){
         const t=state.time;
         if(line.access)signal='fault';
-        view={target:[-.55,1.3,-1.62],camera:[6.75,8.52,12.85]};
+        view=customerView;
         if(!reduced.matches&&!orbitX&&!orbitY){
           const shot=(a,b,c,d,eye,target)=>{
             const f=THREE.MathUtils.smoothstep(t,a,b)*(1-THREE.MathUtils.smoothstep(t,c,d));
             if(f>0)view={target:V(...view.target).lerp(V(...target),f).toArray(),
               camera:V(...view.camera).lerp(V(...eye),f).toArray()};
           };
-          const x=-6.22-4.71*(1-THREE.MathUtils.smoothstep(t,0,3));
-          shot(-2,-1,8,12,[x-2.37,3.54,4.65],[x,.9,0]);
-          shot(12,14,20,24,[-7.6,4.85,6.45],[-5.15,.95,0]);
-          shot(22,25,29.8,33,[4.45,2.32,2.42],[3.16,1.53,0]);
-          shot(31,34,35,38,[4.3,4.9,-1.55],[0,1.85,-5.42]);
+          // Keep the entire pallet in frame. Rise over the aisle as the
+          // operator crosses to the second row, then follow the final stack.
+          const side=THREE.MathUtils.smoothstep(t,12.5,17);
+          const x=-7.18-4.24*(1-THREE.MathUtils.smoothstep(t,0,2.52));
+          shot(0,2.2,24.5,27,[x+1.6,4.2+1.25*side,5.36-1.42*side],[x,.68,0]);
+          shot(24.5,27,29.8,33,[4.45,2.32,2.42],[3.16,1.53,0]);
+          shot(31,34,35,38,machineView.camera,machineView.target);
           shot(39,42,49,53,[3.55,5.36,3.15],[0,1.78,-1.17]);
           shot(54,56,71,74,[-.4,4.35,6.51],[-3.1,1.05,1.72]);
           shot(77,79,84,87,[1.55,4.6,6.46],[-2.5,1.1,1.26]);

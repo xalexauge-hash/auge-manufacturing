@@ -58,10 +58,22 @@ test('manual crates move continuously, including pickup and handoff to C',()=>{
   }
 });
 
-test('three stacks enter the magazine and both pallet handoffs leave filling in motion',()=>{
+test('four stacks enter the magazine and both pallet handoffs leave filling in motion',()=>{
   const truck=createAutoTruck(new Group(),createMaterials());
-  for(const [i,t] of [8,14,20].entries()){
+  const pallet=truck(3.5).stacks;
+  assert.equal(pallet.length,4);
+  assert.equal(new Set(pallet.map(([x])=>x)).size,2);
+  assert.equal(new Set(pallet.map(([,,z])=>z)).size,2);
+  assert.equal(new Set(pallet.map(([x,,z])=>[x,z].join())).size,4);
+  for(const [,y] of pallet)assert.ok(Math.abs(y-.157)<1e-8);
+  for(const [i,t] of [8,14,20,26].entries()){
     const load=truck(t);
+    const stack=lineCycle(t,load).crates.slice(4+i*3,7+i*3);
+    for(const [layer,c] of stack.entries()){
+      assert.equal(c.fold,0);
+      assert.ok(Math.abs(c.position[1]-(.86-layer*.1))<1e-8);
+      assert.ok(Math.abs(c.position[0]+5.55)<1e-8);
+    }
     load.stacks[i].forEach((v,k)=>assert.ok(Math.abs(v-[-5.55,.66,0][k])<1e-8));
   }
   assert.equal(lineCycle(26).stackRemaining,13);
@@ -165,11 +177,11 @@ test('three fixed bays rotate roles without ever moving the empty pallet',async(
 
 test('magazine gates clear passing boxes and each belt follows its load',()=>{
   let prev=lineCycle(0);
-  for(let k=1;k<=196*50;k++){
+  for(let k=1;k<=214*50;k++){
     const s=lineCycle(k/50),{stops,travel}=s.magazine;
-    for(const id of [3,7,11,15]){
+    for(const id of [3,6,9,12,15]){
       const c=s.crates[id];
-      if(c.owner!=='stack'||(id>3&&k/50<8+6*(Math.floor(id/4)-1)))continue;
+      if(c.owner!=='stack'||(id>3&&k/50<8+6*(Math.floor((id-4)/3))))continue;
       const x=c.position[0],dx=x-prev.crates[id].position[0];
       BAYS.forEach((bay,j)=>{
         if(.356-.13*stops[j]-.085<.2)assert.ok(Math.abs(x-bay-.264)>=.2639);
@@ -188,7 +200,7 @@ test('inbound operator always has a planted support foot during delivery',()=>{
   const scene=new Group(),truck=createAutoTruck(scene,createMaterials());
   const shoes=[0,1].map(i=>scene.getObjectByName('Magazin Schuh '+i));
   let prev;
-  for(let k=0;k<=2500;k++){
+  for(let k=0;k<=3100;k++){
     truck(k/100);
     const feet=shoes.map(o=>o.getWorldPosition(o.position.clone()));
     assert.ok(feet.some(p=>Math.abs(p.y)<1e-7));
@@ -234,5 +246,46 @@ test('erector grips the rigid base and clears panels, stops and released crate',
       if(k>=580)assert.ok(walls.every(w=>!finger.intersectsBox(w)),'release '+k);
     }
     if(c.owner==='erector')assert.ok(top+.03<arm.actualTCP.y+.0425,'beam '+k);
+  }
+});
+
+test('customer commissioning starts on an empty feed and hands the first housing to B',async()=>{
+  const {deploymentClock,PACK_DEPLOYMENT,STARTUP,PART_PERIOD,FEED_PICK}=await import('../public/cad-timeline.js');
+  const g=new Group(),mark=createProduction(g,createMaterials());
+  const parts=[1,2,3,4].map(i=>g.getObjectByName('Zuführung Gehäuse '+i));
+  mark(null);
+  assert.ok(parts.every(o=>!o.visible));
+  assert.ok(deploymentClock(.5).assembly>=.47);
+  for(let k=0;k<1270;k++){
+    const {assembly,time}=deploymentClock((30+k/100)/PACK_DEPLOYMENT);
+    assert.equal(assembly,.83);
+    assert.ok(Math.abs(time+STARTUP-k/100)<1e-8);
+    mark(time);
+    assert.equal(parts.filter(o=>o.visible).length,1+Math.floor(k/450));
+    assert.equal(lineCycle(time).movingPart,null);
+  }
+  const last=lineCycle(-.00001);
+  const end=deploymentClock(1);
+  assert.equal(end.time,0);
+  assert.ok(Math.abs(parts[0].position.z-FEED_PICK[2])<.004);
+  assert.ok(Math.abs(last.robots[1][1]-FEED_PICK[1])<1e-6);
+  assert.ok(last.grips[1]>.9999);
+  mark(end.time);
+  assert.equal(parts[0].visible,false);
+  assert.deepEqual(lineCycle(end.time).movingPart.position,FEED_PICK);
+  assert.equal(parts.filter(o=>o.visible).length,Math.floor(STARTUP/PART_PERIOD));
+  mark(null);
+  assert.ok(parts.every(o=>!o.visible));
+});
+
+test('each of four stacks advances by one bay after the previous stack clears',()=>{
+  for(const [i,t] of [50,104,158,212].entries()){
+    const bottom=6+i*3;
+    assert.equal(lineCycle(t).crates[bottom-3].owner,'upper');
+    for(let j=0;j<3;j++){
+      const c=lineCycle(t+2).crates[bottom-j];
+      assert.ok(Math.abs(c.position[0]-3.4)<1e-8);
+      assert.ok(Math.abs(c.position[1]-(.66+j*.1))<1e-8);
+    }
   }
 });

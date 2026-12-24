@@ -94,7 +94,7 @@ function conveyor(f,m){
   box(f,m.amber,0,.891,.121,.269,.023,.018);
 }
 
-import {PART_PERIOD as period} from './cad-timeline.js';
+import {PART_PERIOD as period,FEED_TRAVEL as travel,MARK_DWELL as dwell} from './cad-timeline.js';
 const mod=(a,b)=>a-b*Math.floor(a/b);
 
 // The same marking head sits on a raised base at the automated discharge.
@@ -126,11 +126,15 @@ export function createProduction(g,m){
     return part;
   });
   const update=t=>{
-    const travel=12,dwell=.7;
+    if(t===null){
+      cycle(0);
+      parts.forEach(part=>part.visible=false);
+      return;
+    }
     cycle(mod(t+travel+dwell,period));
     parts.forEach((part,i)=>{
       const remaining=period*parts.length-mod(t-i*period,period*parts.length);
-      part.visible=remaining<=travel+dwell;
+      part.visible=remaining<=travel+dwell+1e-8&&(t>=0||t+remaining>=-1e-8);
       part.position.set(0,1.65,-2.35-.35*Math.min(travel,remaining));
     });
   };

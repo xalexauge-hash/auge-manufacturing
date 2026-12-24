@@ -214,3 +214,29 @@ Nächste Prüfung
 Kontaktformular und Bildaufbau der Profile in der Vorschau nachprüfen.
 Danach die Betätigung der Scharniere und die Freiräume zwischen den
 einzelnen Wandsegmenten genauer ausarbeiten.
+
+Runde 08 · Deployment und Nachschub der Verpackungslinie · Basis 17b88c8
+
+Befund
+Beim Kunden fehlte im Deployment die Produktionsmaschine. Der Probelauf
+verwendete noch den Werkstattvorrat. Der Anlieferer hatte eine spezielle
+Rollenauflage, obwohl eine flache Palette gewünscht ist.
+
+Umsetzung
+Die vorhandene Kennzeichnungsmaschine bleibt beim Aufbau stehen. Nach
+dem Anschluss läuft der zuvor leere Zulauf an. Die erste Übergabe an
+Roboter 02 verbindet Deployment und Betrieb bei gleicher Kameraposition.
+Der Mitarbeiter entlädt vier Stapel zu je drei Faltkisten von einer
+Standardpalette. Für die zweite Reihe wechselt er die Seite. Vier
+Warteplätze und der Entnahmeplatz führen den Vorrat im 4,5-s-Takt nach.
+
+Prüfung
+34 Tests bestanden, interne Ziele aller 13 Seiten geprüft. Lokal die
+Anlieferung, den Aufbau, die Kennzeichnung und den Übergang in B
+angesehen. 3.101 Posen auf Fußkontakt geprüft. Maximaler Abstand von
+Schulter zu Handschuh rund 620 mm bei 677 mm modellierter Armlänge.
+Die Prüfung bezieht sich auf die Animation. Keine ergonomische Freigabe.
+
+Offen
+Manuellen Prüfplatz absenken und die bisherige Vorwegnahme des
+IoT-Wagens am Ende der Anforderung entfernen.
