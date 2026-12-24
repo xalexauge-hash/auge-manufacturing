@@ -229,10 +229,10 @@ test('rendered robot kinematics reach every sampled target without clamping or t
   const { createRobot, createMaterials } = await import(new URL('../public/cad-components.js', import.meta.url));
   const { Vector3, Quaternion } = await import(new URL('../public/vendor/three.module.js', import.meta.url));
   const materials = createMaterials();
-  const inspectionRobot = createRobot(materials, { reach: 1.25 });
+  const inspectionRobot = createRobot(materials, { reach: 1.25, gripTravel:.008 });
   inspectionRobot.group.position.set(...INSPECTION_BASE);
-  const packagingRobots = [1.3, 1.4, 1.5].map((reach, i) => {
-    const robot = createRobot(materials, { reach, gripWidth: i === 1 ? .145 : .5, gripTravel: i === 1 ? .012 : .036 });
+  const packagingRobots = [1.45, 1.4, 1.5].map((reach, i) => {
+    const robot = createRobot(materials, { reach, gripWidth: i === 1 ? .145 : .5, gripTravel: i === 1 ? .0105 : .036, toolOffset:i===1?.355:.23 });
     robot.group.position.set(...PACK_BASES[i]);
     return robot;
   });
@@ -271,6 +271,60 @@ test('crates never lift or descend through the upper conveyor deck', () => {
         assert.ok(bottom >= deck.top - 1e-8 || top <= deck.bottom + 1e-8,
           `crate ${crate.id} intersects upper deck at ${time}: bottom ${bottom}, top ${top}, x ${x}, z ${z}`);
       }
+    }
+  }
+});
+
+test('inspection sweeps around the pedestal and keeps the moving arm clear of the upper arm and gantry', async () => {
+  const {createRobot,createMaterials}=await import('../public/cad-components.js');
+  const {Vector3,Box3,Matrix4,Triangle}=await import('../public/vendor/three.module.js');
+  const robot=createRobot(createMaterials(),{reach:1.25,gripTravel:.008});
+  robot.group.position.set(...INSPECTION_BASE);
+  const upper=robot.group.getObjectByName('upper-arm'), forearm=robot.group.getObjectByName('forearm');
+  const fixed=[...upper.children,...robot.group.children[0].children].filter(o=>o.isMesh);
+  const moving=[];
+  forearm.traverse(o=>{if(o.isMesh)moving.push(o);});
+  const posts=[-.48,.48].map(x=>new Box3(new Vector3(x-.035,.985,-1.355),new Vector3(x+.035,3.93,-1.285)));
+  function worldBox(o){
+    if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();
+    return o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);
+  }
+  const transform=new Matrix4(),triangle=new Triangle(),vertices=[triangle.a,triangle.b,triangle.c];
+  for(const time of samples(INSPECTION_DURATION,.05)){
+    const state=inspectionState(time),[x,y,z]=state.tcp;
+    assert.ok(Math.hypot(x,z)>.94,'axis singularity at '+time);
+    robot.setTarget(x,y-INSPECTION_BASE[1],z,state.grip);
+    const blockers=fixed.map(o=>({o,box:worldBox(o),inverse:o.matrixWorld.clone().invert()}));
+    for(const mesh of moving){
+      const bounds=worldBox(mesh);
+      assert.ok(bounds.max.y<3.5675 && !posts.some(p=>p.intersectsBox(bounds)), 'gantry obstruction at '+time);
+      for(const {o,box,inverse} of blockers){
+        if(!bounds.intersectsBox(box))continue;
+        // Test actual triangles in the opposing part's local frame. Using the
+        // oriented envelope of that part also guards its required clearance.
+        transform.multiplyMatrices(inverse,mesh.matrixWorld);
+        const {index,attributes:{position}}=mesh.geometry;
+        for(let i=0;i<(index?.count??position.count);i+=3){
+          vertices.forEach((v,j)=>v.fromBufferAttribute(position,index?index.getX(i+j):i+j).applyMatrix4(transform));
+          assert.ok(!o.geometry.boundingBox.intersectsTriangle(triangle),'arm self-intersection at '+time);
+        }
+      }
+    }
+  }
+});
+
+test('both crate tools clear the rim vertically and stacked crates clear the pallet surface',()=>{
+  for(let i=0;i<4;i++){
+    const t=3+26*i;
+    const slot=palletSlot(i);
+    assert.ok(slot[1]-.0055>=.1505);
+    if(i>=2)assert.ok(slot[1]-.0055>=palletSlot(i-2)[1]+.342);
+    for(const dt of samples(26,.01)){
+      const {robots:[first,,last]}=packagingState(t+dt);
+      if(dt<=1.4)near([first[0],first[2]],[3.4,0],'vertical stack pickup');
+      if(dt>=4&&dt<=6.4&&first[1]<2.1)near([first[0],first[2]],[2.4,0],'vertical upper belt release');
+      if(dt>=19.4&&dt<=21.3&&last[1]<2.1)near([last[0],last[2]],[-2.4,0],'vertical upper belt pickup');
+      if(dt>=23&&dt<=25)near([last[0],last[2]],[slot[0],slot[2]],'vertical pallet release');
     }
   }
 });

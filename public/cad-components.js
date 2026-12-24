@@ -12,15 +12,29 @@ const GEO = {
 const UP = new THREE.Vector3(0, 1, 0);
 const clamp = THREE.MathUtils.clamp;
 
+// Cast arm housings have tapered flanks, machined faces and a small edge radius.
+function casting(length, base, tip, depth) {
+  const outline=new THREE.Shape();
+  outline.moveTo(0,-base/2);outline.lineTo(length*.72,-tip*.57);
+  outline.lineTo(length,-tip/2);outline.lineTo(length,tip/2);
+  outline.lineTo(length*.72,tip*.57);outline.lineTo(0,base/2);outline.closePath();
+  const body=new THREE.ExtrudeGeometry(outline,{depth:depth-.024,bevelThickness:.012,bevelSize:.011,bevelSegments:3});
+  body.translate(0,0,-(depth-.024)/2);
+  return body;
+}
+GEO.upper=casting(.9,.215,.158,.2);
+GEO.forearm=casting(.77,.165,.112,.145);
+const lacquer=color=>new THREE.MeshPhysicalMaterial({color,metalness:.18,roughness:.27,clearcoat:.4,clearcoatRoughness:.22});
+
 export function createMaterials() {
   const material = (color, metalness, roughness) => new THREE.MeshStandardMaterial({color, metalness, roughness});
   return {
-    aluminum: material(0xbac5cd, .78, .28),
-    steel: material(0x6f8290, .82, .25),
-    bright: material(0xe2e8e9, .72, .2),
+    aluminum: material(0xbac5cd, .74, .33),
+    steel: material(0x6f8290, .88, .24),
+    bright: material(0xdce3e6, .84, .19),
     dark: material(0x142b38, .55, .36),
     navy: material(0x213d4e, .38, .31),
-    red: material(0xc53035, .24, .3),
+    red: lacquer(0xc53035),
     rubber: material(0x242b30, .02, .83),
     black: material(0x101820, .3, .4),
     plastic: material(0x668b9e, .08, .43),
@@ -77,14 +91,19 @@ export function extrusion(materials,length=1) {
   return group;
 }
 
-export function createRobot(materials,{color,reach=1,gripWidth=.22,gripTravel=.036}={}) {
+export function createRobot(materials,{color,reach=1,gripWidth=.22,gripTravel=.036,toolOffset=.23}={}) {
   reach=Math.max(.2,reach);
   const group=new THREE.Group(),body=new THREE.Group();group.add(body);body.scale.setScalar(reach);
-  const paint=color!==undefined?new THREE.MeshStandardMaterial({color,metalness:.24,roughness:.3}):materials.red;
+  const paint=color!==undefined?lacquer(color):materials.red;
   box(body,materials.dark,0,.045,0,.53,.09,.48);
   for(const x of [-.21,.21])for(const z of [-.185,.185])fastener(body,materials,x,.095,z,.021);
   cylinder(body,materials.navy,0,.17,0,.2,.25);
   cylinder(body,materials.steel,0,.305,0,.22,.025);
+  cylinder(body,materials.black,0,.322,0,.201,.009);
+  for(let i=0;i<12;i++){
+    const a=i*Math.PI/6;
+    fastener(body,materials,Math.cos(a)*.204,.319,Math.sin(a)*.204,.009);
+  }
   const yaw=new THREE.Group();yaw.position.y=.32;body.add(yaw);
   cylinder(yaw,paint,0,.11,0,.18,.21);
   box(yaw,paint,0,.225,0,.28,.17,.28);
@@ -93,38 +112,74 @@ export function createRobot(materials,{color,reach=1,gripWidth=.22,gripTravel=.0
   const shoulder=new THREE.Group();shoulder.position.y=.28;yaw.add(shoulder);
   const joint=(parent,x,r=.14)=>{
     cylinder(parent,paint,x,0,0,r,.3,'z');
-    cylinder(parent,materials.aluminum,x,0,.163,r*.82,.028,'z');
-    cylinder(parent,materials.dark,x,0,.183,r*.42,.018,'z');
-    for(let i=0;i<6;i++){const a=i*Math.PI/3;fastener(parent,materials,x+Math.cos(a)*r*.64,Math.sin(a)*r*.64,.184,.009,'z');}
+    for(const side of [-1,1]){
+      cylinder(parent,materials.black,x,0,side*.153,r*.88,.007,'z');
+      cylinder(parent,materials.aluminum,x,0,side*.166,r*.82,.02,'z');
+      cylinder(parent,materials.dark,x,0,side*.18,r*.44,.012,'z');
+      cylinder(parent,materials.steel,x,0,side*.188,r*.32,.006,'z');
+      cylinder(parent,materials.black,x,0,side*.192,r*.19,.003,'z');
+      for(let i=0;i<8;i++){
+        const a=i*Math.PI/4;
+        const bolt=mesh(parent,GEO.hex,materials.steel,x+Math.cos(a)*r*.64,Math.sin(a)*r*.64,side*.179,.009,.007,.009);
+        bolt.rotation.x=Math.PI/2;
+      }
+    }
   };
   joint(shoulder,0,.17);
-  const upper=new THREE.Group();shoulder.add(upper);
-  box(upper,paint,.52,0,0,.9,.19,.2);
+  // The two castings attach to opposite sides of the elbow reducer. Their
+  // axes share the same centreline, their solids never occupy the same plane.
+  const upper=new THREE.Group();shoulder.add(upper);upper.position.z=-.125;
+  upper.name='upper-arm';
+  mesh(upper,GEO.upper,paint,.07,0,0,1,1,1);
   box(upper,materials.navy,.51,-.105,0,.74,.024,.14);
   box(upper,materials.aluminum,.52,0,.104,.62,.09,.012);
+  for(const side of [-1,1]){
+    box(upper,materials.navy,.52,0,side*.111,.43,.064,.006);
+    for(let i=0;i<7;i++)box(upper,materials.aluminum,.356+i*.026,0,side*.115,.01,.042,.003);
+    box(upper,materials.amber,.65,0,side*.115,.09,.042,.003);
+  }
   for(const x of [.24,.8])for(const y of [-.055,.055])fastener(upper,materials,x,y,.119,.009,'z');
   cylinder(upper,materials.navy,.11,.14,-.08,.055,.14,'z');
   cable(upper,materials.rubber,[[.03,.16,-.08],[.28,.2,-.08],[.84,.17,-.08],[1.04,.09,-.08]],.022);
-  const elbow=new THREE.Group();elbow.position.x=1.05;upper.add(elbow);joint(elbow,0,.14);
-  const forearm=new THREE.Group();elbow.add(forearm);
-  box(forearm,paint,.435,0,0,.77,.14,.145);
+  const elbow=new THREE.Group();elbow.position.set(1.05,0,.125);upper.add(elbow);joint(elbow,0,.14);
+  const forearm=new THREE.Group();elbow.add(forearm);forearm.position.z=.13;
+  forearm.name='forearm';
+  mesh(forearm,GEO.forearm,paint,.05,0,0,1,1,1);
   box(forearm,materials.aluminum,.44,0,.075,.57,.082,.016);
   for(const x of [.2,.68])fastener(forearm,materials,x,0,.087,.01,'z');
   cable(forearm,materials.rubber,[[0,.13,-.07],[.22,.15,-.07],[.65,.13,-.07],[.9,.06,-.07]],.018);
+  cable(forearm,materials.navy,[[.02,.124,-.031],[.22,.145,-.031],[.65,.121,-.031],[.88,.06,-.031]],.009);
+  for(const x of [.22,.64]){
+    box(forearm,materials.steel,x,.103,-.063,.033,.077,.038);
+    cylinder(forearm,materials.black,x,x<.3?.148:.129,-.061,.026,.034,'x');
+  }
   cylinder(forearm,materials.dark,.83,0,0,.09,.15,'x');
   cylinder(forearm,paint,.91,0,0,.095,.08,'x');
-  const wrist=new THREE.Group();wrist.position.x=.95;forearm.add(wrist);
+  cylinder(forearm,paint,.95,0,-.065,.083,.18,'z');
+  cylinder(forearm,materials.steel,.95,0,-.16,.068,.015,'z');
+  const wrist=new THREE.Group();wrist.position.set(.95,0,-.13);forearm.add(wrist);
+  wrist.name='wrist';
   cylinder(wrist,materials.steel,0,-.045,0,.075,.085);
   cylinder(wrist,materials.dark,0,-.09,0,.067,.025);
   cylinder(wrist,materials.aluminum,0,-.112,0,.072,.016);
   for(let i=0;i<6;i++){const a=i*Math.PI/3;fastener(wrist,materials,Math.cos(a)*.054,-.122,Math.sin(a)*.054,.007);}
-  const tool=new THREE.Group();tool.position.y=-.23;tool.scale.setScalar(1/reach);wrist.add(tool);
-  box(tool,materials.navy,0,.085,0,gripWidth+.04,.08,.14);
-  box(tool,materials.aluminum,0,.039,0,gripWidth+.065,.015,.11);
+  const tool=new THREE.Group();tool.position.y=-toolOffset;tool.scale.setScalar(1/reach);wrist.add(tool);
+  tool.name='gripper';
+  // The sleeve bridges the actual flange and tool, including the long-reach
+  // insert used for dipping into a crate. The beam clears the housing lip.
+  const beamBottom=gripWidth===.22?.0615:.0425;
+  const sleeveHeight=(toolOffset-.12)*reach-(beamBottom+.075);
+  if(sleeveHeight>0)cylinder(tool,materials.steel,0,beamBottom+.075+sleeveHeight/2,0,.047,sleeveHeight);
+  box(tool,materials.navy,0,beamBottom+.045,0,gripWidth+.04,.06,.14);
+  box(tool,materials.aluminum,0,beamBottom+.0075,0,gripWidth+.065,.015,.11);
+  for(const side of [-1,1]){
+    box(tool,materials.steel,0,.084,side*.071,gripWidth+.018,.031,.003);
+    for(const x of [-gripWidth*.42,gripWidth*.42])cylinder(tool,materials.black,x,.084,side*.074,.008,.004,'z');
+  }
   cylinder(tool,materials.amber,.09,.1,.08,.014,.03,'z');
   const jaws=[-1,1].map(side=>{
     const jaw=new THREE.Group();tool.add(jaw);jaw.userData.side=side;
-    box(jaw,materials.steel,0,.005,0,.025,.095,.075);
+    box(jaw,materials.steel,0,(beamBottom-.0325)/2,0,.025,beamBottom+.0525,.075);
     box(jaw,materials.rubber,-side*.016,-.008,0,.009,.052,.062);
     fastener(jaw,materials,side*.017,.026,0,.009,'x');return jaw;
   });
@@ -133,7 +188,7 @@ export function createRobot(materials,{color,reach=1,gripWidth=.22,gripTravel=.0
   function setTarget(x,y,z,grip=0) {
     if(![x,y,z,grip].every(Number.isFinite))return actualTCP;
     const targetX=x/reach,targetY=y/reach,targetZ=z/reach;
-    const radial=Math.hypot(targetX,targetZ),dy=targetY+.23-.6;
+    const radial=Math.hypot(targetX,targetZ),dy=targetY+toolOffset-.6;
     yaw.rotation.y=-Math.atan2(targetZ,targetX);
     // Wrist-axis compensation keeps a carried part aligned with its fixture/crate.
     tool.rotation.y=-yaw.rotation.y;

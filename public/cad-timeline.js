@@ -8,42 +8,61 @@ const at=(t,a,b,start,end)=>lerp(a,b,(t-start)/(end-start));
 export const INSPECTION_BASE=[0,.985,0];
 export const INPUTS=[[-1.35,1.0915,.56],[-.99,1.0915,.56],[-1.35,1.0915,.94],[-.99,1.0915,.94]];
 export const OUTPUTS=[[.99,1.0915,.56],[1.35,1.0915,.56],[.99,1.0915,.94],[1.35,1.0915,.94]];
-export const NEST=[0,1.1215,-.95], PARK=[0,1.7,.45];
+export const NEST=[0,1.1215,-.95], PARK=[-1.05,1.72,.35];
 const above=p=>[p[0],1.72,p[2]];
+// A Cartesian chord between opposing stations cuts through axis 1. Sweep the
+// shoulder around its base, reducing the radius before passing the rear posts.
+function transfer(t,from,to,start,end){
+  if(t<=start)return from;
+  if(t>=end)return to;
+  const u=ease((t-start)/(end-start));
+  const theta=Math.atan2(from[2],from[0]);
+  const delta=Math.atan2(to[2],to[0])-theta;
+  const a=theta+Math.atan2(Math.sin(delta),Math.cos(delta))*u;
+  const r0=Math.hypot(from[0],from[2]),r1=Math.hypot(to[0],to[2]);
+  const radius=r0+(r1-r0)*(to===topOfNest?1-(1-u)**2:from===topOfNest?u*u:u);
+  return [Math.cos(a)*radius,from[1]+(to[1]-from[1])*u,Math.sin(a)*radius];
+}
+const topOfNest=above(NEST);
 export function inspectionState(time){
   time=clamp(time,0,INSPECTION_DURATION);
-  const index=Math.min(3,Math.floor(time/18)),t=Math.min(18,time-index*18),input=INPUTS[index],out=OUTPUTS[index],topIn=above(input),topNest=above(NEST),topOut=above(out);
+  const index=Math.min(3,Math.floor(time/18)),t=Math.min(18,time-index*18),input=INPUTS[index],out=OUTPUTS[index],topIn=above(input),topNest=topOfNest,topOut=above(out);
   let tcp=PARK,grip=0,owner='input',clampAmount=0,capture=false,phase=0;
-  if(t<.8)tcp=at(t,PARK,topIn,0,.8);
+  if(t<.8)tcp=transfer(t,PARK,topIn,0,.8);
   else if(t<1.5)tcp=at(t,topIn,input,.8,1.5);
   else if(t<1.9){tcp=input;grip=ease((t-1.5)/.4);phase=1;}
   else if(t<2.7){tcp=at(t,input,topIn,1.9,2.7);grip=1;owner='held';phase=1;}
-  else if(t<4.1){tcp=at(t,topIn,topNest,2.7,4.1);grip=1;owner='held';phase=1;}
+  else if(t<4.1){tcp=transfer(t,topIn,topNest,2.7,4.1);grip=1;owner='held';phase=1;}
   else if(t<4.9){tcp=at(t,topNest,NEST,4.1,4.9);grip=1;owner='held';phase=2;}
   else if(t<5.3){tcp=NEST;grip=1-ease((t-4.9)/.4);owner='held';phase=2;}
   else if(t<6.1){tcp=at(t,NEST,topNest,5.3,6.1);owner='nest';phase=2;}
-  else if(t<7){tcp=at(t,topNest,PARK,6.1,7);owner='nest';phase=2;}
+  else if(t<7){tcp=transfer(t,topNest,PARK,6.1,7);owner='nest';phase=2;}
   else if(t<7.4){owner='nest';clampAmount=ease((t-7)/.4);phase=3;}
   else if(t<9){owner='nest';clampAmount=1;capture=true;phase=3;}
   else if(t<9.4){owner='nest';clampAmount=1-ease((t-9)/.4);phase=3;}
-  else if(t<10.3){tcp=at(t,PARK,topNest,9.4,10.3);owner='nest';phase=4;}
+  else if(t<10.3){tcp=transfer(t,PARK,topNest,9.4,10.3);owner='nest';phase=4;}
   else if(t<11.1){tcp=at(t,topNest,NEST,10.3,11.1);owner='nest';phase=4;}
   else if(t<11.5){tcp=NEST;grip=ease((t-11.1)/.4);owner='nest';phase=4;}
   else if(t<12.3){tcp=at(t,NEST,topNest,11.5,12.3);grip=1;owner='held';phase=4;}
-  else if(t<13.8){tcp=at(t,topNest,topOut,12.3,13.8);grip=1;owner='held';phase=4;}
+  else if(t<13.8){tcp=transfer(t,topNest,topOut,12.3,13.8);grip=1;owner='held';phase=4;}
   else if(t<14.6){tcp=at(t,topOut,out,13.8,14.6);grip=1;owner='held';phase=4;}
   else if(t<15){tcp=out;grip=1-ease((t-14.6)/.4);owner='held';phase=4;}
   else if(t<15.8){tcp=at(t,out,topOut,15,15.8);owner='output';phase=4;}
-  else if(t<17){tcp=at(t,topOut,PARK,15.8,17);owner='output';phase=4;}
+  else if(t<17){tcp=transfer(t,topOut,PARK,15.8,17);owner='output';phase=4;}
   else{owner='output';phase=4;}
   const parts=INPUTS.map((p,i)=>({id:i,owner:i<index?'output':i>index?'input':owner,position:i<index?OUTPUTS[i]:i>index?p:owner==='held'?tcp:owner==='nest'?NEST:owner==='output'?out:p}));
   return {tcp,grip,parts,clampAmount,capture,phase,index,complete:time>=72,processed:parts.filter(p=>p.owner==='output').length};
 }
 export const LOWER=.65,UPPER=1.65,CRATE_HEIGHT=.34,FOLDED_HEIGHT=.10;
-export const PACK_BASES=[[4,0,-.5],[0,0,-1.4],[-3.4,0,-.3]];
-export const PACK_PARKS=[[3.6,2.25,-.5],[.7,2.1,-1.0],[-3.15,2.2,.35]];
+export const PACK_BASES=[[4.12,0,-.91],[0,0,-1.4],[-3.9,0,-.15]];
+export const PACK_PARKS=[[3.4,2.25,0],[-.96,2.25,-1.4],[-3.15,2.2,.35]];
 export const FEED_PICK=[0,1.69875,-2.35];
-export const palletSlot=i=>[-3.28+(i%2)*.56,.14+Math.floor(i/2)*CRATE_HEIGHT,1.3];
+export const palletSlot=i=>[-3.295+(i%2)*.59,.157+Math.floor(i/2)*.348,1.3];
+// Pass the filling robot on the free side, opposite its control cabinet.
+function acrossFeed(from,to,t){
+  const u=ease(t),v=1-u;
+  return [v*v*from[0]-3.6*v*u+u*u*to[0],2.25,from[2]+(to[2]-from[2])*u];
+}
 const crateTop=p=>[p[0],p[1]+CRATE_HEIGHT,p[2]];
 export function packagingState(time){
   time=clamp(time,0,PACKAGING_DURATION);
@@ -57,18 +76,18 @@ export function packagingState(time){
     else if(t<1.4){r1=pick;g1=ease((t-1)/.4);}
     else if(t<2.4){r1=at(t,pick,[3.4,1.45,0],1.4,2.4);g1=1;owner='erector';}
     else if(t<4){r1=at(t,[3.4,1.45,0],[3.4,2.25,0],2.4,4);g1=1;owner='erector';fold=ease((t-2.4)/1.6);}
-    else if(t<5.4){r1=at(t,[3.4,2.25,0],crateTop(drop),4,5.4);g1=1;owner='erector';fold=1;}
+    else if(t<5.4){r1=t<4.96?at(t,[3.4,2.25,0],[2.4,2.25,0],4,4.96):at(t,[2.4,2.25,0],crateTop(drop),4.96,5.4);g1=1;owner='erector';fold=1;}
     else if(t<5.8){r1=crateTop(drop);g1=1-ease((t-5.4)/.4);owner='erector';fold=1;}
-    else if(t<6.4){r1=at(t,crateTop(drop),PACK_PARKS[0],5.8,6.4);owner='upper';fold=1;box=drop;}
+    else if(t<6.4){r1=t<6.02?at(t,crateTop(drop),[2.4,2.25,0],5.8,6.02):at(t,[2.4,2.25,0],PACK_PARKS[0],6.02,6.4);owner='upper';fold=1;box=drop;}
     else if(t<8){owner='upper';fold=1;box=at(t,drop,fill,6.4,8);phase=2;}
     else if(t<17.6){
       owner='filling';fold=1;box=fill;phase=3;
       const n=Math.min(3,Math.floor((t-8)/2.4)),p=(t-8)-n*2.4,source=[n%2?.115:-.115,FEED_PICK[1],FEED_PICK[2]],target=[(n%2?1:-1)*.10,UPPER+.09875,(n<2?-1:1)*.075],lift=[source[0],2.25,-2.35],over=[target[0],2.25,target[2]];
       filled=n+(p>=1.95?1:0);
-      if(p<.35)r2=at(p,PACK_PARKS[1],source,0,.35);
+      if(p<.35)r2=p<.21?at(p,PACK_PARKS[1],lift,0,.21):at(p,lift,source,.21,.35);
       else if(p<.55){r2=source;g2=ease((p-.35)/.2);}
       else if(p<.9){r2=at(p,source,lift,.55,.9);g2=1;}
-      else if(p<1.4){r2=at(p,lift,over,.9,1.4);g2=1;}
+      else if(p<1.4){r2=acrossFeed(lift,over,(p-.9)/.5);g2=1;}
       else if(p<1.75){r2=at(p,over,target,1.4,1.75);g2=1;}
       else if(p<1.95){r2=target;g2=1-ease((p-1.75)/.2);}
       else if(p<2.15)r2=at(p,target,over,1.95,2.15);
@@ -79,7 +98,7 @@ export function packagingState(time){
     else{
       phase=5;owner='upper';fold=1;filled=4;box=pickup;
       const grasp=crateTop(pickup),high=[-2.4,2.5,0],aboveDest=[dest[0],2.5,dest[2]],place=crateTop(dest);
-      if(t<20.2)r3=at(t,PACK_PARKS[2],grasp,19.4,20.2);
+      if(t<20.2)r3=t<19.9?at(t,PACK_PARKS[2],high,19.4,19.9):at(t,high,grasp,19.9,20.2);
       else if(t<20.6){r3=grasp;g3=ease((t-20.2)/.4);}
       else if(t<21.3){r3=at(t,grasp,high,20.6,21.3);g3=1;owner='palletizer';}
       else if(t<23){r3=at(t,high,aboveDest,21.3,23);g3=1;owner='palletizer';}
