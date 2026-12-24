@@ -29,12 +29,10 @@ module.exports = [
     description: "Ein Kunde benötigte eine tragbare Steuerung für die Inbetriebnahme vor Ort. Wir bauten sie zusammen mit den Bedienelementen und Anschlüssen in einen Koffer ein.",
     specification: "Auf Kundenwunsch legten wir das MIBS für den Betrieb mit 230/400 V AC bzw. 48 V DC aus.",
     detailImage: "roboter.jpg", detailAlt: "Roboter in einer Fertigungslinie in Schramberg",
-    example: "Roboter an einer Prüfstation",
-    caption: "Soll ein Roboter eine Prüfstation beschicken, muss der Greifer die Prüfflächen freilassen. Wir stimmen die Form der Greiferbacken und die Position der Sensoren auf das Bauteil ab.",
-    heading: "Schaltschrank und Steuerung",
+    heading: "Herstellerunabhängige Robotik",
     delivery: [
-      "Wir planen die Elektrotechnik, bauen den Schaltschrank und programmieren die Bewegungen des Roboters. Bei der Inbetriebnahme testen wir den Signalaustausch mit der Maschine.",
-      "An der Prüfstation darf die Messung beispielsweise erst beginnen, wenn das Teil in der Aufnahme liegt und der Greifer zurückgefahren ist."
+      "Ob FAIRINO, Stäubli oder ein anderer Hersteller – wir integrieren den Roboter Ihrer Wahl in Ihre Anlage.",
+      "Wir planen die Elektrotechnik, bauen den Schaltschrank und programmieren den Roboter. Bei der Inbetriebnahme prüfen wir den Signalaustausch mit der Maschinensteuerung."
     ],
     request: "Unterlagen zur Steuerung",
     inputs: [

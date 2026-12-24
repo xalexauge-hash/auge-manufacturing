@@ -542,3 +542,8 @@ Nachtrag · Leistungsseiten · Basis 879a4df
 Auf den Seiten CNC-Fräsen und Sondermaschinenbau stehen die Detailfotos
 direkt beim Leistungsumfang. Die separaten Texte zu Fräskonturen und
 Profilanschlägen entfallen. Partnerfirmen erstellen das Sicherheitskonzept.
+
+Nachtrag · Herstellerunabhängige Robotik · Basis a9afbd7
+
+Auf der Automatisierungsseite entfällt das Prüfstation-Beispiel. Kunden
+wählen den Roboterhersteller selbst. FAIRINO und Stäubli sind Beispiele.

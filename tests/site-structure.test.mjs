@@ -37,16 +37,17 @@ test('home lists each service once and links from the overview land on its check
   assert.ok(links(main('/leistungen/cnc/')).includes('/maschinenpark/'));
 });
 
-test('machining and machine construction each pair one description with the detail photo',()=>{
-  for(const id of ['cnc','sondermaschinen']){
+test('machining, machine construction and automation each pair one description with the detail photo',()=>{
+  for(const id of ['cnc','sondermaschinen','steuerungstechnik']){
     const page=main('/leistungen/'+id+'/');
     const service=services.find(s=>s.id===id);
     assert.equal(page.match(/id="ergebnisse"/g)?.length,1);
-    assert.equal(page.match(/<h2\b/g)?.length,2);
+    assert.equal(page.match(/<h2\b/g)?.length,service.project?3:2);
     assert.ok(page.includes(service.detailImage));
     for(const paragraph of service.delivery)assert.equal(page.split(paragraph).length,2);
   }
   assert.match(main('/leistungen/sondermaschinen/'),/Unsere Partnerfirmen erstellen das Sicherheitskonzept/);
+  assert.match(main('/leistungen/steuerungstechnik/'),/FAIRINO, Stäubli oder ein anderer Hersteller.*Roboter Ihrer Wahl/);
 });
 
 test('workshop photos and MIBS specifications appear on the corresponding services',()=>{
