@@ -37,7 +37,7 @@ export function inspectionTerminal(m){
 }
 
 export function createLogistics(scene,s,m,batch){
-  const cart=createCart(m),holder=new T.Group();scene.add(holder);holder.add(cart.group);
+  const cart=createCart(m,{telescopic:true}),holder=new T.Group();scene.add(holder);holder.add(cart.group);
   const {group,lift,trays,parts}=cart;
   const carrier=new T.Group();holder.add(carrier);
   for(const z of [.32,1.18]){

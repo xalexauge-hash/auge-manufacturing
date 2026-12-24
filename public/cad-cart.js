@@ -212,7 +212,7 @@ export function createTray(m){
   return {group,parts};
 }
 
-export function createCart(m){
+export function createCart(m,{telescopic=false}={}){
   const group=new THREE.Group(),lift=mount(group,new THREE.Group());
   const worker=mount(group,new THREE.Group(),-.535,0,0);
   worker.rotation.y=Math.PI/2;
@@ -234,7 +234,8 @@ export function createCart(m){
     for(const x of [-.342,.342]){
       box(lift,m.satin,x,.593,z,.036,.813,.035);
       box(lift,m.dark,x,.593,z+side*.018,.008,.804,.002);
-      columns.push(rod(group,m.chrome,V(x,.18,z),V(x,.22,z),.023));
+      if(telescopic)columns.push(rod(group,m.chrome,V(x,.18,z),V(x,.22,z),.023));
+      else box(group,m.satin,x,.18,z,.036,.032,.035);
     }
     box(group,m.navy,-.454,.58,z,.037,.901,.039);
     rod(group,m.steel,V(-.455,1.034,z),V(-.49,1.034,z),.022);
@@ -257,7 +258,7 @@ export function createCart(m){
     let idx=0;
     for(const side of [-1,1])for(const x of [-.342,.342]){
       const z=side*.42;
-      columns[idx++](V(x,.172,z),V(x,lift.position.y+.205,z));
+      if(telescopic)columns[idx++](V(x,.172,z),V(x,lift.position.y+.205,z));
     }
     wheels.forEach(w=>w.rotation.z=-distance/.063);
     // Detach both hands, step back and turn about the hips, not the wrists.

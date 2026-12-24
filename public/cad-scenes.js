@@ -92,7 +92,7 @@ function packagingScene(m){
     return stroke=>slide.position.z=side*(.356-.13*stroke);
   }));
   const feed=conveyor(m,{length:3.6,width:.60,height:1.65});feed.group.rotation.y=Math.PI/2;put(feed.group,[0,0,-3.95]);structure.add(feed.group);
-  const robotModels=PACK_BASES.map((p,i)=>{const r=createRobot(m,{reach:[1.45,1.4,1.5][i],baseGrip:i===0,gripWidth:i===1?.145:.5,gripTravel:i===1?.0105:.036,toolOffset:i===1?.355:.23,color:i===1?0xd2dce0:0xc53035});put(r.group,p);robots.add(r.group);return r;});
+  const robotModels=PACK_BASES.map((p,i)=>{const r=createRobot(m,{reach:[1.45,1.4,1.5][i],baseGrip:i===0,gripWidth:i===1?.145:.5,gripTravel:i===1?.0105:.036,toolOffset:i===1?.355:.23});put(r.group,p);robots.add(r.group);return r;});
   const palletObject=pallet(m);put(palletObject,[-3,0,1.3]);mechanics.add(palletObject);
   const prior=staticStock(group,m,true,true);
   prior.userData.stock=true;
@@ -210,15 +210,13 @@ export function createCadExperience(root){
       if(obj.centerBracket)obj.centerBracket.position.x=0;
     }
     const design=step===1||step===2;
-    const reveal=inspect&&step===0&&p*38>=32;
-    if(reveal){s.manual.group.visible=false;s.group.visible=true;}
     const running=!inspect&&(step===-1||(step===6&&p>=.83));
     production.visible=!inspect&&(step===-1||(step===6&&p>=.47));
     const clock=deployment?.time??state.time;
     const delivery=truck(running?Math.max(0,clock):null);
     const line=running?lineCycle(clock,delivery):null;
     if(production.visible)markPart(running?clock:null);
-    guard(example,reveal||step===-1||step===5||(step===6&&p>=.83)||(step===4&&p>.91),line?.access);
+    guard(example,step===-1||step===5||(step===6&&p>=.83)||(step===4&&p>.91),line?.access);
     if(!inspect||step!==-1)logistics(null);
     const shipping=step===6&&p<.83;
     const transition=shipping?1-THREE.MathUtils.smoothstep(Math.abs(p-.47),.018,.085):0;
@@ -226,13 +224,8 @@ export function createCadExperience(root){
     overlay.hidden=transition===0;
     if(transition)overlay.style.opacity=transition;
     let location=step<=0?'customer':'workshop',caption='',view=s,result=null,signal='';
-    if(reveal){
-      const seconds=p*38-32;
-      result=logistics(30.7+seconds*.55);
-      caption=seconds<3?'AUGÉ Eigenentwicklung · IoT-Wagen mit Mikrocontroller':'Teleskophub · Nächstes Tablett bereitstellen';
-      view=cartView(seconds/6);
-    }else if(step===0){
-      caption=s.manual.update(inspect?p*38/32:p);view=s.manual;
+    if(step===0){
+      caption=s.manual.update(p);view=s.manual;
     }else if(step===3){
       const z=inspect?-4.6:-6.6;
       const wide={target:[0,1.35,z],camera:[1.35,3.2,z+Math.max(8.6,16/Math.max(1.32,camera.aspect))]};

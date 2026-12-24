@@ -49,15 +49,7 @@
     for(let i=0;i<n;i++){const j=(i+1)%n;const shade=.78+.2*Math.cos(i*Math.PI*2/n);pane([bottom[i],bottom[j],top[j],top[i]],`rgb(${color.map(c=>Math.round(c*shade)).join(',')})`);}
     pane(top,`rgb(${color.join(',')})`);
   }
-  function draw() {
-    ctx.clearRect(0,0,width,height);
-    scale=Math.min(width/490,height/390);
-    ctx.save();ctx.translate(width/2,height*.81);ctx.scale(1,.22);
-    const shadow=ctx.createRadialGradient(0,0,5,0,0,150*scale);shadow.addColorStop(0,'#182c2740');shadow.addColorStop(1,'#182c2700');ctx.fillStyle=shadow;ctx.fillRect(-200*scale,-200*scale,400*scale,400*scale);ctx.restore();
-    // Ground datum: deliberately schematic rather than a dimensional CAD drawing.
-    ctx.strokeStyle='#899c8d24';ctx.lineWidth=1;
-    for(let i=-200;i<=200;i+=40){const a=project([i,0,-130]),b=project([i,0,140]),c=project([-200,0,i*.65]),d=project([200,0,i*.65]);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.moveTo(c[0],c[1]);ctx.lineTo(d[0],d[1]);ctx.stroke();}
-    faces=[];
+  function model(machine,door,{box,pane,cylinder,setDoorGroup=()=>{}}) {
     // Proportions traced from the two supplied photographs, not manufacturer CAD.
     // Red door frames belong to Karina; dark frames and blue-grey head to Katrina.
     const shell=[220,224,221], dark=[45,51,53], metal=[156,168,171];
@@ -133,6 +125,7 @@
     box(-98,224,77,196,5,6,metal);box(-98,74,77,196,4,6,metal);
     const doorFaceStart=faces.length;
     [-1,1].forEach(side=>{
+      setDoorGroup(side);
       const x=side===-1?-94-door*67:door*67;
       box(x,78,79,94,9,6,accent);box(x,215,79,94,12,6,accent);
       // Deep pressed-sheet bevels around the tall inset glazing, visible in supplied listings.
@@ -150,6 +143,7 @@
       box(hx,119,87,3,5,7,metal);box(hx,176,87,3,5,7,metal);box(hx,111,93,3,77,3,[24,28,29]);
       for(let xx of [x+5,x+89])for(let yy of [82,221])cylinder(xx,yy,86,1,1,metal);
     });
+    setDoorGroup(0);
     // The doors are entirely in front of the enclosure (z >= 79; wall ends at 75).
     // Render them as a front assembly: mean-depth sorting alone lets large side-wall
     // faces incorrectly cover the opened door frames. Preserve depth order within it.
@@ -200,14 +194,40 @@
     }
     // Roof signal lamp and fasteners complete the visible enclosure assembly.
     cylinder(89,240,35,2,10,dark);cylinder(89,250,35,4,4,[219,175,40]);cylinder(89,254,35,4,2,dark);
+  }
+  function drawFallback(){
+    ctx.clearRect(0,0,width,height);
+    ctx.save();ctx.translate(width/2,height*.81);ctx.scale(1,.22);
+    const shadow=ctx.createRadialGradient(0,0,5,0,0,150*scale);shadow.addColorStop(0,'#182c2740');shadow.addColorStop(1,'#182c2700');ctx.fillStyle=shadow;ctx.fillRect(-200*scale,-200*scale,400*scale,400*scale);ctx.restore();
+    // Ground datum: deliberately schematic rather than a dimensional CAD drawing.
+    ctx.strokeStyle='#899c8d24';ctx.lineWidth=1;
+    for(let i=-200;i<=200;i+=40){const a=project([i,0,-130]),b=project([i,0,140]),c=project([-200,0,i*.65]),d=project([200,0,i*.65]);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.moveTo(c[0],c[1]);ctx.lineTo(d[0],d[1]);ctx.stroke();}
+    faces=[];
+    model(machine,door,{box,pane,cylinder});
     faces.sort((a,b)=>(a.layer||0)-(b.layer||0)||a.depth-b.depth).forEach(f=>{ctx.beginPath();f.points.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=f.color;ctx.fill();ctx.strokeStyle='#243c2c20';ctx.lineWidth=.6;ctx.stroke();});
+  }
+  let stage=canvas,render3d=null;
+  function draw(){
+    if(!width||!height)return;
+    scale=Math.min(width/490,height/390);
+    if(render3d) render3d(machine,door,yaw,width,height,scale);
+    else drawFallback();
     const pins={workspace:[0,101,25],spindle:[0,143,20],tools:[-65,181,30],coolant:[24,134,30]};
     root.querySelectorAll('.machine-hotspots button').forEach(b=>{
       let point;
       if(b.dataset.door==='open'){b.hidden=Boolean(targetDoor);point=[0,150,95];}
       else if(b.dataset.door==='close'){b.hidden=!targetDoor;point=[-125,155,95];}
       else{b.hidden=!targetDoor;point=pins[b.dataset.feature];}
-      const p=project(point);b.style.left=p[0]+'px';b.style.top=p[1]+'px';
+      const [x,y]=project(point);
+      let dx=0,dy=0;
+      // Preserve the worktable marker. Fan the two closely spaced
+      // spindle and nozzle labels out from their actual projected anchors.
+      if(b.dataset.feature==='spindle')dy=-Math.max(0,49-39*scale);
+      if(b.dataset.feature==='coolant')dx=Math.max(0,49-17*scale);
+      if(b.dataset.feature==='tools')dy=-Math.max(0,40-54*scale);
+      b.style.left=(x+dx)+'px';b.style.top=(y+dy)+'px';
+      b.style.setProperty('--pin-length',Math.max(0,Math.hypot(dx,dy)-14)+'px');
+      b.style.setProperty('--pin-angle',dx?'180deg':'90deg');
     });
   }
 
@@ -235,6 +255,32 @@
     start();
   }
   root.querySelectorAll('[data-door]').forEach(b=>b.addEventListener('click',()=>setDoor(b.dataset.door==='open')));
-  function resize(){const r=canvas.getBoundingClientRect();width=r.width;height=r.height;const dpr=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);draw();}
-  new ResizeObserver(resize).observe(canvas);resize();setDoor(false);
+  function resize(){
+    const r=stage.getBoundingClientRect();
+    width=r.width;height=r.height;
+    if(!render3d){
+      const dpr=Math.min(window.devicePixelRatio||1,2);
+      canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+    }
+    draw();
+  }
+  const observer=new ResizeObserver(resize);
+  observer.observe(canvas);resize();setDoor(false);
+  // Keep the interactive canvas available until WebGL has drawn its first frame.
+  function swap(next,render){
+    observer.unobserve(stage);
+    stage.replaceWith(next);stage=next;render3d=render;
+    observer.observe(stage);resize();
+  }
+  if(window.WebGL2RenderingContext){
+    import('./machine-renderer.js').then(({machineRenderer})=>{
+      const display=canvas.cloneNode(false);
+      const render=machineRenderer(display,model);
+      if(!render)return;
+      render(machine,door,yaw,width,height,scale);
+      display.addEventListener('webglcontextlost',()=>swap(canvas,null),{once:true});
+      swap(display,render);
+    }).catch(()=>{ /* The original 2D view remains usable without WebGL. */ });
+  }
 })();

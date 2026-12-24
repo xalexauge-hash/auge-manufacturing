@@ -6,24 +6,11 @@ const GEO = {
   cylinder: new THREE.CylinderGeometry(1, 1, 1, 24),
   hex: new THREE.CylinderGeometry(1, 1, 1, 6),
   sphere: new THREE.SphereGeometry(1, 16, 10),
-  ring: new THREE.TorusGeometry(1, .045, 6, 32),
   bore: new THREE.TorusGeometry(.015,.004,6,16)
 };
 const UP = new THREE.Vector3(0, 1, 0);
 const clamp = THREE.MathUtils.clamp;
 
-// Cast arm housings have tapered flanks, machined faces and a small edge radius.
-function casting(length, base, tip, depth) {
-  const outline=new THREE.Shape();
-  outline.moveTo(0,-base/2);outline.lineTo(length*.72,-tip*.57);
-  outline.lineTo(length,-tip/2);outline.lineTo(length,tip/2);
-  outline.lineTo(length*.72,tip*.57);outline.lineTo(0,base/2);outline.closePath();
-  const body=new THREE.ExtrudeGeometry(outline,{depth:depth-.024,bevelThickness:.012,bevelSize:.011,bevelSegments:3});
-  body.translate(0,0,-(depth-.024)/2);
-  return body;
-}
-GEO.upper=casting(.9,.215,.158,.2);
-GEO.forearm=casting(.77,.165,.112,.145);
 // Real radii keep a strip of reflected light on edges that would otherwise be
 // infinitely sharp. Build in physical dimensions, then normalize for instancing.
 const profileCache=new Map();
@@ -191,103 +178,66 @@ export function extrusion(materials,length=1) {
 export function createRobot(materials,{color,reach=1,gripWidth=.22,gripTravel=.036,toolOffset=.23,baseGrip=false}={}) {
   reach=Math.max(.2,reach);
   const group=new THREE.Group(),body=new THREE.Group();group.add(body);body.scale.setScalar(reach);
-  const paint=color!==undefined?lacquer(color):materials.red;
-  chamferBox(body,materials.dark,0,.045,0,.53,.09,.48,.012);
-  for(const x of [-.21,.21])for(const z of [-.185,.185])fastener(body,materials,x,.095,z,.021);
-  cylinder(body,materials.navy,0,.17,0,.2,.25);
-  cylinder(body,materials.satin,0,.112,0,.208,.018);
-  cylinder(body,materials.dark,0,.133,0,.201,.006);
-  cylinder(body,materials.chrome,0,.282,0,.202,.005);
-  for(let i=0;i<16;i++){
-    const a=2*Math.PI*i/16;
-    const fin=box(body,materials.navy,.196*Math.cos(a),.202,.196*Math.sin(a),.021,.132,.022);
-    fin.rotation.y=-a;
+  // Compact rotary modules and hollow tube links. The existing joint
+  // centres stay fixed so the tools keep the same calibrated TCP paths.
+  const shell=lacquer(color??0xe1e6e8),cap=lacquer(0x526d7c);
+  const {satin,steel,dark,chrome,aluminum,black}=materials;
+  cylinder(body,dark,0,.014,0,.172,.028);
+  cylinder(body,satin,0,.034,0,.167,.014);
+  for(let i=0;i<8;i++){
+    const a=i*Math.PI/4;
+    fastener(body,materials,.148*Math.cos(a),.042,.148*Math.sin(a),.008);
   }
-  cylinder(body,materials.steel,0,.305,0,.22,.025);
-  cylinder(body,materials.black,0,.322,0,.201,.009);
-  for(let i=0;i<12;i++){
-    const a=i*Math.PI/6;
-    fastener(body,materials,Math.cos(a)*.204,.319,Math.sin(a)*.204,.009);
-  }
+  cylinder(body,aluminum,0,.171,0,.092,.26);
+  for(const y of [.059,.27])cylinder(body,shell,0,y,0,.11,.036);
+  cylinder(body,dark,0,.303,0,.114,.041);
+  cylinder(body,chrome,0,.319,0,.115,.008);
   const yaw=new THREE.Group();yaw.position.y=.32;body.add(yaw);
-  cylinder(yaw,paint,0,.11,0,.18,.21);
-  chamferBox(yaw,paint,0,.225,0,.28,.17,.28,.027);
-  chamferBox(yaw,materials.navy,-.2,.07,0,.17,.19,.22,.016);
-  cylinder(yaw,materials.chrome,0,.025,0,.181,.009);
-  cylinder(yaw,materials.dark,0,.043,0,.182,.008);
-  for(const z of [-.055,.055]){
-    cylinder(yaw,materials.steel,-.287,.139,z,.023,.012,'x');
-    cylinder(yaw,materials.black,-.295,.139,z,.016,.009,'x');
-    for(let i=0;i<4;i++){
-      const a=i*Math.PI/2;
-      cylinder(yaw,materials.brass,-.3,.139+.008*Math.cos(a),z+.008*Math.sin(a),.0019,.002,'x');
-    }
+  cylinder(yaw,shell,0,.065,0,.109,.118);
+  cylinder(yaw,cap,0,.128,0,.104,.015);
+  cylinder(yaw,shell,0,.191,0,.085,.125);
+  for(const z of [-.034,.034]){
+    cylinder(yaw,dark,-.102,.067,z,.018,.021,'x');
+    cylinder(yaw,steel,-.114,.067,z,.014,.006,'x');
+    cylinder(yaw,black,-.118,.067,z,.011,.003,'x');
   }
-  for(let i=0;i<5;i++)box(yaw,materials.black,-.29,.018+i*.027,0,.009,.012,.17);
-  const shoulder=new THREE.Group();shoulder.position.y=.28;yaw.add(shoulder);
-  const joint=(parent,x,r=.14)=>{
-    cylinder(parent,paint,x,0,0,r,.3,'z');
+  // Opposite faces of the same reducer carry the two arm links.
+  function module(parent,x,z,r,width){
+    cylinder(parent,shell,x,0,z,r,width,'z');
     for(const side of [-1,1]){
-      cylinder(parent,materials.black,x,0,side*.153,r*.88,.007,'z');
-      cylinder(parent,materials.aluminum,x,0,side*.166,r*.82,.02,'z');
-      cylinder(parent,materials.dark,x,0,side*.18,r*.44,.012,'z');
-      cylinder(parent,materials.steel,x,0,side*.188,r*.32,.006,'z');
-      cylinder(parent,materials.black,x,0,side*.192,r*.19,.003,'z');
-      cylinder(parent,materials.chrome,x,0,side*.194,r*.125,.004,'z');
-      for(const size of [.50,.77])mesh(parent,GEO.ring,materials.satin,x,0,side*.176,r*size,r*size,.021);
-      for(let i=0;i<8;i++){
-        const a=i*Math.PI/4;
-        const bx=x+Math.cos(a)*r*.64,by=Math.sin(a)*r*.64;
-        cylinder(parent,materials.steel,bx,by,side*.179,.009,.007,'z');
-        const recess=mesh(parent,GEO.hex,materials.black,bx,by,side*.1826,.0048,.0006,.0048);
-        recess.rotation.x=Math.PI/2;
+      const end=z+side*width/2;
+      cylinder(parent,dark,x,0,end,r*.94,.008,'z');
+      cylinder(parent,satin,x,0,end+side*.007,r*.9,.008,'z');
+      cylinder(parent,cap,x,0,end+side*.015,r*.82,.012,'z');
+      cylinder(parent,steel,x,0,end+side*.021,r*.38,.002,'z');
+      cylinder(parent,cap,x,0,end+side*.023,r*.34,.003,'z');
+      for(let i=0;i<6;i++){
+        const a=i*Math.PI/3;
+        cylinder(parent,black,x+Math.cos(a)*r*.665,Math.sin(a)*r*.665,end+side*.021,r*.042,.002,'z');
       }
     }
-  };
-  joint(shoulder,0,.17);
-  // The two castings attach to opposite sides of the elbow reducer. Their
-  // axes share the same centreline, their solids never occupy the same plane.
-  const upper=new THREE.Group();shoulder.add(upper);upper.position.z=-.125;
-  upper.name='upper-arm';
-  mesh(upper,GEO.upper,paint,.07,0,0,1,1,1);
-  chamferBox(upper,materials.navy,.51,-.105,0,.74,.024,.14,.006);
-  chamferBox(upper,materials.aluminum,.52,0,.104,.62,.09,.012,.003);
-  for(const side of [-1,1]){
-    box(upper,materials.navy,.52,0,side*.111,.43,.064,.006);
-    for(let i=0;i<7;i++)box(upper,materials.aluminum,.356+i*.026,0,side*.115,.01,.042,.003);
-    box(upper,materials.amber,.65,0,side*.115,.09,.042,.003);
-    for(let i=0;i<4;i++){
-      const stripe=box(upper,materials.dark,.62+.02*i,0,side*.117,.007,.041,.001);
-      stripe.rotation.z=-.38;
+  }
+  function tube(parent,length,r){
+    cylinder(parent,aluminum,length/2,0,0,r,length-.16,'x');
+    for(const side of [-1,1]){
+      const end=side<0?0:length;
+      cylinder(parent,shell,end-side*.107,0,0,r*1.17,.094,'x');
+      cylinder(parent,dark,end-side*.157,0,0,r*1.1,.009,'x');
+      cylinder(parent,chrome,end-side*.168,0,0,r*1.04,.012,'x');
+      cylinder(parent,satin,end-side*.183,0,0,r*1.012,.013,'x');
     }
   }
-  for(const x of [.28,.75]){
-    box(upper,materials.steel,x,.132,-.08,.031,.083,.025);
-    cylinder(upper,materials.navy,x,x<.5?.195:.184,-.08,.027,.039,'x');
-    cylinder(upper,materials.zinc,x+.018,x<.5?.195:.184,-.08,.028,.005,'x');
-  }
-  for(const x of [.24,.8])for(const y of [-.055,.055])fastener(upper,materials,x,y,.119,.009,'z');
-  cylinder(upper,materials.navy,.11,.14,-.08,.055,.14,'z');
-  cable(upper,materials.rubber,[[.03,.16,-.08],[.28,.2,-.08],[.84,.17,-.08],[1.04,.09,-.08]],.022);
-  const elbow=new THREE.Group();elbow.position.set(1.05,0,.125);upper.add(elbow);joint(elbow,0,.14);
+  const shoulder=new THREE.Group();shoulder.position.y=.28;yaw.add(shoulder);
+  module(shoulder,0,-.045,.108,.292);
+  const upper=new THREE.Group();shoulder.add(upper);upper.position.z=-.125;
+  upper.name='upper-arm';
+  tube(upper,1.05,.062);
+  const elbow=new THREE.Group();elbow.position.set(1.05,0,.125);upper.add(elbow);
+  module(elbow,0,0,.094,.36);
   const forearm=new THREE.Group();elbow.add(forearm);forearm.position.z=.13;
   forearm.name='forearm';
-  mesh(forearm,GEO.forearm,paint,.05,0,0,1,1,1);
-  chamferBox(forearm,materials.aluminum,.44,0,.075,.57,.082,.016,.004);
-  box(forearm,materials.satin,.44,0,.084,.38,.052,.003);
-  for(let i=0;i<9;i++)box(forearm,materials.dark,.307+.031*i,0,.086,.013,.028,.001);
-  for(const x of [.2,.68])fastener(forearm,materials,x,0,.087,.01,'z');
-  cable(forearm,materials.rubber,[[0,.13,-.07],[.22,.15,-.07],[.65,.13,-.07],[.9,.06,-.07]],.018);
-  cable(forearm,materials.navy,[[.02,.124,-.031],[.22,.145,-.031],[.65,.121,-.031],[.88,.06,-.031]],.009);
-  for(const x of [.22,.64]){
-    box(forearm,materials.steel,x,.103,-.063,.033,.077,.038);
-    cylinder(forearm,materials.black,x,x<.3?.148:.129,-.061,.026,.034,'x');
-  }
-  cylinder(forearm,materials.dark,.83,0,0,.09,.15,'x');
-  for(const x of [.79,.81,.83,.85])cylinder(forearm,materials.satin,x,0,0,.092,.008,'x');
-  cylinder(forearm,paint,.91,0,0,.095,.08,'x');
-  cylinder(forearm,paint,.95,0,-.065,.083,.18,'z');
-  cylinder(forearm,materials.steel,.95,0,-.16,.068,.015,'z');
+  tube(forearm,.95,.051);
+  module(forearm,.95,-.065,.077,.245);
   const wrist=new THREE.Group();wrist.position.set(.95,0,-.13);forearm.add(wrist);
   wrist.name='wrist';
   cylinder(wrist,materials.steel,0,-.045,0,.075,.085);

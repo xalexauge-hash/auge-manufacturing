@@ -1,7 +1,7 @@
 import {createCadExperience} from './cad-scenes.js';
 import {CART_DURATION,LINE_DURATION,MANUAL_PACK_DURATION,PACK_DEPLOYMENT} from './cad-timeline.js';
   const inspectionStages = [
-    ['Wie läuft die Prüfung heute ab?', 'Ein Mitarbeiter bringt vier Tabletts mit je vier Gehäusen zum Prüfplatz. Sein Kollege nimmt ein Tablett heraus, prüft das Bohrbild unter der Lupe und trägt das Ergebnis auf dem Prüfblatt und am PC ein.', 'Für die automatische Übergabe haben wir einen IoT-Wagen mit mikrocontrollergesteuertem Teleskophub entwickelt.', 'ANFORDERUNG'],
+    ['Wie läuft die Prüfung heute ab?', 'Ein Mitarbeiter bringt vier Tabletts mit je vier Gehäusen zum Prüfplatz. Sein Kollege nimmt ein Tablett heraus, prüft das Bohrbild unter der Lupe und trägt das Ergebnis auf dem Prüfblatt und am PC ein.', 'Für jedes Gehäuse wiederholen sich Entnahme, Sichtprüfung und Ablage. Die Ergebnisse werden zweimal erfasst.', 'ANFORDERUNG'],
     ['Ein neuer Wagen für die Prüfzelle.', 'Für dieses Projekt haben wir einen eigenen IoT-Wagen entwickelt. Ein Mikrocontroller im Wagen steuert den Teleskophub. So erreicht jedes Tablett dieselbe Übergabehöhe und die Zelle kann es direkt einziehen.', 'Ein Stationslayout mit eindeutigen Übergaben.', 'KONZEPT'],
     ['Greifer und Aufnahme aufeinander abstimmen.', 'Formangepasste Greiferbacken halten das Gehäuse an geeigneten Außenflächen. Die Aufnahme legt seine Position zur Kamera fest. Befestigungen, Bezugspunkte und Freiräume werden so konstruiert, dass Greifen und Prüfen sich nicht behindern.', 'Ausgearbeitete Greiferbacken und Werkstückaufnahme.', 'KONSTRUKTION'],
     ['Die Prüfaufnahme entsteht.', 'Wir fräsen die Aufnahme mit zwei Freistellungen und vier Passbohrungen. Die roten Markierungen finden Sie am Prüfplatz unter der Kamera wieder. Roboter, Kamera und Anlagensteuerung kaufen wir zu.', 'Die Aufnahme legt das Gehäuse für die Kamera in einer definierten Position fest.', 'FERTIGUNG'],
@@ -76,7 +76,7 @@ import {CART_DURATION,LINE_DURATION,MANUAL_PACK_DURATION,PACK_DEPLOYMENT} from '
       if(mode==='development'){showStage(0);setText('[data-cycle-status]','Nach der Entwicklung folgt der vollständige Funktionsablauf.');cycleButtons.forEach(b=>b.setAttribute('aria-pressed','false'));}else{stage=6;root.dataset.stage='6';stageButtons.forEach(b=>b.setAttribute('aria-pressed','false'));}render();
     }
     function setCase(next){
-      durations=[next==='inspection'?38:MANUAL_PACK_DURATION,8,11,13,16,20,next==='inspection'?36:PACK_DEPLOYMENT];
+      durations=[next==='inspection'?32:MANUAL_PACK_DURATION,8,11,13,16,20,next==='inspection'?36:PACK_DEPLOYMENT];
       starts=durations.map((_,i)=>durations.slice(0,i).reduce((a,b)=>a+b,0));
       developmentTime=starts.at(-1)+durations.at(-1);
       currentCase=next;root.dataset.case=next;viewer.reset();

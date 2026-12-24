@@ -240,3 +240,40 @@ Die Prüfung bezieht sich auf die Animation. Keine ergonomische Freigabe.
 Offen
 Manuellen Prüfplatz absenken und die bisherige Vorwegnahme des
 IoT-Wagens am Ende der Anforderung entfernen.
+
+Runde 09 · Sichtprüfung, Roboter und Maschinenpark · Basis 7932436
+
+Befund
+Am Ende der Anforderung sprang die Kamera zur späteren IoT-Lösung.
+Beim Aufnehmen der Gehäuse zog die Person die Ellbogen stark hoch.
+Die Roboter wirkten zu massiv. Die Kondias hatten keine räumliche
+Beleuchtung. Mobil überlagerten sich die Punkte 1, 2 und 4.
+
+Umsetzung
+Die 32 Sekunden der Anforderung enden bei der Erfassung am PC.
+Der manuelle Wagen hat feste Streben. Erst im Konzept wird der
+automatisierte Wagen erläutert. Die Arbeitsplatte ist von 985 auf
+895 mm abgesenkt, der Wagen unverändert hoch. Bewegungen und Geräte
+folgen der neuen Auflage. Beide Roboterzellen verwenden schlanke
+Aluminiumrohre und runde Gelenkmodule mit unveränderten Achsabständen.
+Gestalterische Orientierung an modularen Armen von RobCo und Universal
+Robots. Keine Aussage zu konkreten Fabrikaten oder deren Traglast.
+
+Karina und Katrina erhalten WebGL-Modelle mit lackierten Flächen,
+gebürstetem Metall, Glas, Reflexionen, Boden- und Bauteilschatten sowie
+Arbeitsraumbeleuchtung. Bei fehlendem WebGL bleibt die interaktive
+2D-Ansicht erhalten. Führungslinien trennen eng benachbarte Punkte.
+
+Prüfung
+36 Tests bestanden, 13 Seiten gebaut und interne Ziele geprüft.
+Am Prüfplatz in 1.700 Positionen während der Teilehandhabung die
+Ellbogenhöhe relativ zur Schulter geprüft (maximal rund 68 mm darüber).
+Abstände zu Lupe, Tisch und Nachbarteilen sowie Roboterreichweiten und
+Prüfzellenkollisionen geprüft. Keine ergonomische oder technische Freigabe.
+Browserstichproben zu beiden Roboterszenen und beiden Kondias bei
+360 bis 1.280 Pixeln, einschließlich Türsteuerung und Detailwahl.
+
+Nächste Prüfung
+Kontaktformular und Bildaufbau in der Vorschau prüfen. Bei den Animationen
+weiter auf Finger- und Schulterbewegungen sowie Betätigung und Freiraum
+der Klappwände achten. Die Modelle bleiben illustrative Darstellungen.

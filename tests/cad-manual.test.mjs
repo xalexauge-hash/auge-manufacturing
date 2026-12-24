@@ -25,6 +25,21 @@ test('porter turns away from the stationary cart and leaves before inspection',(
   assert.ok(worker.visible&&worker.rotation.y>0);
 });
 
+test('inspection tray leaves the cart at full height and rests on the lower worktop',()=>{
+  const scene=inspection(),g=scene.group;
+  const tray=g.getObjectByName('inspection tray');
+  const top=new Box3().setFromObject(g.getObjectByName('inspection worktop')).max.y;
+  assert.ok(Math.abs(top-.895)<1e-6);
+  scene.update(4/32);
+  assert.ok(Math.abs(tray.position.y-.985)<1e-6);
+  scene.update(5.5/32);
+  assert.ok(tray.position.y>.985);
+  for(const t of [7,10,19,24,32]){
+    scene.update(t/32);
+    assert.ok(Math.abs(tray.position.y-top)<1e-6);
+  }
+});
+
 test('manual inspection clears the bench, neighbouring housings and magnifier',()=>{
   const scene=inspection(),g=scene.group;
   const lens=g.getObjectByName('magnifier');
@@ -41,13 +56,14 @@ test('manual inspection clears the bench, neighbouring housings and magnifier',(
     const active=Math.floor((t-8)/4.25);
     for(const [hand,elbow,shoulder] of arms){
       const glove=new Box3().setFromObject(hand);
+      if(t>=8&&t<25)assert.ok(elbow.position.y-shoulder.position.y<.08,'high elbow at '+t);
       for(let j=0;j<4;j++)if(j!==active)
         assert.ok(!glove.intersectsBox(boxes[j]),'other housing at '+t);
       for(const [a,b] of [[hand,elbow],[elbow,shoulder]]){
         for(let k=0;k<=20;k++){
           q.lerpVectors(a.position,b.position,k/20);
           const r=a===hand?.039+.016*k/20:.054+.024*k/20;
-          assert.ok(q.y-r>=.985||q.z<-.269-r||q.x< -1.05-r,'table at '+t);
+          assert.ok(q.y-r>=.895||q.z<-.269-r||q.x< -1.05-r,'table at '+t);
           for(let j=0;j<4;j++)if(j!==active)
             assert.ok(boxes[j].distanceToPoint(q)>=r-.003,'other part at '+t);
           v.copy(q).applyMatrix4(inverse);

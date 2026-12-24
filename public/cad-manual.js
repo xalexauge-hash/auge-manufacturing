@@ -22,10 +22,14 @@ function bench(g,m,w,h) {
   for(let i=0;i<14;i++)box(g,m.steel,-.41+i*.03,h-.098,.473,.016,.03,.003);
 }
 
-function workstation(g,m){
-  const desk=mount(g,new THREE.Group(),.15,0,.043);
+const tableHeight=.895;
+const drop=.985-tableHeight;
+function workstation(scene,m){
+  const g=mount(scene,new THREE.Group(),0,-drop,0);
+  const desk=mount(scene,new THREE.Group(),.15,0,.043);
   desk.scale.z=1.2;
-  bench(desk,m,2.4,.985);
+  bench(desk,m,2.4,tableHeight);
+  desk.children[0].name="inspection worktop";
   const x=.227;
   box(g,m.dark,x,1.002,.063,.366,.034,.31);
   box(g,m.steel,x,1.023,.063,.322,.008,.26);
@@ -93,14 +97,14 @@ function inspect(g,m,pose,view){
   const cart=createCart(m);
   mount(g,cart.group);
   const station=workstation(g,m);
-  const arrival=V(-1.568,.985,.143),desk=V(-.586,.985,.143),center=V(.227,1.027,.063);
+  const arrival=V(-1.568,.985,.143),desk=V(-.586,tableHeight,.143),center=V(.227,1.027-drop,.063);
   const tray=cart.trays[0];
   tray.name="inspection tray";
   cart.worker.name="porter";
   g.add(tray);
   const pieces=cart.parts[0],local=pieces.map(o=>o.position.clone());
   const marks=local.map(p=>box(tray,m.amber,p.x,.033,p.z+.153,.094,.008,.018));
-  const idle=[V(-.211,1.244,-.145),V(.211,1.244,-.145)];
+  const idle=[V(-.211,1.244-drop,-.145),V(.211,1.244-drop,-.145)];
   const grip=(pos,s)=>pos.clone().add(V(s*.242,.076,-.407));
   const deskHands=idle.map(h=>h.clone().add(V(.49,0,0)));
   const moveCam=(eye,target,blend)=>{
@@ -112,27 +116,27 @@ function inspect(g,m,pose,view){
     cart.group.position.copy(arrival);
     cart.group.position.y=0;cart.group.position.x+=distance-2.88;
     cart.walk(distance,THREE.MathUtils.clamp((t-4.05)/4.5,0,1));
-    const transfer=track(t,[[0,arrival],[4.8,arrival],[5.23,V(arrival.x,1.041,.143)],[6.68,V(desk.x,1.041,.143)],[7,desk]]);
+    const transfer=track(t,[[0,arrival],[4.8,arrival],[5.23,V(arrival.x,1.024,.143)],[6.48,V(desk.x,1.024,.143)],[7,desk]]);
     if(t<4)transfer.x=cart.group.position.x;
     tray.position.copy(transfer);
     view.camera.set(-3.17,2.46,6.42);
     view.target.set(-3.03,.94,.06);
     moveCam([-1.66,2.25,4.32],[-1.72,.985,.06],ramp(t,.65,4));
-    moveCam([-.74,2.36,1.92],[-.164,1.19,.056],ramp(t,6.45,8.5));
+    moveCam([-.74,2.36-drop,1.92],[-.164,1.19-drop,.056],ramp(t,6.45,8.5));
     // Change to the operator's side once, with the whole record in view.
     if(t>=25){
-      view.camera.set(1.19,2.184,-.554);
-      view.target.set(.68,1.081,.105);
-      moveCam([1.89,1.692,-.81],[.946,1.307,.208],ramp(t,28,30));
+      view.camera.set(1.19,2.184-drop,-.554);
+      view.target.set(.68,1.081-drop,.105);
+      moveCam([1.89,1.692-drop,-.81],[.946,1.307-drop,.208],ramp(t,28,30));
     }
     const index=Math.min(3,Math.max(0,Math.floor((t-8)/4.25)));
     const u=t-8-index*4.25;
     const src=desk.clone().add(local[index]);
-    const high=V(src.x,1.198,src.z);
-    const clear=V(.227,1.097,.063);
+    const high=V(src.x,1.198-drop,src.z);
+    const clear=V(.227,1.097-drop,.063);
     // Leave the entire tray vertically before crossing adjacent housings.
     // Lower in the free corridor, then slide beneath the magnifying lens.
-    const edge=V(-.033,1.198,.063),entry=V(-.033,1.097,.063);
+    const edge=V(-.033,1.198-drop,.063),entry=V(-.033,1.097-drop,.063);
     const p=track(u,[[0,src],[.58,src],[.88,high],[1.23,edge],[1.39,entry],[1.65,clear],[1.81,center],
       [2.4,center],[2.56,clear],[2.82,entry],[2.98,edge],[3.33,high],[3.63,src]]);
     const checking=t>=8&&t<25;
@@ -149,13 +153,13 @@ function inspect(g,m,pose,view){
     station.pen.position.copy(V(.596,1.011,-.15)).lerp(writing,ink);
     station.pen.position.y+=.057*Math.sin(ink*Math.PI);
     station.pen.rotation.z=-1.03*(1-ink);
-    let x=-.576-.992*ramp(t,2.3,4.65)+.982*ramp(t,5.23,6.68);
+    let x=-.576-.992*ramp(t,2.3,4.65)+.982*ramp(t,5.23,6.48);
     const focus=V(x,1.12,0).lerp(transfer,ramp(t,2.95,4.52));
     let hands=idle.map((h,i)=>h.clone().add(V(x,0,0)).lerp(grip(transfer,i?1:-1),ramp(t,4.1,4.78)-ramp(t,7,7.36)));
     let overhead=.25;
     const waiting=1-ramp(t,3.4,4.1);
     hands.forEach((h,i)=>{
-      h.y+=.05*Math.sin(Math.PI*(ramp(t,4.1,4.78)-ramp(t,7,7.36)));
+      h.y+=drop*(1-ramp(t,4.1,4.78))+.05*Math.sin(Math.PI*(ramp(t,4.1,4.78)-ramp(t,7,7.36)));
       h.lerp(V(x+(i?.26:-.26),.844,-.428),waiting);
       h.z-=.127*Math.sin(Math.PI*waiting);
     });
@@ -170,11 +174,11 @@ function inspect(g,m,pose,view){
       if(index===3)focus.lerp(V(-.152,1.12,0),shift);
       const reach=ramp(u,0,.31)-ramp(u,3.85,4.16);
       const grasp=ramp(u,.31,.565)-ramp(u,3.64,3.91);
-      overhead=.25+.2*(ramp(u,0,.26)-ramp(u,3.98,4.25))+.49*reach*(1-ramp(u,.79,.96)+ramp(u,3.29,3.46));
+      overhead=.25+.2*(ramp(u,0,.26)-ramp(u,3.98,4.25))+.19*reach*(1-ramp(u,.79,.96)+ramp(u,3.29,3.46));
       hands=idle.map((h,i)=>{
         const sign=i?1:-1;
         const above=p.clone().add(V(sign*.154,.225,0));
-        const handle=p.clone().add(V(sign*.154,.116,0));
+        const handle=p.clone().add(V(sign*.148,.123,0));
         const start=h.clone().add(V(x,0,0));
         return start.lerp(above,reach).lerp(handle,grasp);
       });
@@ -189,6 +193,7 @@ function inspect(g,m,pose,view){
         const hand=i===0?V(.346,1.087,-.098):station.pen.position.clone().add(penGrip);
         const key=V(.985+(i?.091:-.091)+.04*Math.sin(t*7),1.083+.012*Math.sin(14*t+i*3),-.01+.017*Math.sin(9*t));
         const rest=h.clone().add(V(-.642*(1-cross),0,0));
+        hand.y-=drop;key.y-=drop;
         return rest.lerp(hand,ramp(t,25.19,25.63)).lerp(key,typing);
       });
     }
@@ -199,7 +204,8 @@ function inspect(g,m,pose,view){
     const approach=index===0?0:1-ramp(u,0,.4);
     const back=.208*trayStep+.125*(between+approach);
     for(const hand of hands)hand.z+=back;
-    pose(...hands,focus,x/.98,[overhead,overhead],undefined,true);
+    const bend=.015*ramp(t,6.48,7.24);
+    pose(...hands,focus,x/.98,[overhead,overhead],undefined,true,bend);
     for(const node of operator)node.position.z-=back;
     return t<4?'Vier Tabletts mit je vier Gehäusen anliefern':t<5.4?'Wagen übergeben und Griff lösen':t<7.36?'Erstes Tablett auf den Prüftisch heben':t<8?'Sichtprüfung vorbereiten':
       t<25?'Teil '+(index+1)+' / 4 · '+(u<1.74?'Gehäuse entnehmen':u<2.48?'Bohrbild unter der Lupe prüfen':'Gehäuse zurücklegen'):
