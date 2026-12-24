@@ -1,3 +1,5 @@
+import {withHandling} from './cad-flow.js';
+import {createDoseConcept} from './cad-dose-concept.js';
 import {createPress} from './cad-press.js';
 import {createDose} from './cad-dose.js';
 import {createProduction} from './cad-pack-line.js';
@@ -155,6 +157,7 @@ export function createCadExperience(root){
   }
   const factories={press:createPress,dose:createDose};
   const cells=new Map();
+  let drawing;
   const production=new THREE.Group();scene.add(production);
   const markPart=createProduction(production,m);
   const truck=createAutoTruck(scene,m),guard=createGuard(scene,m);
@@ -214,19 +217,26 @@ export function createCadExperience(root){
       if(obj.centerBracket)obj.centerBracket.position.x=0;
     }
     const design=step===1||step===2;
+    if(drawing)drawing.group.visible=false;
     for(const [id,cell] of cells)cell.group.visible=id===example;
     if(factories[example]){
       if(!cells.has(example)){
-        const cell=factories[example](m);
+        const cell=withHandling(m,example,factories[example](m));
         cells.set(example,cell);
         scene.add(cell.group);
       }
       production.visible=false;
       truck(null);
       logistics(null);
-      guard(example,false);
+      guard(example,step===-1||(step===6&&p>=.72));
       const cell=cells.get(example);
-      const view=cell.update(state);
+      let view=cell.update(state);
+      if(example==='dose'&&step===1){
+        if(!drawing){drawing=createDoseConcept(m);scene.add(drawing.group);}
+        cell.group.visible=false;
+        drawing.group.visible=true;
+        view={target:[0,1,0],camera:[2.4,4,5.6],caption:drawing.update(p)};
+      }
       const workshop=step>=3&&(step<6||p<.47);
       const overlay=root.querySelector('[data-shipment]');
       const fade=step===6?1-THREE.MathUtils.smoothstep(Math.abs(p-.47),.02,.08):0;

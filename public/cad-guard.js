@@ -14,10 +14,14 @@ export function createGuard(scene,m){
   const light=new T.MeshBasicMaterial({color:0x45efab,toneMapped:false,transparent:true,depthWrite:false});
   const amber=new T.MeshStandardMaterial({color:0xe9a323,roughness:.43,metalness:.32});
   const cells={};
-  for(const name of ['inspection','packaging']){
+  const beams=light.clone();
+  beams.opacity=.32;
+  for(const name of ['inspection','packaging','press','dose']){
     const cell=new T.Group();scene.add(cell);cells[name]=cell;cell.visible=false;
-    const pack=name==='packaging',left=pack?-5.1:-2.02,right=pack?4.92:2.06;
-    const back=pack?-2.86:-1.64,front=pack?2.3:1.6;
+    const transfer=name==='press'||name==='dose',dock=name==='dose'?2.70:1.86;
+    const edge=name==='dose'?5.15:3.88;
+    const pack=name==='packaging',left=transfer?-edge:pack?-5.1:-2.02,right=transfer?edge:pack?4.92:2.06;
+    const back=transfer?-1.95:pack?-2.86:-1.64,front=transfer?2.56:pack?2.3:1.6;
     function side(axis,value,sign,spans){
       const wall=new T.Group();cell.add(wall);
       wall.position[axis]=value;
@@ -52,7 +56,7 @@ export function createGuard(scene,m){
             strip.position.set(x,2.095,0);wall.add(strip);
           }
           for(let i=0;i<12;i++){
-            const beam=new T.Mesh(cube,light);
+            const beam=new T.Mesh(cube,transfer?beams:light);
             beam.scale.set(b-a-.14,.008,.008);
             beam.position.set((a+b)/2,.18+.14*i,0);wall.add(beam);
           }
@@ -89,6 +93,11 @@ export function createGuard(scene,m){
       sides.push({cell,axis,value,sign,finishes,mesh});
     }
     side('z',back,-1,pack?[[left,-.6],[-.6,.6,'feed'],[.6,right]]:[[left,right]]);
+    if(transfer){
+      side('z',front,1,[[left,-dock-.79],[-dock-.79,-dock+.79,'curtain'],[-dock+.79,-.56],[-.56,.56,'door'],[.56,dock-.79],[dock-.79,dock+.79,'curtain'],[dock+.79,right]]);
+      for(const x of [left,right])side('x',x,Math.sign(x),[[back,front]]);
+      continue;
+    }
     side('z',front,1,pack?[[left,-3.77],[-3.77,-2.23,'curtain'],[-2.23,2],[2,3.2,'door'],[3.2,right]]:[[left,.58],[.58,1.78,'door'],[1.78,right]]);
     side('x',left,-1,pack?[[back,-.58],[-.58,.58,'belt'],[.58,front]]:[[back,-1.36],[-1.36,-.74,'control'],[-.74,.17],[.17,1.33,'dock'],[1.33,front]]);
     side('x',right,1,[[back,front]]);

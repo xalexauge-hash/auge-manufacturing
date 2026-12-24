@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Box3} from '../public/vendor/three.module.js';
+import {Box3, Vector3} from '../public/vendor/three.module.js';
 import {createMaterials} from '../public/cad-components.js';
 import {createPress, pressInfo} from '../public/cad-press.js';
 
@@ -79,4 +79,48 @@ test('operator hand targets stay within anatomical reach throughout manual press
       }
     }
   }
+});
+
+test('manual pressing follows both components from their trays to the finished tray', () => {
+  const scene = createPress(createMaterials());
+  const housing = external(scene, 'manual housing');
+  const bushing = external(scene, 'manual bushing');
+  const manual = external(scene, 'manual bushing press');
+  const actor = external(scene, 'manual operator');
+  const ram = manual.getObjectByName('press ram');
+  const left = actor.getObjectByName('left glove');
+  const right = actor.getObjectByName('right glove');
+  const support = name => external(scene, name).children[0];
+  const contact = (hand, part, offset) => {
+    scene.group.updateMatrixWorld(true);
+    const position = hand.getWorldPosition(new Vector3()).sub(part.getWorldPosition(new Vector3()));
+    assert.ok(position.distanceTo(offset) < 1e-6);
+  };
+  development(scene, 0, 0);
+  near(housing.position.x, support('manual raw housing tray').parent.position.x);
+  near(housing.position.y, new Box3().setFromObject(support('manual raw housing tray')).max.y);
+  near(bushing.position.x, support('manual bushing tray').parent.position.x);
+  near(bushing.position.y, new Box3().setFromObject(support('manual bushing tray')).max.y);
+  const lastHousing = housing.position.clone();
+  const lastBushing = bushing.position.clone();
+  for (let frame = 1; frame <= 1000; frame++) {
+    const p = frame / 1000;
+    development(scene, 0, p);
+    assert.ok(housing.position.distanceTo(lastHousing) < .02);
+    assert.ok(bushing.position.distanceTo(lastBushing) < .02);
+    lastHousing.copy(housing.position);
+    lastBushing.copy(bushing.position);
+    if (p >= .055 && p <= .215) contact(right, housing, new Vector3(-.1, .073, .045));
+    if (p >= .305 && p <= .459) contact(right, bushing, new Vector3(-.06, .063, .034));
+    if (p >= .825 && p <= .967) contact(left, housing, new Vector3(.074, .076, .046));
+    if (p >= .59) {
+      near(bushing.position.x, housing.position.x);
+      near(bushing.position.z, housing.position.z);
+    }
+    if (p >= .59 && p <= .705)
+      near(ram.position.y, new Box3().setFromObject(bushing).max.y);
+    if (p >= .69) near(bushing.position.y - housing.position.y, .043);
+  }
+  near(housing.position.x, support('manual completed housing tray').parent.position.x);
+  near(housing.position.y, new Box3().setFromObject(support('manual completed housing tray')).max.y);
 });

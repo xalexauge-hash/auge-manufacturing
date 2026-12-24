@@ -23,9 +23,9 @@ const pusherTravel = .421;
 export const pressInfo = {
   label: 'Servopresse',
   duration: 52,
-  durations: [14, 14, 12, 16, 15, 19, 35],
+  durations: [19, 14, 12, 16, 15, 19, 35],
   stages: [
-    ['Den Handarbeitsplatz verstehen', 'Die Bedienerin setzt eine Bundbuchse auf die Gehäusebohrung und presst sie mit einer Handhebelpresse ein. Die Aufnahme muss das Gehäuse direkt unter der Bohrung abstützen.', 'Fügefolge und Auflagepunkte sind festgelegt.', 'BEOBACHTEN'],
+    ['Den Handarbeitsplatz verstehen', 'Die Bedienerin nimmt Gehäuse und Bundbuchse aus getrennten Ablagen, richtet beide in der Aufnahme aus und presst die Buchse mit einer Handhebelpresse ein. Das fertige Gehäuse legt sie rechts ab.', 'Materialbereitstellung, Fügefolge und Fertigteilablage sind erfasst.', 'BEOBACHTEN'],
     ['Pressstation und Zuführung auslegen', 'Wir ordnen Servopresse, Magazin und linear geführten Werkstückträger so an, dass jede Buchse senkrecht zur Bohrung steht.', 'Bauraum und Bewegungsfolge sind im 3D-Modell abgestimmt.', 'KONSTRUIEREN'],
     ['Kraft und Position auswerten', 'Die Steuerung prüft die Kraft auf dem Weg und die Endlage. So erkennt sie auch einen Hub, der endet, bevor die Buchse berührt wurde.', 'Ablauf, Freigaben und Auswertung sind im Programm hinterlegt.', 'PROGRAMMIEREN'],
     ['Aufnahme fertigen und Teile bereitstellen', 'Die Aufspannplatte und die Anschläge werden gefräst. Elektromechanischer Antrieb, Führungen und Sensoren kommen als Zukaufteile dazu.', 'Aufspannplatte und Zukaufteile liegen für die Montage bereit.', 'FERTIGEN'],
@@ -134,8 +134,8 @@ function ram(parent, m, top) {
   }};
 }
 function renderPanel(parent, m) {
-  const group = groupAt(parent, 'press controls', -1.22, 1.38, .56);
-  rod(parent, m.steel, V(-1.22, bed, .54), V(-1.22, 1.26, .54), .034);
+  const group = groupAt(parent, 'press controls', -.925, 1.38, .56);
+  rod(parent, m.steel, V(-.925, bed, .54), V(-.925, 1.26, .54), .034);
   chamferBox(group, m.navy, 0, 0, -.032, .37, .246, .077, .012);
   chamferBox(group, m.black, 0, .021, .009, .34, .177, .024, .007);
   box(group, m.display, 0, .024, .022, .302, .146, .004);
@@ -288,13 +288,13 @@ function feeder(parent, m) {
 function transport(parent, m) {
   const g = groupAt(parent, 'shipping skid');
   for (const z of [-.56, 0, .56]) {
-    chamferBox(g, m.wood, 0, .041, z, 3.60, .082, .112, .004);
-    for (const x of [-1.57, 0, 1.57])
+    chamferBox(g, m.wood, 0, .041, z, 5.4, .082, .112, .004);
+    for (const x of [-2.4,-1.2,0,1.2,2.4])
       chamferBox(g, m.wood, x, .139, z, .203, .113, .128, .003);
   }
-  for (const x of [-1.58, -1.04, -.52, 0, .52, 1.04, 1.58])
+  for (const x of [-2.42,-1.82,-1.21,-.61,0,.61,1.21,1.82,2.42])
     chamferBox(g, m.woodLight, x, .222, 0, .45, .053, 1.46, .003);
-  for (const x of [-1.44, 1.44]) for (const z of [-.53, .53]) {
+  for (const x of [-2.48, 2.48]) for (const z of [-.53, .53]) {
     box(g, m.steel, x, .254, z, .22, .014, .12);
     fastener(g, m, x, .262, z, .017);
     box(g, m.wood, x + Math.sign(x) * .101, .292, z, .105, .086, .124);
@@ -308,12 +308,27 @@ function manualBench(parent, m) {
   chamferBox(group, m.dark, 0, .934, .02, .44, .048, .43, .009);
   chamferBox(group, m.navy, 0, 1.238, -.16, .18, .617, .155, .009);
   chamferBox(group, m.navy, 0, 1.545, -.037, .182, .133, .44, .008);
-  cylinder(group, m.steel, 0, .981, .08, .097, .05);
+  cylinder(group, m.steel, 0, housingBase - .025, .08, .097, .05);
+  for (const x of [-.092, .092]) cylinder(group, m.chrome, x, housingBase + .003, .08, .009, .029);
   const piece = housing(group, m, 'manual housing');
-  piece.position.set(0, housingBase, .08);
-  const book = chamferBox(group, m.plastic, .475, .92, .09, .28, .02, .37, .007);
-  box(group, m.bright, book.position.x, .932, book.position.z, .245, .004, .321);
-  for (let i = 0; i < 7; i++) box(group, m.steel, .475, .935, -.02 + i * .032, .17, .002, .004);
+  function tray(name, mat, x, z, width, depth) {
+    const basket = groupAt(group, name, x, 0, z);
+    box(basket, mat, 0, .92, 0, width, .02, depth);
+    for (const side of [-1, 1]) {
+      box(basket, mat, side * (width / 2 - .007), .942, 0, .014, .024, depth);
+      box(basket, mat, 0, .942, side * (depth / 2 - .007), width - .028, .024, .014);
+    }
+    return V(x, .93, z);
+  }
+  const housingSource = tray('manual raw housing tray', m.navy, -.523, .239, .308, .243);
+  const bushingSource = tray('manual bushing tray', m.plastic, -.264, .281, .189, .205);
+  const completedTray = tray('manual completed housing tray', m.crate, .39, .256, .324, .256);
+  const nest = V(0, housingBase, .08);
+  const aligned = V(0, leadBottom, .08);
+  const lift = V(0, .098, 0);
+  const housingGrip = V(-.1, .073, .045);
+  const completedGrip = V(.074, .076, .046);
+  const bushingGrip = V(-.06, .063, .034);
   const lever = groupAt(group, 'hand lever', .10, 1.546, .13);
   cylinder(group, m.chrome, .071, 1.546, .13, .023, .11, 'x');
   cylinder(lever, m.steel, 0, 0, 0, .059, .076, 'x');
@@ -329,29 +344,42 @@ function manualBench(parent, m) {
   const leftIdle = V(-.34, 1.09, -.12);
   const rightIdle = V(.25, 1.09, -.12);
   return {group, update(p) {
-    const source = V(-.31, .91, .29);
-    const aligned = V(0, leadBottom, .08);
-    const approach = ramp(p, .48, .58);
-    const push = ramp(p, .58, .72);
-    const pull = ramp(p, .79, .95);
+    const approach = ramp(p, .53, .59);
+    const push = ramp(p, .59, .69);
+    const pull = ramp(p, .705, .77);
+    const housingPosition = track(p, [
+      [.055, housingSource], [.105, housingSource.clone().add(lift)],
+      [.18, nest.clone().add(lift)], [.215, nest], [.825, nest],
+      [.865, nest.clone().add(lift)], [.932, completedTray.clone().add(lift)], [.967, completedTray]
+    ]);
+    piece.position.copy(housingPosition);
     const bushingPosition = track(p, [
-      [0, source], [.12, source], [.21, source.clone().add(V(0, .22, 0))],
-      [.30, aligned.clone().add(V(0, .058, 0))], [.37, aligned]
+      [.305, bushingSource], [.354, V(bushingSource.x, 1.206, bushingSource.z)],
+      [.416, V(aligned.x, 1.206, aligned.z)], [.459, aligned]
     ]);
     bushingPosition.y -= (leadBottom - seatBottom) * push;
+    if (p >= .825) bushingPosition.add(housingPosition.clone().sub(nest));
     bushing.position.copy(bushingPosition);
     lever.rotation.x = (.47 * approach + .35 * push) * (1 - pull);
     const manualFace = 1.42 - (1.42 - contactFace) * approach - (contactFace - seatFace) * push;
     plunger.setY(mix(manualFace, 1.42, pull), 1.607);
     lever.updateMatrix();
     const handle = handLocal(V(0, .013, .323).applyMatrix4(lever.matrix));
-    const guide = handLocal(bushingPosition.clone().add(V(-.06, .068, .025)));
-    const placing = ramp(p, .02, .12) * (1 - ramp(p, .37, .46));
-    const working = ramp(p, .37, .47) * (1 - ramp(p, .94, 1));
-    pose(leftIdle.clone().lerp(handle, working), rightIdle.clone().lerp(guide, placing),
-      handLocal(V(0, 1.22, .08)), 0, [.25 * working, .62 * placing]);
-    return p < .36 ? 'Bundbuchse von Hand aufsetzen' :
-      p < .76 ? 'Buchse mit dem Handhebel einpressen' : 'Sitz am Gehäuse prüfen';
+    const loading = ramp(p, .003, .055) * (1 - ramp(p, .215, .255));
+    const guiding = ramp(p, .258, .305) * (1 - ramp(p, .459, .495));
+    const working = ramp(p, .47, .53) * (1 - ramp(p, .77, .804));
+    const unloading = ramp(p, .797, .825) * (1 - ramp(p, .967, 1));
+    const left = leftIdle.clone().lerp(handle, working)
+      .lerp(handLocal(housingPosition.clone().add(completedGrip)), unloading);
+    const right = rightIdle.clone().lerp(handLocal(housingPosition.clone().add(housingGrip)), loading)
+      .lerp(handLocal(bushingPosition.clone().add(bushingGrip)), guiding);
+    const focus = p < .252 ? housingPosition : p < .493 ? bushingPosition : p < .79 ? aligned : housingPosition;
+    pose(left, right, handLocal(focus), 0, [.25 * working + .3 * unloading, .41 * loading + .48 * guiding]);
+    if (p < .255) return 'Rohgehäuse aus der Ablage nehmen und in die Pressaufnahme setzen';
+    if (p < .493) return 'Bundbuchse aus dem Behälter nehmen und auf die Bohrung setzen';
+    if (p < .77) return 'Buchse mit dem Handhebel bis zum Bund einpressen';
+    if (p < .967) return 'Gefügtes Gehäuse aus der Aufnahme heben und rechts ablegen';
+    return 'Fertigteil liegt in der Ablage';
   }};
 }
 
@@ -409,16 +437,16 @@ export function createPress(m) {
   const group = new THREE.Group();
   const machine = groupAt(group, 'servo assembly cell');
   const base = groupAt(machine, 'machine base');
-  table(base, m, 3.15, 1.35, bed);
+  table(base, m, 5.2, 1.35, bed);
   chamferBox(base, m.navy, -.88, .53, -.13, .80, .64, .62, .014);
   chamferBox(base, m.satin, -.89, .534, .194, .723, .553, .039, .008);
   box(base, m.dark, -.574, .529, .223, .051, .133, .034);
   for (let i = 0; i < 7; i++)
     box(base, m.steel, -.982, .298 + i * .020, .215, .346, .008, .004);
   for (const z of [-.123, .123]) {
-    box(base, m.navy, 0, .934, z, 3.13, .047, .047);
-    box(base, m.chrome, 0, .96, z, 3.13, .012, .032);
-    for (let i = -7; i <= 7; i += 1) fastener(base, m, i * .204, .968, z, .009);
+    box(base, m.navy, 0, .934, z, 5.18, .047, .047);
+    box(base, m.chrome, 0, .96, z, 5.18, .012, .032);
+    for (let i = -12; i <= 12; i += 1) fastener(base, m, i * .204, .968, z, .009);
   }
   const platen = support(machine, m);
   const mechanics = pressMechanics(machine, m);
@@ -448,7 +476,7 @@ export function createPress(m) {
   const manual = manualBench(group, m);
   const parts = componentBench(group, m);
   const skid = transport(group, m);
-  const worker = groupAt(group, 'service technician', -1.05, 0, .73);
+  const worker = groupAt(group, 'service technician', -.755, 0, .73);
   worker.rotation.y = Math.PI;
   const poseWorker = technician(worker, m, false, 0x365668, true);
 
@@ -524,6 +552,7 @@ export function createPress(m) {
     return {...blend(wide, detail, close), caption, phase: 5, complete: false, signal: failed ? 'fault' : finished ? 'ok' : ''};
   }
   function update(state) {
+    pieces.forEach(({part},i)=>part.position.set(-(i+1)*pitch,housingBase,0));
     const development = state.mode === 'development';
     const step = development ? state.stage : -1;
     const p = THREE.MathUtils.clamp(state.stageProgress ?? 0, 0, 1);
@@ -548,13 +577,19 @@ export function createPress(m) {
     if (step === -1) {
       const current = display(state.time ?? 0);
       const features = {gripper: [0, leadBottom + .03, -.19], fixture: [0, 1.05, 0],
-        sensor: [0, mechanics.plunger.group.position.y + .12, 0], software: [-1.22, 1.38, .56]};
+        sensor: [0, mechanics.plunger.group.position.y + .12, 0], software: [-.925, 1.38, .56]};
       const target = features[state.selectedPart];
       return target ? {...current, target, camera: V(...target).add(V(.83, .52, 1.15)).toArray()} : current;
     }
     if (step === 0) {
       manual.group.visible = true;
-      return {camera: [.92, 1.95, 2.62], target: [0, 1.15, .16], caption: manual.update(p), phase: 0, complete: false};
+      const feedView = {camera: [-2.04, 2.56, 1.92], target: [-.19, 1.08, .19]};
+      const outfeedView = {camera: [1.78, 2.44, 2.34], target: [.17, 1.08, .16]};
+      const distance = ramp(p, .443, .577);
+      const view = blend(feedView, outfeedView, distance);
+      view.camera[1] += .56 * Math.sin(distance * Math.PI);
+      view.camera[2] += .72 * Math.sin(distance * Math.PI);
+      return {...view, caption: manual.update(p), phase: 0, complete: false};
     }
     if (step === 3) {
       parts.visible = true;
@@ -565,10 +600,10 @@ export function createPress(m) {
     if (step === 6) {
       if (p >= .72) {
         const result = display(0);
-        const loaded = ramp(p, .85, .98);
+        const loaded = ramp(p, .72, .98);
         carrier.position.x = mix(-.042, 0, loaded);
-        carrier.visible = p >= .85;
-        for (const {bushing} of pieces) bushing.visible = p >= .85;
+        carrier.visible = true;
+        for (const {bushing} of pieces) bushing.visible = true;
         mechanics.plunger.setY(upperFace - .155 * ramp(p, .72, .76) * (1 - ramp(p, .78, .84)),
           servoMount + .085);
         return {...result, caption: p < .85 ? 'Leerhub · Pressachse referenzieren' :
@@ -603,7 +638,6 @@ export function createPress(m) {
     shield.outer.visible = false;
     panel.group.visible = false;
     if (step === 1) {
-      base.visible = true;
       mechanics.frame.visible = p >= .24;
       feed.group.visible = p >= .52;
       feed.group.position.y = 0;
@@ -619,5 +653,15 @@ export function createPress(m) {
       'Ablaufprogramm · Freigaben, Endlage und Kraft-Weg-Auswertung';
     return {...wide, caption, phase: step, complete: false};
   }
-  return {group, update};
+  function transfer(f){
+    carrier.visible=true;
+    carrier.position.x=(f.side<0?0:5*pitch)+f.travel;
+    if(!f.side)carrier.position.x=stateAt(f.core).units*pitch;
+    pieces.forEach(({part,bushing},i)=>{
+      const pos=f.parts[i];
+      if(pos)part.position.set(pos.x-carrier.position.x,pos.y,pos.z);
+      if(f.side>0)bushing.position.set(part.position.x+carrier.position.x,part.position.y+seatBottom-housingBase,part.position.z);
+    });
+  }
+  return {group, update, transfer};
 }

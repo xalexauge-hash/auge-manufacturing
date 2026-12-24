@@ -360,3 +360,21 @@ bleiben über dem Tisch. Zwölf Ansichten in Chrome, 46 Tests bestanden,
 13 Seiten geprüft. Keine Gehbewegung, Füße bleiben am Platz.
 Offen bleibt die detaillierte Fingerbeugung beim Greifen. Das vereinfachte
 Handmodell erlaubt keine ergonomische oder sicherheitstechnische Freigabe.
+
+Runde 12 · Materialfluss für Presse und Dosieren · Basis eee45f8
+Die Herkunft und das Ziel der Teile fehlten. Die Handarbeitsplätze zeigen
+getrennte Rohteile, Buchsen bzw. Dichtungen und eine Fertigteilablage.
+Im Betrieb übernehmen zwei Roboter den Transfer von und zu Paletten.
+Die Träger bewegen sich erst nach dem Lösen und Anheben des Greifers.
+Zusätzliche Führungslänge, Schutzzaun und markierte Lichtvorhänge an
+beiden Zugängen. Fall 04 hat ein eigenes animiertes CAD-Schema mit
+vergrößerter Dichtungsbahn. Dauer je Betriebscharge jetzt 108 Sekunden.
+
+Prüfung
+49 Tests bestanden. Pro Zelle 2.161 Zeitpunkte einschließlich Anfang und Ende
+auf Reichweite, Objektkontinuität und Übergabepositionen geprüft. Handphasen
+in 1.001 Stellungen geprüft. Browserstichproben zu Konzept und Materialfluss,
+vier Projektwechsel bei 375 und 1280 Pixeln, Links auf 13 Seiten geprüft.
+Keine vollständige Kollisionsprüfung, keine ergonomische oder technische
+Freigabe. Der gezeigte Zyklus beginnt und endet mit bereitgestellten Paletten.
+Ein Zutritt zum Palettenwechsel mit Stopp ist noch nicht animiert.

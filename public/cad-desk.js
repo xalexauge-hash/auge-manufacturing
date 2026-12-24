@@ -176,9 +176,10 @@ export function createDesk(renderer,m){
     dose:['Dichtungsauftrag','Grundgestell','Linearführung','Aufnahme','Portal','Linearachsen','Mischkopf','Sensorik','Steuerung']
   };
   return (scene,camera,step,p,inspect,example,center)=>{
-    const concept=step===1,entries=example?models[example].slice(1):layers[inspect?0:1];
+    const concept=step===1,schematic=concept&&example==='dose';
+    const entries=schematic?['Beladen','Zuführen','Positionieren','Dosierbahn','Ausfördern','Entladen']:example?models[example].slice(1):layers[inspect?0:1];
     const cursor=concept ? .48+p*(entries.length-.48)/.7 : p*entries.length/.95;
-    const index=Math.min(entries.length-1,Math.floor(cursor));
+    const index=schematic?[0,.16,.32,.42,.70,.86].findLastIndex(t=>p>=t):Math.min(entries.length-1,Math.floor(cursor));
     const key=[step,inspect,index,example].join('/');
     if(key!==last){
       last=key;

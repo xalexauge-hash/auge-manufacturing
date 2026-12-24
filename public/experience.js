@@ -1,3 +1,4 @@
+import {lineInfo} from './cad-flow.js';
 import {pressInfo} from './cad-press.js';
 import {doseInfo} from './cad-dose.js';
 import {createCadExperience} from './cad-scenes.js';
@@ -56,7 +57,7 @@ import {CART_DURATION,LINE_DURATION,MANUAL_PACK_DURATION,PACK_DEPLOYMENT} from '
       times:[3.25,27,36.16,46,53,57,69.5],
       done:['Palette voll. Das Band läuft weiter.','Zwölf Kisten mit 48 Gehäusen stehen auf der neuen Palette. Die nächste Kiste wird bereits befüllt.']
     },
-    press:pressInfo,dose:doseInfo
+    press:lineInfo(pressInfo,'press'),dose:lineInfo(doseInfo,'dose')
   };
   const playlist=Object.keys(projects);
   document.querySelectorAll('[data-experience]').forEach(root=>{
@@ -124,6 +125,7 @@ import {CART_DURATION,LINE_DURATION,MANUAL_PACK_DURATION,PACK_DEPLOYMENT} from '
     function resume(){paused=false;updateMotion();setText('.ax-autoplay-label','Automatischer Wechsel nach vollständiger Charge');run();}
     stageButtons.forEach(b=>b.addEventListener('click',()=>{const i=Number(b.dataset.stageButton);if(mode!=='development')setMode('development');elapsed=starts[i]+(reduced.matches?durations[i]*.7:0);showStage(i);render();if(!reduced.matches)resume();}));
     cycleButtons.forEach((b,i)=>b.addEventListener('click',()=>{
+      if(b.hidden)return;
       pause();
       setMode('operation',project().times?.[i]??project().cycle[i][2]);
     }));

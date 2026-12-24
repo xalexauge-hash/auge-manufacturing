@@ -1,6 +1,6 @@
 import * as THREE from './vendor/three.module.js';
 import {box, cabinet, chamferBox, conveyor, extrusion, fastener} from './cad-components.js';
-import {mount, ramp, rod, solid, technician, V} from './cad-cart.js';
+import {mount, ramp, rod, solid, technician, track, V} from './cad-cart.js';
 import {fixturePlate} from './cad-machined.js';
 
 const pitch = .62;
@@ -25,10 +25,10 @@ const cycleCopy = [
 ];
 export const doseInfo = {
   duration: 52,
-  durations: [14, 14, 16, 23, 24, 21, 28],
+  durations: [25, 14, 16, 23, 24, 21, 28],
   label: 'Dichtungsauftrag',
   stages: [
-    ['Gehäusedeckel von Hand abdichten', 'Der Bediener legt eine zugeschnittene Schaumdichtung in die Deckelnut.', 'Der Handgriff und die Lage der Dichtkontur sind erfasst.', 'IST-PROZESS'],
+    ['Gehäusedeckel von Hand abdichten', 'Der Bediener entnimmt Deckel und Schaumdichtung aus ihren Behältern, legt die Dichtung ein und legt den fertigen Deckel ab.', 'Der manuelle Materialfluss und die Lage der Dichtkontur sind erfasst.', 'IST-PROZESS'],
     ['Dosiervorgang auslegen', 'Wir legen Förderteilung, Arbeitsraum und die Lage der Deckelnut fest.', 'Werkstück und Anlage sind räumlich aufeinander abgestimmt.', 'KONZEPT'],
     ['Dichtkontur programmieren', 'Wir definieren Startpunkt, Düsenabstand und die geschlossene Kontur im CNC-Programm.', 'Der Mischkopf kann den vorgesehenen Weg abfahren.', 'KONSTRUKTION'],
     ['Aufnahme fräsen', 'Wir fertigen die Trägeraufnahme und bereiten die zugekauften Linearachsen vor.', 'Eigenfertigung und Zukaufteile stehen für die Montage bereit.', 'FERTIGUNG'],
@@ -147,7 +147,7 @@ export function doseState(time) {
 function makeCell(parent,m,poly,gasket) {
   const g = mount(parent,new THREE.Group());
   g.name = 'Dosierzelle';
-  const belt = conveyor(m,{length:5.76,width:.64,height:beltY});
+  const belt = conveyor(m,{length:9.34,width:.64,height:beltY});
   g.add(belt.group);
   const fixed = mount(g,new THREE.Group());
   const portal = mount(g,new THREE.Group());
@@ -296,13 +296,13 @@ function makeCell(parent,m,poly,gasket) {
   });
 
   const transport = mount(g,new THREE.Group());
-  for(const x of [-2.32,0,2.32]) {
+  for(const x of [-4.47,-2.23,0,2.23,4.47]) {
     chamferBox(transport,m.wood,x,.06,0,.18,.12,1.46,.01);
     for(const z of [-.69,.67]) for(const d of [-.054,.054])
       fastener(transport,m,x+d,.124,z,.009);
   }
   for(const z of [-.28,.28])
-    chamferBox(transport,m.woodLight,0,.148,z,5.75,.056,.16,.007);
+    chamferBox(transport,m.woodLight,0,.148,z,9.34,.056,.16,.007);
   const skid = mount(parent,new THREE.Group()); skid.add(transport);
 
   function setTool(tcp, lock, dispensing, fault, ready, connected) {
@@ -319,6 +319,7 @@ function makeCell(parent,m,poly,gasket) {
     belt.animate(0,[s.travel]);
     setTool(s.tcp,s.lock,s.dispensing,s.fault,s.lock > 0,portal.visible && supply.visible);
     trays.forEach(({tray,piece},i)=>{
+      piece.group.position.set(0,lidY-beltY,0);
       tray.position.set(s.pieces[i].x,beltY+.003,0);
       tray.visible=i<count;
       showBead(piece,s.pieces[i].bead);
@@ -339,7 +340,17 @@ function makeCell(parent,m,poly,gasket) {
     g.position.set(x,y,0);
     skid.position.set(x,0,0);
   }
-  return {group:g,apply,assemble,locate,skid};
+  function transfer(f){
+    const s=doseState(f.core);
+    belt.animate(0,[s.travel+f.travel]);
+    trays.forEach(({tray,piece},i)=>{
+      tray.visible=true;
+      tray.position.x=s.pieces[i].x+f.travel;
+      const pos=f.parts[i];
+      if(pos)piece.group.position.copy(pos).sub(tray.position);
+    });
+  }
+  return {group:g,apply,assemble,locate,skid,transfer};
 }
 const wide = {camera:[4.12,3.8,5.75],target:[0,1.07,0]};
 const close = {camera:[.11,1.5,.51],target:[0,1.022,0]};
@@ -371,42 +382,62 @@ function inspectPart(id,s) {
 function makeManual(g,m,poly) {
   workbench(g,m,1.86,.85);
   const piece = cover(g,m,poly,m.rubber,true);
-  piece.group.position.y=.913;
-  for(const x of [-.54,.55]) {
-    const stack = mount(g,new THREE.Group(),x,.913,.125);
-    for(let i=0;i<2;i++) {
-      const blank = cover(stack,m,poly,m.rubber,true);
-      blank.group.position.y=i*.05;
-      blank.bead.visible=false;
+  piece.group.name='manual cover';
+  g.add(piece.bead);
+  piece.bead.name='manual gasket';
+  const raw=V(-.47,.924,.073), work=V(0,.913,.073), finished=V(.47,.924,.073);
+  const foam=V(0,.924+.0056-(grooveY+.003),-.251);
+  function bin(name,at,w,d,color) {
+    const tray=mount(g,new THREE.Group(),at.x,.913,at.z);
+    tray.name=name;
+    chamferBox(tray,color,0,.0055,0,w,.011,d,.004);
+    for (const side of [-1,1]) {
+      chamferBox(tray,color,side*(w/2-.006),.022,0,.012,.034,d,.004);
+      chamferBox(tray,color,0,.022,side*(d/2-.006),w-.024,.034,.012,.004);
+      chamferBox(tray,m.dark,side*(w/2+.006),.015,0,.018,.012,.072,.003);
     }
   }
-  chamferBox(g,m.navy,.565,.932,-.21,.19,.015,.25,.004);
-  for(const z of [-.29,-.245,-.2])
-    box(g,m.satin,.563,.941,z,.158,.001,.012);
-  piece.bead.name='manual gasket';
-  const operator=mount(g,new THREE.Group(),0,0,-.21);
+  bin('Behälter Rohdeckel',raw,.46,.353,m.plastic);
+  bin('Behälter Dichtungen',foam,.414,.295,m.crate);
+  bin('Behälter Fertigteil',finished,.46,.353,m.navy);
+  const operator=mount(g,new THREE.Group(),0,0,-.16);
   operator.name='gasket operator';
   const pose=technician(operator,m,false,0x345768,true);
+  const raise=at=>at.clone().add(V(0,.104,0));
+  const coverPath=[
+    [0,raw],[.10,raw],[.16,raise(raw)],[.25,raise(work)],[.30,work],
+    [.80,work],[.84,raise(work)],[.91,raise(finished)],[.96,finished],[1,finished]
+  ];
+  const foamPath=[
+    [0,foam],[.45,foam],[.50,raise(foam)],[.57,raise(work)],[.63,work],[1,work]
+  ];
+  // Fingertips extend 68 mm below the wrist and 8 mm toward the center.
+  const coverWrist=at=>at.clone().add(V(0,.021+.068,0));
+  const gasketWrist=at=>at.clone().add(V(0,grooveY+.003+.0056+.068,0));
+  const above=(at,amount=.075)=>at.clone().add(V(0,amount,0));
+  const handPath=[
+    [0,above(coverWrist(raw),.07)],[.05,above(coverWrist(raw),.05)],[.10,coverWrist(raw)],
+    [.16,coverWrist(raise(raw))],[.25,coverWrist(raise(work))],[.30,coverWrist(work)],
+    [.34,above(coverWrist(work))],[.40,above(gasketWrist(foam))],[.45,gasketWrist(foam)],
+    [.50,gasketWrist(raise(foam))],[.57,gasketWrist(raise(work))],[.63,gasketWrist(work)],
+    [.68,gasketWrist(work).add(V(0,-.001,0))],[.71,gasketWrist(work)],
+    [.75,above(gasketWrist(work),.056)],[.77,above(coverWrist(work),.05)],[.80,coverWrist(work)],
+    [.84,coverWrist(raise(work))],[.91,coverWrist(raise(finished))],[.96,coverWrist(finished)],
+    [1,above(coverWrist(finished),.075)]
+  ];
   return p=>{
-    // Grip before lifting. Clear the rim vertically before moving over the lid.
-    const lift=ramp(p,.15,.27)-ramp(p,.49,.66);
-    const across=ramp(p,.27,.49);
-    const offsetZ=-.285*(1-across);
-    const offsetY=.095*lift-.0114*(1-ramp(p,.15,.27));
-    piece.bead.position.set(0,offsetY,offsetZ);
-    const pressure=ramp(p,.68,.76)-ramp(p,.78,.83);
-    const approach=ramp(p,0,.085)-ramp(p,.91,1);
-    const lower=ramp(p,.085,.15)-ramp(p,.83,.91);
-    // Glove fingertips lie 68 mm below and 8 mm inboard of the wrist anchor.
-    const top=.913+grooveY+.003+.0056+offsetY;
-    const grip=V(0,top,offsetZ-operator.position.z);
-    const hands=[-1,1].map(side=>V(
-      side*(.267-.087*approach),
-      THREE.MathUtils.lerp(1.075,top+.068-.001*pressure,lower),
-      THREE.MathUtils.lerp(-.304,offsetZ,approach)-operator.position.z
-    ));
-    pose(...hands,grip,0,[.1,.1]);
-    return p<.27?'Schaumdichtung aufnehmen':p<.68?'Dichtung in die umlaufende Deckelnut einsetzen':p<.83?'Dichtung an beiden Seiten andrücken':'Deckel mit eingelegter Dichtung';
+    piece.group.position.copy(track(p,coverPath));
+    piece.bead.position.copy(p>=.63?piece.group.position:track(p,foamPath));
+    operator.position.x=.36*(ramp(p,.83,.92)-(1-ramp(p,.15,.26)));
+    const wrist=track(p,handPath).sub(operator.position);
+    const spread=.201-.021*(ramp(p,.34,.40)-ramp(p,.75,.77));
+    const hands=[-1,1].map(side=>wrist.clone().add(V(side*spread,0,0)));
+    pose(...hands,wrist.clone().add(V(0,-.068,0)),0,[.1,.1],undefined,false,0,operator.position.x);
+    return p<.30?'Rohdeckel aus dem Behälter auf den Arbeitsplatz setzen':
+      p<.50?'Schaumdichtung aus dem Vorratsbehälter aufnehmen':
+      p<.63?'Schaumdichtung in die umlaufende Deckelnut einsetzen':
+      p<.75?'Dichtung an beiden Seiten andrücken':
+      p<.96?'Fertigen Deckel in den Ablagebehälter legen':'Deckel mit eingelegter Dichtung abgelegt';
   };
 }
 
@@ -525,5 +556,5 @@ export function createDose(m) {
     return {...view,caption,phase,complete,signal};
   }
   update({mode:'operation',time:0});
-  return {group,update};
+  return {group,update,transfer:cell.transfer};
 }

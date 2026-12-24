@@ -68,33 +68,61 @@ test('deployment leaves the empty line referenced and four blank covers at the o
   assert.deepEqual(snapshot(),delivered);
 });
 
-test('manual gasket clears the lid and stays under both fingertips without crossing the bench', () => {
+test('manual cover and gasket move from their bins into a finished assembly without jumps', () => {
   const scene=createDose(createMaterials());
   const operator=scene.group.getObjectByName('gasket operator');
+  const cover=scene.group.getObjectByName('manual cover');
   const gasket=scene.group.getObjectByName('manual gasket');
+  const input=scene.group.getObjectByName('Behälter Rohdeckel');
+  const foam=scene.group.getObjectByName('Behälter Dichtungen');
+  const output=scene.group.getObjectByName('Behälter Fertigteil');
   const box=new Box3();
+  let prevCover,prevGasket;
   for(let n=0;n<=1000;n++){
     scene.update({mode:'development',stage:0,stageProgress:n/1000});
     operator.updateMatrixWorld(true);
     gasket.updateWorldMatrix(true,false);
     const ring=box.setFromObject(gasket).clone();
+    const coverHeld=n>=100&&n<=300||n>=800&&n<=960;
+    const gasketHeld=n>=450&&n<=710;
     assert.ok(ring.min.y>=.913-1e-6);
-    if(n>=270&&n<=490)assert.ok(ring.min.y>.938);
+    if(n>=160&&n<=250||n>=840&&n<=910)assert.ok(cover.position.y>1.0);
+    if(n>=500&&n<=570)assert.ok(ring.min.y>1.0);
+    if(n===0){
+      assert.equal(cover.position.x,input.position.x);
+      assert.equal(gasket.position.z,foam.position.z);
+    }else{
+      assert.ok(cover.position.distanceTo(prevCover)<.011);
+      assert.ok(gasket.position.distanceTo(prevGasket)<.011);
+    }
+    if(n>=630)assert.deepEqual(gasket.position.toArray(),cover.position.toArray());
+    if(n===1000){
+      assert.equal(cover.position.x,output.position.x);
+      assert.equal(cover.position.y,output.position.y+.011);
+    }
+    prevCover=cover.position.clone();
+    prevGasket=gasket.position.clone();
     for(const side of ['left','right']){
       const glove=operator.getObjectByName(side+' glove');
       const elbow=operator.getObjectByName(side+' elbow').position;
       const shoulder=operator.getObjectByName(side+' shoulder').position;
       const reach=shoulder.distanceTo(glove.position);
-      assert.ok(reach>.35&&reach<.64);
+      assert.ok(reach<.677);
       assert.ok(elbow.y<shoulder.y&&elbow.y-.056>.913);
       assert.ok(Math.abs(shoulder.distanceTo(elbow)-.32)<1e-6);
       assert.ok(Math.abs(elbow.distanceTo(glove.position)-.357)<1e-6);
       const hand=box.setFromObject(glove);
       assert.ok(hand.min.y>.913);
-      if(n>=150&&n<=830){
+      if(gasketHeld){
         assert.ok(Math.abs(hand.min.y-ring.max.y)<.0011);
-        assert.ok(Math.abs(hand.getCenter(glove.position.clone()).z-gasket.position.z)<.001);
-        assert.ok(Math.abs(Math.abs(glove.position.x)-.180)<1e-6);
+      }else if(coverHeld){
+        assert.ok(Math.abs(hand.min.y-cover.position.y-.021)<1e-6);
+      }
+      if(gasketHeld||coverHeld){
+        const held=gasketHeld?gasket:cover;
+        const spread=gasketHeld?.180:.201;
+        assert.ok(Math.abs(Math.abs(glove.position.x+operator.position.x-held.position.x)-spread)<1e-6);
+        assert.ok(Math.abs(glove.position.z+operator.position.z-held.position.z)<1e-6);
       }
     }
   }
