@@ -28,19 +28,25 @@ eleventyComputed:
 </section>
 
 <section class="content-section service-work" id="vorgehen">
-  <figure class="service-example">
+  <figure class="service-example"{% if not service.example %} id="ergebnisse"{% endif %}>
     <img src="/public/images/services/{{ service.detailImage }}" width="960" height="540" alt="{{ service.detailAlt }}" loading="lazy">
     <figcaption>
-      <h2>{{ service.example }}</h2>
-      <p>{{ service.caption }}</p>
+      <h2>{{ service.example or service.heading }}</h2>
+      {% if service.example %}
+        <p>{{ service.caption }}</p>
+      {% else %}
+        {% for paragraph in service.delivery %}<p>{{ paragraph }}</p>{% endfor %}
+      {% endif %}
     </figcaption>
   </figure>
+  {% if service.example %}
   <div id="ergebnisse" class="service-delivery">
     <h2>{{ service.heading }}</h2>
     <div>
       {% for paragraph in service.delivery %}<p>{{ paragraph }}</p>{% endfor %}
     </div>
   </div>
+  {% endif %}
 </section>
 
 <section class="content-section service-inquiry" id="einstieg">

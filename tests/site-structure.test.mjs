@@ -37,6 +37,18 @@ test('home lists each service once and links from the overview land on its check
   assert.ok(links(main('/leistungen/cnc/')).includes('/maschinenpark/'));
 });
 
+test('machining and machine construction each pair one description with the detail photo',()=>{
+  for(const id of ['cnc','sondermaschinen']){
+    const page=main('/leistungen/'+id+'/');
+    const service=services.find(s=>s.id===id);
+    assert.equal(page.match(/id="ergebnisse"/g)?.length,1);
+    assert.equal(page.match(/<h2\b/g)?.length,2);
+    assert.ok(page.includes(service.detailImage));
+    for(const paragraph of service.delivery)assert.equal(page.split(paragraph).length,2);
+  }
+  assert.match(main('/leistungen/sondermaschinen/'),/Unsere Partnerfirmen erstellen das Sicherheitskonzept/);
+});
+
 test('workshop photos and MIBS specifications appear on the corresponding services',()=>{
   const cnc=main('/leistungen/cnc/');
   assert.match(cnc,/services\/serienteile\.jpg/);

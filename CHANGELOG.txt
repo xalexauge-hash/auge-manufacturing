@@ -536,3 +536,9 @@ Nachtrag · MIBS als Kundenprojekt · Basis 9aa1c06
 Startseite, Leistungsübersicht und Seitenbeschreibung ordnen das MIBS
 als Sonderanfertigung ein. Das Projekt bleibt mit Foto und der für den
 Kunden ausgelegten Spannungsversorgung an erster Stelle der Detailseite.
+
+Nachtrag · Leistungsseiten · Basis 879a4df
+
+Auf den Seiten CNC-Fräsen und Sondermaschinenbau stehen die Detailfotos
+direkt beim Leistungsumfang. Die separaten Texte zu Fräskonturen und
+Profilanschlägen entfallen. Partnerfirmen erstellen das Sicherheitskonzept.
