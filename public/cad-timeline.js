@@ -55,7 +55,7 @@ export function inspectionState(time,returnToSource=false){
   return {tcp,grip,parts,clampAmount,capture,phase,index,complete:time>=72,processed:parts.filter(p=>p.owner==='output').length};
 }
 export const LOWER=.65,UPPER=1.65,CRATE_HEIGHT=.34,FOLDED_HEIGHT=.10;
-export const PACK_BASES=[[4.12,0,-.91],[0,0,-1.4],[-3.9,0,-.15]];
+export const PACK_BASES=[[4.12,0,-.91],[0,0,-1.4],[-4.06,0,.98]];
 export const PACK_PARKS=[[3.4,2.25,0],[-.96,2.25,-1.4],[-3.15,2.2,.35]];
 export const FEED_PICK=[0,1.69875,-2.35];
 export const palletSlot=i=>[-3.295+(i%2)*.59,.157+Math.floor(i/2)*.348,1.3];
@@ -68,7 +68,7 @@ const crateTop=p=>[p[0],p[1]+CRATE_HEIGHT,p[2]];
 export function packagingState(time){
   time=clamp(time,0,PACKAGING_DURATION);
   const local=Math.max(0,time-3),index=Math.min(3,Math.floor(local/26)),t=Math.min(26,local-index*26),started=time>=3;
-  const stackX=time<3?-2.4+5.8*ease(time/3):3.4;
+  const stackX=time<3?-5.55+8.95*ease(time/3):3.4;
   const stackBase=[stackX,LOWER+.01,0],pick=[3.4,LOWER+.01+(3-index)*FOLDED_HEIGHT+FOLDED_HEIGHT,0],drop=[2.4,UPPER+.01,0],fill=[0,UPPER+.01,0],pickup=[-2.4,UPPER+.01,0],dest=palletSlot(index);
   let r1=PACK_PARKS[0],r2=PACK_PARKS[1],r3=PACK_PARKS[2],g1=0,g2=0,g3=0,phase=0,owner='stack',fold=0,box=[...pick],filled=0,movingPart=null;
   if(started){
@@ -132,9 +132,30 @@ export function cartState(time){
   const next=t>=127;
   const approach=next?ramp(127,132):ramp(0,4)-ramp(122,127);
   const away=next?0:clamp((t-4)/4.2)-clamp((t-117.8)/4.2);
-  const phase=t>=119.4?5:extension<1?0:part.phase;
+  const changing=tray<3&&t>=start+25.7;
+  const phase=t>=119.4?6:changing?5:extension<1?0:part.phase;
   const caption=t<4?'Wagen 01 · 16 Gehäuse anliefern':next?'Wagen 02 · Neue Charge andocken':
+    changing?(t<start+27.4?'IoT-Wagen · Mikrocontroller für den Teleskophub':'Teleskophub · Tablett '+(tray+2)+' auf Übergabehöhe'):
     t>=122?'Wagen 01 · Geprüfte Charge abholen':t>=119.4?'Prüfprotokoll gespeichert · Wagen freigeben':
     'Tablett '+(tray+1)+' / 4 · '+(extension<1?(local===0?'Einziehen':'Zurückgeben'):count+' / 16 geprüft');
   return {tray,extension,lift,local,count,next,approach,away,phase,caption,complete:t>=132};
+}
+
+
+// Presentation clock for the staffed handoffs. The motion clock cannot
+// advance during access, including when seeking directly into pickup.
+export const LINE_DURATION=135;
+export function pickupOffset(t){
+  return 5.55*(1-ease((t-123)/3)+ease((t-127)/6));
+}
+export function lineCycle(t){
+  // The fork tip passes the light curtain at z=2.30, with its datum at z=1.30.
+  const access=pickupOffset(t)<=1+.5625;
+  const motion=access?PACKAGING_DURATION:clamp(t-12,0,PACKAGING_DURATION);
+  const caption=t<3?'Faltkisten anliefern':t<5.25?'Palette am Einlauf abstellen':
+    t<7.25?'Kistenstapel auf die untere Ebene setzen':t<12?'Einlauf räumen':
+    t<119?'':t<122?'Palette voll · Roboter in Parkposition':
+    t<127&&!access?'Hubwagen nähert sich dem Palettierplatz':t<127?'Lichtvorhang unterbrochen · Palettierroboter gestoppt':
+    access?'Roboter gestoppt · Palette abholen':'Zone frei · Wiederanlauf gesperrt';
+  return {motion,access,caption,complete:t>=133};
 }

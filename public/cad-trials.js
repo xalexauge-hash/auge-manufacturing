@@ -28,10 +28,7 @@ export function createTrialKit(s,example,m){
     cone.position.set(0,2.38,-.95);slide.add(cone);
   }else{
     box(group,m.steel,0,1.58,.44,1,.05,.05);
-    box(slide,m.navy,0,1.69,.44,.08,.23,.055);
-    box(slide,m.amber,0,1.81,.42,.12,.105,.1);
-    box(slide,m.black,0,1.81,.365,.065,.065,.025);
-    box(slide,m.green,0,1.81,0,.008,.008,.73);
+    box(slide,m.green,0,1.711,0,.008,.008,.7);
   }
   return {group,update(state){
     const shift=(inspect?.255:-.46)*(1-state.correction);
@@ -47,8 +44,9 @@ export function createTrialKit(s,example,m){
       slide.visible=state.fault||state.time>=7.4&&state.time<9;
       slide.children[0].material.color.copy(signal.color);
     }else{
-      slide.children[3].material=signal;
-      slide.children[3].visible=state.time<20.6;
+      s.centerBracket.position.x=shift;
+      slide.children[0].material=signal;
+      slide.children[0].visible=state.time<20.6;
     }
   }};
 }

@@ -1,3 +1,4 @@
+import {createCartController} from './cad-iot.js';
 import * as T from './vendor/three.module.js';
 import {box,chamferBox} from './cad-components.js';
 import {createCart} from './cad-cart.js';
@@ -48,6 +49,7 @@ export function createLogistics(scene,s,m,batch){
   box(shoe,m.chrome,0,1.018,.75,.032,.066,.83);
   for(const z of [.323,1.177])box(shoe,m.amber,0,1.03,z,.06,.062,.047);
   const tag=box(group,m.amber,0,.151,.457,.29,.04,.008);
+  const controller=createCartController(group,m,batch);
   batch(lift);batch(carrier);
   return (time)=>{
     holder.visible=time!==null;
@@ -55,6 +57,7 @@ export function createLogistics(scene,s,m,batch){
     s.parts.forEach(p=>p.visible=true);
     if(time===null){s.terminal.record(0);return;}
     const state=cartState(time);
+    controller(state);
     const {tray,extension,local,count,next,approach,away}=state;
     group.position.set(dock-6*(1-approach),0,.75);
     tag.material=next?m.plastic:count===16?m.green:m.amber;

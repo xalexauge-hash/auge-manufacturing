@@ -163,13 +163,17 @@ export function technician(scene,m,porter=false) {
       glove.position.copy(hand);
     };
   });
-  return (left,right,focus,walk=0,overhand=[0,0],distance,continuous=false)=>{
+  return (left,right,focus,walk=0,overhand=[0,0],distance,continuous=false,squat=0)=>{
     torso.position.set(.98*walk,.858-.018*Math.sin(walk*2*Math.PI)**2,-.41);
     torso.rotation.y=Math.atan2(focus.x-torso.position.x,.48)*.35;
     torso.rotation.x=.25+.17*ramp(1.25-focus.y,0,.4);
     if(continuous){
       torso.position.z=-.454;
       torso.rotation.x=.215+.29*ramp(focus.z,-.185,.33);
+    }
+    if(squat){
+      torso.position.y-=squat;
+      torso.rotation.x+=squat*.82;
     }
     if(porter)torso.rotation.x=.115;
     head.rotation.x=porter?.095:.35;

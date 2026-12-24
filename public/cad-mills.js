@@ -1,5 +1,7 @@
 import * as T from './vendor/three.module.js';
-import {box as block, chamferBox, fastener, housingPart} from './cad-components.js';
+import {box as block, chamferBox, fastener} from './cad-components.js';
+
+import {millSetup} from './cad-machined.js';
 
 // The machine park uses a 2D painter and centimetre coordinates. Keep its
 // dimensions and colour conventions here, but draw true, depth-tested solids.
@@ -77,7 +79,7 @@ function machineModel(parent,m,machine,x){
   box(-127,38,80,254,3,3,[29,34,36]);
   // Rear column and cabinet; seams, side ventilation and access panel fasteners.
   box(-119,56,-82,238,171,13,[204,209,205]);
-  box(-30,54,-74,61,211,54,[91,104,108]);
+  box(-30,54,-74,61,67,39,[91,104,108]);box(-30,121,-74,61,144,54,[91,104,108]);
   box(-125,76,-76,30,151,151,shell);box(95,76,-76,30,151,151,shell);
   box(-124,227,-75,98,13,150,shell);box(26,227,-75,98,13,150,shell);
   box(-26,227,35,52,13,40,shell);
@@ -90,21 +92,12 @@ function machineModel(parent,m,machine,x){
   for(let i=0;i<8;i++)box(-89,77+i*.75,-54+i*8,178,1.4,8,[144+i*5,153+i*4,157+i*3]);
   group=table;
   box(-77,80,-17,154,11,70,[104,117,121]);
-  box(-83,91,-22,166,9,76,[185,195,197]);
+  box(-83,91,-28,166,9,82,[185,195,197]);
   // T-slots run across the table in X, not front-to-back.
   for(let z=-16;z<54;z+=14){box(-83,100,z,166,.7,2.3,[44,54,58]);box(-83,100,z+2.3,166,.7,.7,[222,227,228]);}
   for(let x=-78;x<84;x+=14)box(x,92,54,1,6,.6,[91,108,113]);
 
-  // A clamped sample housing on ground parallels. The table carries the
-  // work in X/Y; the vertical spindle only plunges, rotates and retracts.
-  chamferBox(table,m.navy,0,1.036,.09,.55,.058,.36,.007);
-  chamferBox(table,m.satin,0,1.069,.09,.23,.008,.18,.001);
-  for(const side of [-1,1]){
-    chamferBox(table,m.steel,.182*side,1.102,.09,.106,.074,.29,.005);
-    chamferBox(table,m.bright,.12*side,1.113,.09,.02,.065,.07,.002);
-    for(const z of [-.015,.195])fastener(table,m,.182*side,1.14,z,.014);
-  }
-  const stock=housingPart(m);stock.position.set(0,1.073,.09);table.add(stock);
+  const setups={inspection:millSetup(table,m,true),packaging:millSetup(table,m,false)};
   group=root;
   box(-93,54,-58,186,10,108,dark);
   box(-126,55,-76,31,21,151,shell);box(95,55,-76,31,21,151,shell);
@@ -115,7 +108,7 @@ function machineModel(parent,m,machine,x){
     pane([[0,y+5,z],[49,y,z],[49,y-2,z+8],[0,y+3,z+8]],'#929fa3');
   }
   // Vertical guideway cover and exposed characteristic narrow spindle head.
-  for(let y=105;y<232;y+=6)box(-26,y,-18,52,3,5,[60,69,73]);
+  for(let y=121;y<232;y+=6)box(-26,y,-18,52,3,5,[60,69,73]);
   group=spindle;
   box(-23,156,-12,46,94,43,head);
   box(-18,250,-15,36,47,40,head);
@@ -249,21 +242,15 @@ function machineModel(parent,m,machine,x){
   const lamp=new T.PointLight(0xe4f6ff,0,2.4,2);
   lamp.position.set(.35,1.86,.52);root.add(lamp);
   batch(root);batch(table);batch(spindle);
-  // Rounded inner contour, allowing for the mill radius on the .184 x .144 pocket.
-  const path=new T.Path();
-  path.moveTo(0,.059);
-  path.lineTo(.068,.059);path.quadraticCurveTo(.079,.059,.079,.048);
-  path.lineTo(.079,-.048);path.quadraticCurveTo(.079,-.059,.068,-.059);
-  path.lineTo(-.068,-.059);path.quadraticCurveTo(-.079,-.059,-.079,-.048);
-  path.lineTo(-.079,.048);path.quadraticCurveTo(-.079,.059,-.068,.059);path.lineTo(0,.059);
   const ease=T.MathUtils.smoothstep;
-  return progress=>{
+  return (progress,example)=>{
     const active=progress!=null,p=active?progress:0;
-    const run=ease(p,.02,.13)-ease(p,.89,.99);
-    const depth=ease(p,.12,.23)-ease(p,.77,.89);
-    const point=path.getPoint(ease(p,.23,.77));
-    table.position.set(-point.x*run,0,-point.y*run);
-    spindle.position.y=.158*(1-depth);
+    for(const [name,setup] of Object.entries(setups))setup.group.visible=name===example;
+    const run=ease(p,.02,.12)-ease(p,.9,.99);
+    const depth=ease(p,.12,.205)-ease(p,.825,.9);
+    const [x,z]=setups[example].pass(red?-1:1,ease(p,.205,.825));
+    table.position.set(-x*run,0,-z*run);
+    spindle.position.y=.125-.162*depth;
     rotor.rotation.y=p*(red?420:360);
     beacon.emissiveIntensity=active ? .36+run*1.5:0;
     lamp.intensity=active ? .54:0;
@@ -285,7 +272,7 @@ export function createMills(scene,m){
     if(!visible){lights.forEach(light=>light.intensity=0);return;}
     bank.position.z=example==='packaging'?-6.6:-4.6;
     lights.forEach(light=>light.position.z=bank.position.z+.52);
-    karina(progress);
-    katrina(progress==null?null:progress**1.19);
+    karina(progress,example);
+    katrina(progress,example);
   };
 }

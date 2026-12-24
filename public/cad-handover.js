@@ -22,8 +22,8 @@ export function transportFrame(m,size,id,receipt=false) {
   box(cap,m.wood,0,h+.17,0,w+.08,.045,d+.08);
   const c=document.createElement('canvas');c.width=512;c.height=192;
   const ctx=c.getContext('2d');ctx.fillStyle='#f8f6ea';ctx.fillRect(0,0,512,192);
-  ctx.fillStyle='#1b2b34';ctx.font='bold 62px Arial';ctx.fillText((receipt?'ROBOT  /  0':'AUGÉ  /  0')+id,20,76);
-  ctx.font='bold 35px Arial';ctx.fillText('↑↑   OBEN',22,152);
+  ctx.fillStyle='#1b2b34';ctx.font='bold 62px Arial';ctx.fillText((receipt?'ZUKAUF / 0':'AUGÉ  /  0')+id,20,76);
+  ctx.font='bold 35px Arial';ctx.fillText(receipt?'ROBOTER':'↑↑   OBEN',22,152);
   for(let i=0;i<38;i++)ctx.fillRect(256+6*i,108,1+i%4,52);
   const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;
   const badge=new T.Mesh(new T.PlaneGeometry(.68,.255),new T.MeshBasicMaterial({map:tex}));

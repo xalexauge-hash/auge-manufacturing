@@ -1,5 +1,6 @@
+import {createPacking} from './cad-packing.js';
 import * as THREE from './vendor/three.module.js';
-import {box, extrusion, fastener, housingPart, crate, pallet} from './cad-components.js';
+import {box, extrusion, fastener} from './cad-components.js';
 
 import {V,ramp,track,mount,rod,solid,technician,createCart} from './cad-cart.js';
 
@@ -194,84 +195,15 @@ function inspect(g,m,pose,view){
   };
 }
 
-function pack(g,m,pose){
-  bench(g,m,1.095,.845);
-  const c=crate(m);
-  mount(g,c.group);
-  const home=V(0,.851,.018), end=V(.98,.851,.018);
-  // Lift table keeps the pallet flush with the manual packing surface.
-  const skid=mount(g,pallet(m),.98,.851-.1505*.685,.018);
-  skid.scale.setScalar(.685);
-  for(const y of [.054,.718])box(g,m.navy,.98,y,.018,.808,.059,.67);
-  for(const side of [-1,1]){
-    for(const x of [.66,1.3])rod(g,m.rubber,V(x,0,side*.243),V(x,.028,side*.243),.052);
-    for(const sign of [-1,1])rod(g,m.amber,V(.98+sign*.318,.078,side*.215+sign*.032),V(.98-sign*.318,.69,side*.215+sign*.032),.034);
-    rod(g,m.steel,V(.98,.383,side*.172),V(.98,.383,side*.263),.059);
-  }
-  const sources=[],slots=[],pieces=[];
-  for(let i=0;i<4;i++){
-    const s=i%2?1:-1,z=i<2?.107:-.071;
-    const p=V(s*.417,.865,z);
-    sources.push(p);slots.push(V(s*.1,.04,i<2?.075:-.075));
-    box(g,m.dark,p.x,.855,p.z,.187,.02,.15);
-    const piece=mount(g,housingPart(m));piece.scale.setScalar(.65);pieces.push(piece);
-  }
-  const rest=[V(-.334,1.086,-.14),V(.334,1.086,-.14)];
-  return t=>{
-    const walk=ramp(t,10.94,12.95);
-    const base=home.clone().lerp(end,walk);
-    base.y+=.171*(ramp(t,10.41,10.95)-ramp(t,12.95,13.52));
-    c.group.position.copy(base);
-    const fold=ramp(t,.45,2.02);
-    c.setFold(fold);
-    const hands=rest.map((v,i)=>{
-      const s=i===0?-1:1;
-      const angle=Math.PI/2*Math.min(1,fold/.8);
-      // Lead the folded walls from above their overlapping edges. The palms
-      // pass outside the rim before dropping to the side handles.
-      const handle=V(s*(.078+.222*Math.sin(angle)),1.005+.215*Math.sin(angle),.018);
-      const lift=base.clone().add(V(s*.285,.295,0));
-      const parked=v.clone().add(V(.98*walk,0,0));
-      return parked.lerp(handle,ramp(t,0,.42)-ramp(t,2.03,2.48)).lerp(lift,ramp(t,9.96,10.4)-ramp(t,13.54,14));
-    });
-    const focus=base.clone().add(V(0,.28,0));
-    const opening=ramp(t,0,.26)-ramp(t,2.1,2.46);
-    const overhand=[opening,opening];
-    pieces.forEach((piece,i)=>{
-      const u=t-2.5-i*1.86;
-      const src=sources[i],dst=base.clone().add(slots[i]);
-      const p=track(u,[[0,src],[.29,src],[.66,V(src.x,1.257,src.z)],[1.03,V(dst.x,1.257,dst.z)],[1.46,dst]]);
-      piece.position.copy(p);
-      if(u>=0&&u<2.24){
-        const hand=hands[i%2];
-        // Pinch the top edge of the housing instead of reaching into its pocket.
-        const handle=p.clone().add(V((i%2?1:-1)*.053,.138,0));
-        if(u>1.46) {
-          handle.y+=.324*ramp(u,1.46,1.77);
-          handle.x+=(hand.x-handle.x)*ramp(u,1.73,2.01);
-        }
-        hand.lerp(handle,ramp(u,0,.29)-ramp(u,1.97,2.24));
-        // Keep the opposite shoulder behind the rim as the loaded arm reaches out.
-        focus.lerp(p,.38*(ramp(u,0,.29)-ramp(u,1.46,1.86)));
-        overhand[i%2]=ramp(u,.35,.74)-ramp(u,1.70,2.24);
-      }
-    });
-    pose(...hands,focus,walk,overhand);
-    return t<2.5?'Faltkiste von Hand aufrichten':t<9.96?'Vier Gehäuse von Hand einlegen':'Volle Kiste auf die Palette heben';
-  };
-}
-
 export function createManual(m,example){
   const group=new THREE.Group(),inspection=example==='inspection';
-  const pose=technician(group,m);
+
   const view={camera:V(),target:V()};
-  const animate=inspection?inspect(group,m,pose,view):pack(group,m,pose);
+  const animate=inspection?inspect(group,m,technician(group,m),view):createPacking(group,m,view);
   const scene={group,camera:[1.87,2.25,2.98],target:[.353,.946,0],update(progress){
-    const caption=animate((inspection?32:14)*THREE.MathUtils.clamp(progress,0,1));
-    if(inspection){
-      view.camera.toArray(scene.camera);
-      view.target.toArray(scene.target);
-    }
+    const caption=animate((inspection?32:60)*THREE.MathUtils.clamp(progress,0,1));
+    view.camera.toArray(scene.camera);
+    view.target.toArray(scene.target);
     return caption;
   }};
   scene.update(0);

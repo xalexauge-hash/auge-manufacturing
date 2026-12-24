@@ -286,14 +286,14 @@ export function createStudio(T, renderer, scene) {
     Object.values(rooms).forEach(room=>Object.values(room).forEach(o=>o.visible=room===active));
     if(!active)return;
     active.rear.position.z=shop?(wide?-9:-7):(wide?-8:-5.5);
-    active.side.position.x=(wide?-7.7:shop?-6.5:-10.8)-shipping*34;
+    active.side.position.x=(wide?(shop?-8:-14):shop?-6.5:-10.8)-shipping*34;
     active.marks.scale.set(wide?1.67:1,1,wide?1.88:1);
     active.marks.position.z=wide?-1.98:0;
     concrete.color.set(shop?0xc0b5aa:0x75939d);
     hemisphere.intensity=shop?.72:.62;
     // Keep texels dense enough for a gripper jaw. Expand the footprint only
     // while the packed modules separate, and centre on the parts feed for R2.
-    const span=(shop?8:wide?6.7:5.7)+shipping*(wide?9:4.7);
+    const span=(shop?8:wide?11:5.7)+shipping*(wide?9:4.7);
     const z=shop?-2:wide?-1.35*(1-shipping):0;
     key.target.position.set(0,.95,z);
     key.position.set(5.2,10.4,z+3.8);

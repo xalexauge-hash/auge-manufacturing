@@ -1,3 +1,6 @@
+import {createAutoTruck} from './cad-auto-truck.js';
+import {createGuard} from './cad-guard.js';
+import {fixturePlate,sensorBracket} from './cad-machined.js';
 import {createDesk} from './cad-desk.js';
 import {createMills} from './cad-mills.js';
 import {createLogistics,inspectionTerminal} from './cad-logistics.js';
@@ -10,7 +13,7 @@ import {createHandover} from './cad-handover.js';
 import {createTrialKit,trial} from './cad-trials.js';
 import * as THREE from './vendor/three.module.js';
 import {createMaterials,createRobot,conveyor,extrusion,housingPart,crate,pallet,cabinet,box,chamferBox,fastener} from './cad-components.js';
-import {inspectionState,packagingState,INPUTS,INSPECTION_BASE,PACK_BASES} from './cad-timeline.js';
+import {inspectionState,packagingState,lineCycle,INPUTS,INSPECTION_BASE,PACK_BASES} from './cad-timeline.js';
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 const put=(o,p)=>{o.position.set(...p);return o;};
 function cylinder(parent,mat,p,r,h,axis='y'){
@@ -40,8 +43,8 @@ function inspectionScene(m){
   };
   const input=tray(INPUTS),terminal=inspectionTerminal(m);mechanics.add(terminal.group);
   const fixture=new THREE.Group();put(fixture,[0,tableTop,-.95]);mechanics.add(fixture);
-  chamferBox(fixture,m.steel,0,.015,0,.56,.03,.49);chamferBox(fixture,m.satin,0,.033,0,.43,.016,.36);
-  for(const x of [-.21,.21])for(const z of [-.18,.18])fastener(fixture,m,x,.04,z,.016);
+  chamferBox(fixture,m.steel,0,.0125,0,.56,.025,.49);fixturePlate(fixture,m);
+  for(const x of [-.21,.21])for(const z of [-.18,.18])fastener(fixture,m,x,.025,z,.016);
   for(const x of [-.105,.105])for(const z of [-.075,.075])cylinder(fixture,m.bright,[x,.044,z],.014,.035);
   const clamps=[-1,1].map(side=>{const g=new THREE.Group();fixture.add(g);
     chamferBox(g,m.navy,0,.073,0,.12,.086,.2);
@@ -78,7 +81,7 @@ function inspectionScene(m){
 }
 function packagingScene(m){
   const group=new THREE.Group(),structure=new THREE.Group(),mechanics=new THREE.Group(),robots=new THREE.Group(),controls=new THREE.Group();group.add(structure,mechanics,robots,controls);
-  const lower=conveyor(m,{length:6.8,width:.78,height:.65}),upper=conveyor(m,{length:5.8,width:.78,height:1.65});lower.group.position.x=.5;structure.add(lower.group,upper.group);
+  const lower=conveyor(m,{length:9.9,width:.78,height:.65}),upper=conveyor(m,{length:5.8,width:.78,height:1.65});lower.group.position.x=-1.05;structure.add(lower.group,upper.group);
   const feed=conveyor(m,{length:3.6,width:.60,height:1.65});feed.group.rotation.y=Math.PI/2;put(feed.group,[0,0,-3.95]);structure.add(feed.group);
   const robotModels=PACK_BASES.map((p,i)=>{const r=createRobot(m,{reach:[1.45,1.4,1.5][i],gripWidth:i===1?.145:.5,gripTravel:i===1?.0105:.036,toolOffset:i===1?.355:.23,color:i===1?0xd2dce0:0xc53035});put(r.group,p);robots.add(r.group);return r;});
   const palletObject=pallet(m);put(palletObject,[-3,0,1.3]);mechanics.add(palletObject);
@@ -87,23 +90,31 @@ function packagingScene(m){
   const moving=housingPart(m);moving.scale.setScalar(.65);group.add(moving);batchRigid(moving);
   const cab=cabinet(m);put(cab,[1.55,0,-1.4]);controls.add(cab);
   // Station stops, pneumatic cylinders and mounting plates.
-  for(const x of [-2.4,0,2.4]){box(mechanics,m.steel,x,1.55,.48,.18,.12,.18);cylinder(mechanics,m.navy,[x,1.63,.42],.04,.17,'z');box(mechanics,m.amber,x,1.72,.36,.05,.08,.08);}
+  const centerBracket=new THREE.Group();centerBracket.userData.bracket=true;mechanics.add(centerBracket);
+  for(const x of [-2.4,0,2.4])sensorBracket(x===0?centerBracket:mechanics,m,x);
   [...crates.map(c=>c.group),...feedParts,moving].forEach(obj=>obj.userData.stock=true);
   // Long cable ladder linking the three stations.
   box(structure,m.dark,0,.3,-.65,6.4,.07,.12);for(let x=-3;x<=3;x+=.24)box(structure,m.aluminum,x,.34,-.65,.015,.01,.16);
-  function update(time){
+  function update(time,delivery=null){
     const s=packagingState(time);
+    const palletPos=delivery?.pallet??[-3,0,1.3];
+    put(palletObject,palletPos);
     robotModels.forEach((r,i)=>{const p=s.robots[i],b=PACK_BASES[i];r.setTarget(p[0]-b[0],p[1]-b[1],p[2]-b[2],s.grips[i]);});
-    crates.forEach((c,i)=>{const state=s.crates[i];put(c.group,state.position);c.setFold(state.fold);c.cargo.forEach((p,j)=>p.visible=j<state.filled);});
+    crates.forEach((c,i)=>{const state=s.crates[i];put(c.group,state.position);
+      if(delivery&&state.owner==='stack'&&time===0){
+        put(c.group,delivery.stack);c.group.position.y+=state.position[1]-.66;
+      }
+      if(state.owner==='pallet')c.group.position.add(V(...palletPos).sub(V(-3,0,1.3)));
+      c.setFold(state.fold);c.cargo.forEach((p,j)=>p.visible=j<state.filled);});
     const pairCount=Math.floor(s.consumed/2),cycle=Math.min(26,Math.max(0,time-3)-s.index*26),fillTime=cycle-8,slotTime=fillTime%2.4,advance=s.consumed%2===0&&s.movingPart?Math.max(0,Math.min(1,(slotTime-.55)/.65)):1,rows=pairCount-(pairCount>0&&s.movingPart&&s.consumed%2===0?1-advance:0);
     feedParts.forEach((p,i)=>{p.visible=i>=s.consumed;if(p.visible)put(p,[(i%2?1:-1)*.115,1.65,-2.35-(Math.floor(i/2)-rows)*.36]);});
     moving.visible=!!s.movingPart;if(s.movingPart)put(moving,[s.movingPart.position[0],s.movingPart.position[1]-.04875,s.movingPart.position[2]]);
-    const unit=v=>THREE.MathUtils.smoothstep(v,0,1),lowerProgress=unit(time/3);lower.animate(5.8*lowerProgress/.45);
+    const unit=v=>THREE.MathUtils.smoothstep(v,0,1),lowerProgress=unit(time/3);lower.animate(8.95*lowerProgress/.45);
     const traveled=s.index*4.8+2.4*unit((cycle-6.4)/1.6)+2.4*unit((cycle-17.6)/1.8);upper.animate(-traveled/.45);feed.animate(-rows*.36/.45);
     return {...s,caption:s.complete?'Charge vollständig · 4 volle Kisten auf der Palette':`${s.stackRemaining} im Stapel · ${s.loaded} / 16 Teile verpackt · ${s.palletized} / 4 palettiert`,clamped:robotModels.some(r=>r.clamped)};
   }
   [structure,mechanics,robots,controls].forEach(batchRigid);crates.forEach(c=>batchRigid(c.group));
-  return {group,structure,mechanics,robots,controls,update,camera:[6.2,6.8,11.3],target:[0,1,-1.2],span:10.6,focus:upper.group};
+  return {group,structure,mechanics,robots,controls,update,centerBracket,camera:[6.2,6.8,11.3],target:[0,1,-1.2],span:10.6,focus:upper.group};
 }
 export function createCadExperience(root){
   const host=root.querySelector('[data-cad-host]'),canvas=root.querySelector('[data-cad-canvas]');
@@ -121,6 +132,7 @@ export function createCadExperience(root){
     s.kit=createTrialKit(s,name,m);
     scene.add(s.manual.group,s.build.group,s.delivery.group,s.kit.group);
   }
+  const truck=createAutoTruck(scene,m),guard=createGuard(scene,m);
   const logistics=createLogistics(scene,examples.inspection,m,batchRigid);
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   // Keep the first cycle and the completed batch wide. Hold a stationary
@@ -152,6 +164,10 @@ export function createCadExperience(root){
     const target=V(...s.target),offset=V(...s.camera).sub(target);offset.applyAxisAngle(V(0,1,0),orbitX);const sph=new THREE.Spherical().setFromVector3(offset);sph.phi=THREE.MathUtils.clamp(sph.phi+orbitY,.25,1.35);offset.setFromSpherical(sph);
     if(camera.aspect<1.32)offset.multiplyScalar(1.32/camera.aspect);camera.position.copy(target).add(offset);camera.lookAt(target);
   }
+  function cartView(progress){
+    const u=reduced.matches||orbitX||orbitY?1:THREE.MathUtils.smoothstep(progress,.54,.75);
+    return {target:[-2.57,.61+.35*u,1.30-.45*u],camera:[-2.31-.7*u,.78+.9*u,2.06+1.6*u]};
+  }
   function update(state){
     last=state;
     const {example,stage,stageProgress:p}=state, s=examples[example];
@@ -162,8 +178,14 @@ export function createCadExperience(root){
       obj.manual.group.visible=obj===s&&step===0;
       obj.kit.group.visible=obj===s&&step===5;
       if(obj.optics)obj.optics.position.x=0;
+      if(obj.centerBracket)obj.centerBracket.position.x=0;
     }
     const design=step===1||step===2;
+    const reveal=inspect&&step===0&&p*38>=32;
+    if(reveal){s.manual.group.visible=false;s.group.visible=true;}
+    const line=!inspect&&step===-1?lineCycle(state.time):null;
+    const delivery=truck(line?state.time:null);
+    guard(example,reveal||step===-1||step===5||(step===6&&p>=.83)||(step===4&&p>.91),line?.access);
     if(!inspect||step!==-1)logistics(null);
     const shipping=step===6&&p<.83;
     const transition=shipping?1-THREE.MathUtils.smoothstep(Math.abs(p-.47),.018,.085):0;
@@ -171,14 +193,22 @@ export function createCadExperience(root){
     overlay.hidden=transition===0;
     if(transition)overlay.style.opacity=transition;
     let location=step<=0?'customer':'workshop',caption='',view=s,result=null,signal='';
-    if(step===0){
-      caption=s.manual.update(p);view=s.manual;
+    if(reveal){
+      const seconds=p*38-32;
+      result=logistics(30.7+seconds*.55);
+      caption=seconds<3?'AUGÉ Eigenentwicklung · IoT-Wagen mit Mikrocontroller':'Teleskophub · Nächstes Tablett bereitstellen';
+      view=cartView(seconds/6);
+    }else if(step===0){
+      caption=s.manual.update(inspect?p*38/32:p);view=s.manual;
     }else if(step===3){
       const z=inspect?-4.6:-6.6;
       const wide={target:[0,1.35,z],camera:[1.35,3.2,z+Math.max(8.6,16/Math.max(1.32,camera.aspect))]};
       const x=p<.51?-2.35:2.35;
-      view=p<.2||p>.83?wide:{target:[x,1.23,z+.09],camera:[x+(p<.51?.32:-.32),1.59,z+.753]};
-      caption=p<.2?'Karina und Katrina · Bearbeitung starten':p<.51?'Karina · Innenkontur fräsen':p<.83?'Katrina · Gehäuse bearbeiten':'Werkzeuge zurückziehen';
+      const side=p<.51?1:-1;
+      view=p<.2||p>.83?wide:{target:[x,1.135,z+.09],camera:[x+side*(inspect?.27:.18),inspect?1.68:1.46,z+(inspect?.59:.39)]};
+      const feature=inspect?'Freistellung':'Langloch';
+      caption=p<.2?'Eigenfertigung · '+(inspect?'Prüfaufnahme':'Sensorhalter'):p>.83?'Werkzeuge zurückziehen':
+        (side>0?'Karina':'Katrina')+' · '+feature+' schlichten';
     }else if(step===5){
       const run=trial(example,p);
       result=s.update(run.time);s.kit.update(run);caption=run.caption;
@@ -205,10 +235,31 @@ export function createCadExperience(root){
       if(step===4){
         const pullback=1-THREE.MathUtils.smoothstep(p,.79,1);
         view={target:[0,s.target[1],s.target[2]+pullback],camera:V(...s.camera).lerp(V(2,5.1,inspect?10:14),pullback).toArray()};
+        if(p>.915&&!reduced.matches&&!orbitX&&!orbitY){
+          view=inspect?{target:[0,1.03,-.95],camera:[.54,1.78,-.47]}:
+            {target:[0,1.63,.43],camera:[.23,1.79,1.04]};
+          caption=inspect?'Eigenfertigung · Prüfaufnahme montiert':'Eigenfertigung · Sensorhalter am Förderband';
+        }
       }
     }else{
-      result=inspect?logistics(state.time):s.update(state.time);caption=result.caption;
-      view=detailView(s,inspect,inspect?result.local:state.time);
+      result=inspect?logistics(state.time):s.update(line.motion,delivery);caption=result.caption;
+      view=detailView(s,inspect,inspect?result.local:line.motion);
+      if(line){
+        const t=state.time;
+        result.complete=line.complete;
+        if(t>=119)result.phase=6;
+        if(line.access)signal='fault';
+        if(line.caption)caption=result.caption=line.caption;
+        if(t<15){
+          const x=-6.22-4.9*(1-THREE.MathUtils.smoothstep(t,0,3));
+          const u=THREE.MathUtils.smoothstep(t,10,15);
+          view={target:V(x,.9,0).lerp(V(0,1,-1.2),u).toArray(),
+            camera:V(x-2.37,3.54,4.65).lerp(V(...s.camera),u).toArray()};
+        }else if(t>=118){
+          const z=1.6+5.25*THREE.MathUtils.smoothstep(t,128,134);
+          view={target:[-3,1.18,z],camera:[1.63,4.3,z+5.19]};
+        }
+      }
       if(inspect){
         const t=state.time;
         const frame=t<6.7||t>=118.7||result.extension<1;
@@ -218,6 +269,9 @@ export function createCadExperience(root){
         }
         else if(result.tray===1||result.tray===2)
           view={target:[-.55,1.58,0],camera:[-5.8,5.25,7.15]};
+        if(!reduced.matches&&!orbitX&&!orbitY&&result.phase===5){
+          view=cartView((t%29-1.7)/3.3);
+        }
         if(!reduced.matches&&!orbitX&&!orbitY&&t>=114.7&&t<119.4)
           view={target:[1.17,1.62,.75],camera:[1.37,1.79,2.38]};
       }

@@ -92,8 +92,8 @@ export function createBuild(s,example,m) {
   };
   if(pack) {
     add(base,'Untere Förderstrecke',[0,1.2,1.55],d=>{
-      d.frame(.5,.57,0,6.8,.16,.78);
-      for(const x of [-2.7,-.6,1.6,3.7])for(const z of [-.35,.35])d.line([x,.02,z],[x,.5,z]);
+      d.frame(-1.05,.57,0,9.9,.16,.78);
+      for(const x of [-5.8,-3.425,-1.05,1.325,3.7])for(const z of [-.35,.35])d.line([x,.02,z],[x,.5,z]);
     });
     add(upper,'Obere Förderstrecke',[0,1.45,0],d=>{
       d.frame(0,1.57,0,5.8,.16,.78);
@@ -103,16 +103,16 @@ export function createBuild(s,example,m) {
       d.frame(0,1.57,-3.95,.60,.16,3.6);
       for(const z of [-5.55,-2.35])for(const x of [-.26,.26])d.line([x,.02,z],[x,1.5,z]);
     });
-    const auxiliaries=s.structure.children.slice(3).concat(s.mechanics.children.filter(c=>!c.isGroup));
+    const auxiliaries=s.structure.children.slice(3).concat(s.mechanics.children.filter(c=>!c.isGroup||c.userData.bracket));
     add(auxiliaries,'Anschläge und Sensoren',[0,.95,1.1],d=>{
       for(const x of [-2.4,0,2.4])d.frame(x,1.63,.43,.18,.2,.16);
     });
     arm(0,'Aufrichtroboter',[1.65,1.25,0]);
     arm(1,'Bestückungsroboter',[1.45,1.2,-.25]);
     arm(2,'Palettierroboter',[-1.45,1.4,0]);
-    const pallet=s.mechanics.children.find(c=>c.isGroup && !c.userData.stock);
+    const pallet=s.mechanics.children.find(c=>c.isGroup && !c.userData.stock&&!c.userData.bracket);
     if(pallet)add(pallet,'Palettenplatz',[-.7,.7,1.35],d=>d.frame(-3,.075,1.3,1.2,.15,1));
-    omitted.push(...s.mechanics.children.filter(c=>c.isGroup&&c!==pallet));
+    omitted.push(...s.mechanics.children.filter(c=>c.isGroup&&c!==pallet&&!c.userData.bracket));
   } else {
     const [input,output,nest,portal,...optics]=s.mechanics.children;
     omitted.push(...optics);
@@ -134,7 +134,7 @@ export function createBuild(s,example,m) {
   const cabinet=pack?[1.55,.7,-1.4]:[-2.25,.7,-1.05];
   add(s.controls,'Steuerung und Bedienfeld',[pack?1.1:-1.1,.65,-.5],d=>d.frame(...cabinet,.68,1.4,.43));
   const route=drawing(group,red);
-  const path=pack?[[-2.4,.85,0],[3.4,.85,0],[3.4,1.95,0],[0,1.95,0],[-2.4,1.95,0],[-3,1.95,1.3],[-3,.35,1.3]]
+  const path=pack?[[-5.55,.85,0],[3.4,.85,0],[3.4,1.95,0],[0,1.95,0],[-2.4,1.95,0],[-3,1.95,1.3],[-3,.35,1.3]]
     :[[-1.17,1.12,.75],[-1.17,1.5,.75],[0,1.5,-.95],[0,1.12,-.95],[0,1.5,-.95],[-1.17,1.5,.75],[-1.17,1.12,.75]];
   route.line(...path);
   if(pack)route.line([0,1.82,-5.5],[0,1.82,-2.35],[0,1.95,0]);
@@ -211,7 +211,7 @@ export function createBuild(s,example,m) {
         if(t>0&&t<1)sectionView(mod,ease(t));
       }
     });
-    if(assembly&&p<.295)return p<.19?'Wareneingang · Roboter in Transportkisten':'Zukaufteile auspacken und bereitstellen';
+    if(assembly&&p<.295)return p<.19?'Wareneingang · Zugekaufte Roboter in Transportkisten':'Zukaufteile auspacken und bereitstellen';
     if(concept)return p>.7?'Konzept · Materialfluss prüfen':'Konzept · Stationen anordnen';
     return (assembly?'Montage · ':'Konstruktion · ')+modules[Math.min(count-1,Math.floor(cursor))].description;
   }
