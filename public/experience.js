@@ -1,3 +1,5 @@
+import {pressInfo} from './cad-press.js';
+import {doseInfo} from './cad-dose.js';
 import {createCadExperience} from './cad-scenes.js';
 import {CART_DURATION,LINE_DURATION,MANUAL_PACK_DURATION,PACK_DEPLOYMENT} from './cad-timeline.js';
   const inspectionStages = [
@@ -37,6 +39,26 @@ import {CART_DURATION,LINE_DURATION,MANUAL_PACK_DURATION,PACK_DEPLOYMENT} from '
     sensor: ['Jede Übergabe bestätigen.', 'Kistenanwesenheit, Aufrichtzustand, Teilezahl und Palettenposition liefern die Rückmeldungen für den nächsten Schritt.', 'Welche Zustände müssen vor dem Weitertransport bestätigt sein?'],
     software: ['Drei Roboter zu einem Ablauf verbinden.', 'Stationsfreigaben, Teilezählung und das Palettiermuster werden zusammengeführt. Auch fehlende Kisten und Unterbrechungen gehören zum Ablauf.', 'Wie läuft die Anlage nach einer Unterbrechung kontrolliert weiter?']
   };
+  const projects={
+    inspection:{
+      duration:CART_DURATION,durations:[32,8,11,13,16,20,36],stages:inspectionStages,
+      label:'PRÜFZELLE / 4 TABLETTS · 16 GEHÄUSE',parts,
+      partNames:['01 Greifer','02 Prüfaufnahme','03 Sensorik','04 Software'],
+      cycle:operationCopy.inspection,labels:['Andocken','Greifen','Positionieren','Prüfen','Ablegen','IoT-Wagen','Wagenwechsel'],
+      times:[2,7.5,8.5,9.4,11.6,32.45,124],
+      done:['Charge abgeschlossen.','Das Prüfprotokoll für alle 16 Gehäuse ist gespeichert. Der erste Wagen ist abgeholt, der nächste angedockt.']
+    },
+    packaging:{
+      duration:LINE_DURATION,durations:[MANUAL_PACK_DURATION,8,11,13,16,20,PACK_DEPLOYMENT],stages:packagingStages,
+      label:'VERPACKUNGSLINIE / 4 TEILE JE KISTE',parts:packagingParts,
+      partNames:['01 Greifer','02 Fördertechnik','03 Sensorik','04 Steuerung'],
+      cycle:operationCopy.packaging,labels:['Anliefern','Aufrichten','Fördern','Befüllen','Weiterfördern','Palettieren','Abholen'],
+      times:[3.25,27,36.16,46,53,57,69.5],
+      done:['Palette voll. Das Band läuft weiter.','Zwölf Kisten mit 48 Gehäusen stehen auf der neuen Palette. Die nächste Kiste wird bereits befüllt.']
+    },
+    press:pressInfo,dose:doseInfo
+  };
+  const playlist=Object.keys(projects);
   document.querySelectorAll('[data-experience]').forEach(root=>{
     const q=s=>root.querySelector(s),all=s=>[...root.querySelectorAll(s)];
     const reduced=matchMedia('(prefers-reduced-motion: reduce)'),viewer=createCadExperience(root);
@@ -44,7 +66,8 @@ import {CART_DURATION,LINE_DURATION,MANUAL_PACK_DURATION,PACK_DEPLOYMENT} from '
     let currentCase='inspection',mode='development',stage=0,elapsed=0,lastTime=0,lastPhase=-1,visible=false,paused=reduced.matches,raf=0,speed=1,lastRender=0;
     let durations,starts,developmentTime;
 
-    const operationDuration=()=>currentCase==='inspection'?CART_DURATION:LINE_DURATION;
+    const project=()=>projects[currentCase];
+    const operationDuration=()=>project().duration;
     const setText=(s,v)=>{const el=q(s);if(el.textContent!==v)el.textContent=v;};
     function updateMotion(){root.dataset.paused=String(paused||reduced.matches);motion.textContent=reduced.matches?'Reduzierte Bewegung aktiv':paused?'Animation fortsetzen':'Animation pausieren';motion.disabled=reduced.matches;}
     function render(){
@@ -58,9 +81,11 @@ import {CART_DURATION,LINE_DURATION,MANUAL_PACK_DURATION,PACK_DEPLOYMENT} from '
         cycleButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===state.phase)));
         setText('[data-cycle-status]',state.caption);
         if(lastPhase!==(state.complete?-2:state.phase)){
-          const entry=operationCopy[currentCase][state.phase];
-          setText('[data-story-title]',state.complete?(currentCase==='inspection'?'Charge abgeschlossen.':'Palette voll. Das Band läuft weiter.'):entry[0]);setText('[data-story-text]',state.complete?(currentCase==='inspection'?'Das Prüfprotokoll für alle 16 Gehäuse ist gespeichert. Der erste Wagen ist abgeholt, der nächste angedockt.':'Zwölf Kisten mit 48 Gehäusen stehen auf der neuen Palette. Die nächste Kiste wird bereits befüllt.'):entry[1]);
-          setText('[data-scene-label]',state.complete?(currentCase==='inspection'?'B / CHARGE VOLLSTÄNDIG':'B / PALETTE VOLL'):`B / ${entry[0].toUpperCase()}`);lastPhase=state.complete?-2:state.phase;
+          const entry=state.complete?project().done:project().cycle[state.phase];
+          setText('[data-story-title]',entry[0]);
+          setText('[data-story-text]',entry[1]);
+          setText('[data-scene-label]',state.complete?(currentCase==='packaging'?'B / PALETTE VOLL':'B / CHARGE VOLLSTÄNDIG'):`B / ${entry[0].toUpperCase()}`);
+          lastPhase=state.complete?-2:state.phase;
         }
       }
       q('[data-cycle-scrub]').max=operationDuration();q('[data-cycle-scrub]').value=mode==='operation'?elapsed:0;setText('[data-cycle-time]',`${Math.floor(mode==='operation'?elapsed:0)} / ${operationDuration()} s`);
@@ -68,7 +93,7 @@ import {CART_DURATION,LINE_DURATION,MANUAL_PACK_DURATION,PACK_DEPLOYMENT} from '
     }
     function showStage(index){
       stage=index;root.dataset.stage=String(index);delete root.dataset.selectedPart;stageButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
-      const entry=(currentCase==='inspection'?inspectionStages:packagingStages)[index];setText('[data-story-title]',entry[0]);setText('[data-story-text]',entry[1]);setText('[data-story-result]',entry[2]);setText('[data-scene-label]',`A / 0${index+1} · ${entry[3]}`);
+      const entry=project().stages[index];setText('[data-story-title]',entry[0]);setText('[data-story-text]',entry[1]);setText('[data-story-result]',entry[2]);setText('[data-scene-label]',`A / 0${index+1} · ${stageButtons[index].textContent.replace(/^\d+\s*/, "").toUpperCase()}`);
     }
     function setMode(next,start=0){
       mode=next;root.dataset.mode=mode;elapsed=start;lastPhase=-1;delete root.dataset.selectedPart;all('[data-mode-button]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.modeButton===mode)));q('.ax-stages').hidden=mode==='operation';
@@ -76,15 +101,15 @@ import {CART_DURATION,LINE_DURATION,MANUAL_PACK_DURATION,PACK_DEPLOYMENT} from '
       if(mode==='development'){showStage(0);setText('[data-cycle-status]','Nach der Entwicklung folgt der vollständige Funktionsablauf.');cycleButtons.forEach(b=>b.setAttribute('aria-pressed','false'));}else{stage=6;root.dataset.stage='6';stageButtons.forEach(b=>b.setAttribute('aria-pressed','false'));}render();
     }
     function setCase(next){
-      durations=[next==='inspection'?32:MANUAL_PACK_DURATION,8,11,13,16,20,next==='inspection'?36:PACK_DEPLOYMENT];
+      durations=projects[next].durations;
       starts=durations.map((_,i)=>durations.slice(0,i).reduce((a,b)=>a+b,0));
       developmentTime=starts.at(-1)+durations.at(-1);
       currentCase=next;root.dataset.case=next;viewer.reset();
       all('[data-case-button]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.caseButton===next)));
-      const names=next==='inspection'?['01 Greifer','02 Prüfaufnahme','03 Sensorik','04 Software']:['01 Greifer','02 Fördertechnik','03 Sensorik','04 Steuerung'];partButtons.forEach((b,i)=>{b.textContent=names[i];b.setAttribute('aria-pressed',String(i===0));});
-      const entry=(next==='inspection'?parts:packagingParts).gripper;setText('[data-part-title]',entry[0]);setText('[data-part-text]',entry[1]);setText('[data-part-question]',entry[2]);
-      setText('[data-case-label]',next==='inspection'?'PRÜFZELLE / 4 TABLETTS · 16 GEHÄUSE':'VERPACKUNGSLINIE / 4 TEILE JE KISTE');
-      const labels=next==='inspection'?['Andocken','Greifen','Positionieren','Prüfen','Ablegen','IoT-Wagen','Wagenwechsel']:['Anliefern','Aufrichten','Fördern','Befüllen','Weiterfördern','Palettieren','Abholen'];cycleButtons.forEach((b,i)=>{b.hidden=i>=labels.length;if(!b.hidden)b.textContent=`${i+1} ${labels[i]}`;});
+      const names=project().partNames;partButtons.forEach((b,i)=>{b.textContent=names[i];b.setAttribute('aria-pressed',String(i===0));});
+      const entry=project().parts.gripper;setText('[data-part-title]',entry[0]);setText('[data-part-text]',entry[1]);setText('[data-part-question]',entry[2]);
+      setText('[data-case-label]',project().label);
+      const labels=project().labels??project().cycle.map(row=>row[0]);cycleButtons.forEach((b,i)=>{b.hidden=i>=labels.length;if(!b.hidden)b.textContent=`${i+1} ${labels[i]}`;});
       setMode('development');
     }
     function stop(){if(raf)cancelAnimationFrame(raf);raf=0;lastTime=0;}
@@ -92,15 +117,18 @@ import {CART_DURATION,LINE_DURATION,MANUAL_PACK_DURATION,PACK_DEPLOYMENT} from '
     function tick(now){
       raf=0;const dt=lastTime?Math.min((now-lastTime)/1000,.25)*speed:0;lastTime=now;elapsed+=dt;
       if(mode==='development'){if(elapsed>=developmentTime)setMode('operation');else{const next=starts.findLastIndex(t=>t<=elapsed);if(next!==stage)showStage(next);}}
-      else if(elapsed>=operationDuration())setCase(currentCase==='inspection'?'packaging':'inspection');
+      else if(elapsed>=operationDuration())setCase(playlist[(playlist.indexOf(currentCase)+1)%playlist.length]);
       if(now-lastRender>32){render();lastRender=now;}run();
     }
     function pause(){paused=true;stop();updateMotion();setText('.ax-autoplay-label','Manuelle Ansicht · Fortsetzen startet den Ablauf');}
     function resume(){paused=false;updateMotion();setText('.ax-autoplay-label','Automatischer Wechsel nach vollständiger Charge');run();}
     stageButtons.forEach(b=>b.addEventListener('click',()=>{const i=Number(b.dataset.stageButton);if(mode!=='development')setMode('development');elapsed=starts[i]+(reduced.matches?durations[i]*.7:0);showStage(i);render();if(!reduced.matches)resume();}));
-    cycleButtons.forEach(b=>b.addEventListener('click',()=>{pause();setMode('operation');elapsed=(currentCase==='inspection'?[2,7.5,8.5,9.4,11.6,32.45,124]:[3.25,27,36.16,46,53,57,69.5])[Number(b.dataset.cycle)];lastPhase=-1;render();}));
+    cycleButtons.forEach((b,i)=>b.addEventListener('click',()=>{
+      pause();
+      setMode('operation',project().times?.[i]??project().cycle[i][2]);
+    }));
     all('[data-case-button]').forEach(b=>b.addEventListener('click',()=>{setCase(b.dataset.caseButton);resume();}));all('[data-mode-button]').forEach(b=>b.addEventListener('click',()=>{setMode(b.dataset.modeButton);resume();}));
-    partButtons.forEach(button=>button.addEventListener('click',()=>{pause();if(mode!=='operation')setMode('operation');root.dataset.selectedPart=button.dataset.partButton;partButtons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));const entry=(currentCase==='inspection'?parts:packagingParts)[button.dataset.partButton];setText('[data-part-title]',entry[0]);setText('[data-part-text]',entry[1]);setText('[data-part-question]',entry[2]);render();}));
+    partButtons.forEach(button=>button.addEventListener('click',()=>{pause();if(mode!=='operation')setMode('operation');root.dataset.selectedPart=button.dataset.partButton;partButtons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));const entry=project().parts[button.dataset.partButton];setText('[data-part-title]',entry[0]);setText('[data-part-text]',entry[1]);setText('[data-part-question]',entry[2]);render();}));
     [stageButtons,cycleButtons,partButtons,all('[data-case-button]'),all('[data-mode-button]')].forEach(buttons=>buttons.forEach(b=>b.addEventListener('keydown',e=>{const available=buttons.filter(x=>!x.hidden),i=available.indexOf(b);let next;if(e.key==='ArrowRight'||e.key==='ArrowDown')next=(i+1)%available.length;if(e.key==='ArrowLeft'||e.key==='ArrowUp')next=(i-1+available.length)%available.length;if(e.key==='Home')next=0;if(e.key==='End')next=available.length-1;if(next!==undefined){e.preventDefault();available[next].focus();available[next].click();}})));
     function bindSeek(slider,cycle){
       let pointer=null;
@@ -120,6 +148,7 @@ import {CART_DURATION,LINE_DURATION,MANUAL_PACK_DURATION,PACK_DEPLOYMENT} from '
       slider.addEventListener('input',()=>{
         const value=Number(slider.value);
         if(cycle&&mode!=='operation')setMode('operation');
+        delete root.dataset.selectedPart;
         elapsed=(mode==='development'?starts[stage]:0)+value;
         lastPhase=-1;
         render();

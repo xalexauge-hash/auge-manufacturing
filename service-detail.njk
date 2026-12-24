@@ -19,7 +19,8 @@ eleventyComputed:
   <a class="btn-quote" href="/kontakt/">Projekt besprechen ↗</a>
   </div>
   <figure class="service-visual">
-    <img src="/public/images/services/{{ service.image }}.webp" width="960" height="540" alt="{{ service.imageAlt }}">
+    <img src="/public/images/services/{{ service.image }}" width="960" height="540" alt="{{ service.imageAlt }}">
+    <figcaption class="service-credit"><a href="/impressum/#bildnachweise">Beispielbilder und Quellen</a></figcaption>
   </figure></div>
 </section>
 
@@ -41,8 +42,8 @@ eleventyComputed:
   <p class="eyebrow">Unsere Vorgehensweise</p>
   <h2>So gehen wir vor.</h2>
   <figure class="service-example">
-    <img src="/public/images/services/{{ service.detailImage }}.webp" width="960" height="540" alt="" loading="lazy">
-    <figcaption><strong>Beispiel aus der 3D-Simulation</strong>{{ service.caption }}</figcaption>
+    <img src="/public/images/services/{{ service.detailImage }}" width="960" height="540" alt="{{ service.detailAlt }}" loading="lazy">
+    <figcaption><strong>Aus der Praxis</strong>{{ service.caption }}</figcaption>
   </figure>
   <div class="process-grid">
     {% for step in service.steps %}

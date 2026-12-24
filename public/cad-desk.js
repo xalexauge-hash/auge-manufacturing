@@ -171,11 +171,15 @@ export function createDesk(renderer,m){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const focus=point();
   let last='';
-  return (scene,camera,step,p,inspect)=>{
-    const concept=step===1,entries=layers[inspect?0:1];
+  const models={
+    press:['Einpressstation','Grundgestell','Linearführung','Aufnahme','Pressenrahmen','Servoantrieb','Pressdorn','Magazin','Steuerung'],
+    dose:['Dichtungsauftrag','Grundgestell','Linearführung','Aufnahme','Portal','Linearachsen','Mischkopf','Sensorik','Steuerung']
+  };
+  return (scene,camera,step,p,inspect,example,center)=>{
+    const concept=step===1,entries=example?models[example].slice(1):layers[inspect?0:1];
     const cursor=concept ? .48+p*(entries.length-.48)/.7 : p*entries.length/.95;
     const index=Math.min(entries.length-1,Math.floor(cursor));
-    const key=[step,inspect,index].join('/');
+    const key=[step,inspect,index,example].join('/');
     if(key!==last){
       last=key;
       const c=ui.image.getContext('2d');
@@ -183,7 +187,7 @@ export function createDesk(renderer,m){
       c.fillStyle='#f9ffff';c.font='bold 37px Arial';
       c.fillText(concept?'02    KONZEPT':'03    KONSTRUKTION',29,55);
       c.fillStyle='#8fd5d7';c.font='30px Arial';
-      c.fillText(inspect?'Gehäuseprüfung':'Verpackungslinie',536,54);
+      c.fillText(example?models[example][0]:inspect?'Gehäuseprüfung':'Verpackungslinie',536,54);
       c.fillStyle='#c1d9e3';c.font='25px monospace';
       c.fillText(concept?'CAD   /   Layout':'CAD   /   3D-Modell',1249,53);
       c.fillStyle='#284655';c.fillRect(0,170,312,690);
@@ -204,10 +208,10 @@ export function createDesk(renderer,m){
     }
     // Render the live, orbitable model at the viewport's aspect ratio. Undo
     // the outer canvas's portrait compensation so it isn't applied twice.
-    focus.set(...(inspect?[0,1.83,0]:[0,1,-1.2]));
+    focus.set(...(center??(inspect?[0,1.83,0]:[0,1,-1.2])));
     view.copy(camera);
     view.aspect=target.width/target.height;
-    view.position.sub(focus).normalize().multiplyScalar(inspect?9.72:12.35).add(focus);
+    view.position.sub(focus).normalize().multiplyScalar(example==='press'?4.6:example==='dose'?7.3:inspect?9.72:12.35).add(focus);
     if(inspect)view.position.y-=.19;
     view.updateProjectionMatrix();
     room.environment=scene.environment;room.environmentIntensity=.68;

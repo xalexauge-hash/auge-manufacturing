@@ -21,7 +21,7 @@ main{isolation:isolate}main .page-header{position:relative;padding-block:clamp(7
 
 main .page-header.inquiry-confirmation::after{display:none}
 
-/* Lightweight stills from the interactive engineering examples. */
+/* Licensed industrial photography on service pages. */
 main .page-header.service-head::after{display:none}
 .service-head h1{max-width:none}
 .service-lead,.service-example{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:clamp(2rem,4vw,4rem);margin:2rem 0 0}
@@ -40,3 +40,8 @@ main .page-header.service-head::after{display:none}
 @media(max-width:760px){
  .service-lead,.service-example{grid-template-columns:1fr;gap:1.25rem}
 }
+
+.service-visual img,.service-example img{aspect-ratio:16/9;object-fit:cover}
+.service-example img[src$="fuehrung.jpg"]{object-position:50% 44%}
+.service-credit{font-size:.82rem;margin-top:.55rem;color:#51605e}
+.service-credit a{color:inherit}

@@ -14,7 +14,7 @@ seo:
   {% for service in serviceDetails %}
   <article>
     <a class="service-visual" href="/leistungen/{{ service.id }}/" aria-label="{{ service.title }}" tabindex="-1">
-      <img src="/public/images/services/{{ service.image }}.webp" width="960" height="540" alt="{{ service.imageAlt }}" loading="lazy">
+      <img src="/public/images/services/{{ service.image }}" width="960" height="540" alt="{{ service.imageAlt }}" loading="lazy">
     </a>
     <div>
       <p class="eyebrow">0{{ loop.index }} / Leistung</p>
@@ -27,6 +27,7 @@ seo:
     </details>
   </article>
   {% endfor %}
+  <a class="service-credit" href="/impressum/#bildnachweise">Beispielbilder und Quellen</a>
 </section>
 <section class="content-section contact-band">
   <h2>Ihre Aufgabe umfasst mehrere Bereiche?</h2>

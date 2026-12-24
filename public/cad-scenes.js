@@ -1,3 +1,5 @@
+import {createPress} from './cad-press.js';
+import {createDose} from './cad-dose.js';
 import {createProduction} from './cad-pack-line.js';
 import {staticStock} from './cad-packing.js';
 import {createAutoTruck} from './cad-auto-truck.js';
@@ -151,6 +153,8 @@ export function createCadExperience(root){
     s.kit=createTrialKit(s,name,m);
     scene.add(s.manual.group,s.build.group,s.delivery.group,s.kit.group);
   }
+  const factories={press:createPress,dose:createDose};
+  const cells=new Map();
   const production=new THREE.Group();scene.add(production);
   const markPart=createProduction(production,m);
   const truck=createAutoTruck(scene,m),guard=createGuard(scene,m);
@@ -199,7 +203,7 @@ export function createCadExperience(root){
     last=state;
     const {example,stage,stageProgress}=state, s=examples[example];
     const inspect=example==='inspection',step=state.mode==='development'?stage:-1;
-    const deployment=!inspect&&step===6?deploymentClock(stageProgress):null;
+    const deployment=example==='packaging'&&step===6?deploymentClock(stageProgress):null;
     const p=deployment?.assembly??stageProgress;
     for(const obj of Object.values(examples)){
       obj.delivery.reset();obj.build.reset();
@@ -210,6 +214,37 @@ export function createCadExperience(root){
       if(obj.centerBracket)obj.centerBracket.position.x=0;
     }
     const design=step===1||step===2;
+    for(const [id,cell] of cells)cell.group.visible=id===example;
+    if(factories[example]){
+      if(!cells.has(example)){
+        const cell=factories[example](m);
+        cells.set(example,cell);
+        scene.add(cell.group);
+      }
+      production.visible=false;
+      truck(null);
+      logistics(null);
+      guard(example,false);
+      const cell=cells.get(example);
+      const view=cell.update(state);
+      const workshop=step>=3&&(step<6||p<.47);
+      const overlay=root.querySelector('[data-shipment]');
+      const fade=step===6?1-THREE.MathUtils.smoothstep(Math.abs(p-.47),.02,.08):0;
+      overlay.hidden=fade===0;
+      overlay.style.opacity=fade;
+      mills(workshop,step===3?p:null,'inspection');
+      studio.update(design?'design':workshop?'workshop':'customer',example);
+      pose(view);
+      if(design)desk(scene,camera,step,p,false,example,view.target);
+      else composite(scene);
+      const badge=root.querySelector('[data-location]');
+      const site=fade>.6?'Transport':workshop?'AUGÉ · Werkstatt':'Beim Kunden';
+      if(badge.textContent!==site)badge.textContent=site;
+      host.dataset.signal=view.signal??'';
+      const status=root.querySelector('[data-cad-status]');
+      if(status.textContent!==view.caption)status.textContent=view.caption;
+      return view;
+    }
     const running=!inspect&&(step===-1||(step===6&&p>=.83));
     production.visible=!inspect&&(step===-1||(step===6&&p>=.47));
     const clock=deployment?.time??state.time;
@@ -222,7 +257,7 @@ export function createCadExperience(root){
     const transition=shipping?1-THREE.MathUtils.smoothstep(Math.abs(p-.47),.018,.085):0;
     const overlay=root.querySelector('[data-shipment]');
     overlay.hidden=transition===0;
-    if(transition)overlay.style.opacity=transition;
+    overlay.style.opacity=transition;
     let location=step<=0?'customer':'workshop',caption='',view=s,result=null,signal='';
     if(step===0){
       caption=s.manual.update(p);view=s.manual;

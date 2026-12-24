@@ -1,8 +1,9 @@
 module.exports = [
   {
     id: "sondermaschinen",
-    image: "cell", imageAlt: "Prüfzelle mit Kamera und Werkstückaufnahme in der Montage",
-    detailImage: "design", caption: "Am CAD-Modell prüfen wir, ob sich das Tablett in die Station einschieben lässt und der Greifer alle Teile erreicht.",
+    image: "profil.jpg", imageAlt: "Profil an einer Fertigungsanlage",
+    detailImage: "fuehrung.jpg", detailAlt: "Führung und Pneumatik an einer Montagestation",
+    caption: "Eine Führung muss das Profil in Position halten und trotzdem Platz für das Werkzeug lassen. Deshalb legen wir Anschläge, Spannpunkte und Werkzeugwege gemeinsam aus.",
     summary: "Wir konstruieren und montieren Sondermaschinen für Ihren Prozess. Bei einem Retrofit prüfen wir zuerst, welche Baugruppen der bestehenden Anlage weiterarbeiten können.",
     title: "Sondermaschinenbau",
     heading: "Eine technische Lösung, die zu Ihrem Prozess passt.",
@@ -25,8 +26,9 @@ module.exports = [
   },
   {
     id: "steuerungstechnik",
-    image: "grip", imageAlt: "Robotergreifer über der Aufnahme einer Prüfstation",
-    detailImage: "robot", caption: "Der Roboter legt die Teile in die Kiste. Erst wenn der Greifer den Förderweg freigibt, darf die volle Kiste weiterfahren.",
+    image: "cobot.jpg", imageAlt: "Kompakter Roboterarm mit Werkzeug an einer Arbeitsstation",
+    detailImage: "roboter.jpg", detailAlt: "Roboter in einer Fertigungslinie in Schramberg",
+    caption: "Wo nimmt der Roboter das Teil auf? Wann darf er es ablegen? Wir stimmen die Bewegungen mit den Freigaben der benachbarten Stationen ab.",
     summary: "Wir programmieren Maschinen und integrieren Roboter. Dabei stimmen wir Greifer, Sensoren und Steuerung auf das Werkstück und den Takt Ihrer Linie ab.",
     title: "Automatisierung & Robotik",
     heading: "Damit aus einzelnen Komponenten ein verlässlicher Ablauf wird.",
@@ -49,8 +51,9 @@ module.exports = [
   },
   {
     id: "digitalisierung-ki",
-    image: "pc", imageAlt: "Digitale Übersicht der Prüfergebnisse eines Tabletts",
-    detailImage: "sensor", caption: "Die Kamera erfasst das Bohrbild. Die Software ordnet das Ergebnis dem Platz auf dem Tablett zu. So lässt sich ein auffälliges Teil wiederfinden.",
+    image: "steuerung.jpg", imageAlt: "Bedienpanel mit Prozesswerten an einer Maschine",
+    detailImage: "daten.jpg", detailAlt: "Diagramme auf einem Notebook",
+    caption: "Ein Beispiel aus der Produktion ist die Auswertung von Taktzeiten. Wir stellen Abweichungen im Zeitverlauf dar und prüfen mit Ihrem Team, welche Ursachen sich aus den Daten ableiten lassen.",
     summary: "Wir entwickeln Software für die Produktion. Anhand Ihrer Beispieldaten prüfen wir, ob sich etwa Störungen auswerten oder technische Unterlagen mit KI durchsuchen lassen.",
     title: "Digitalisierung & KI",
     heading: "Informationen verbinden. Entscheidungen vorbereiten.",
@@ -73,8 +76,9 @@ module.exports = [
   },
   {
     id: "cnc",
-    image: "cnc", imageAlt: "Frässpindel über einer aufgespannten Prüfaufnahme",
-    detailImage: "mill", caption: "Für die Prüfaufnahme fräsen wir Freistellungen und Bohrungen. Wie sich das Teil spannen lässt, klären wir vor der Bearbeitung auf der Kondia A10.",
+    image: "fraesteile.png", imageAlt: "Aluminiumteile auf einer technischen Zeichnung",
+    detailImage: "fraesen.jpg", detailAlt: "Fräswerkzeug und Kühlmitteldüse am Werkstück",
+    caption: "Beim Fräsen müssen Werkzeug und Kühlmittel die Bearbeitungsstelle erreichen. Schon vor der Fertigung prüfen wir deshalb, wo sich das Bauteil sicher spannen lässt.",
     summary: "Wir fräsen Einzelteile, Prototypen und Kleinserien. Für eine Expressanfrage prüfen wir anhand von Zeichnung, Werkstoff und Stückzahl, ob Ihr Wunschtermin möglich ist.",
     title: "CNC-(Express)Fertigung",
     heading: "Konstruktionen fertigen. Erkenntnisse gewinnen.",

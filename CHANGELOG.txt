@@ -314,3 +314,32 @@ konkretisiert den KI-Bezug. Keine Änderung der Rollen.
 Chrome, Vorschau bei 1440 × 900, neuer Browserkontext, vor Textänderung
 0,45–0,47 MB initial, kein Mehrtransfer beim Wechsel der 3D-Beispiele.
 4,82 MB einschließlich nachgeladener Porträts (4,35 MB). Bildgrößen prüfen.
+
+Leistungen und Zeitregler · Basis a48b039
+Acht WebP-Ansichten der eigenen 3D-Szenen erklären das Angebot auf der
+Übersicht und den vier Detailseiten. Je ein zweites Motiv zeigt die Anwendung.
+Zeitregler pausieren während des Ziehens und setzen beim Loslassen fort.
+Chrome mit lokalem Build bei 375 und 1440 Pixeln, alle Motive geladen,
+kein horizontaler Überlauf. Bei beiden Reglern außerhalb der Spur losgelassen,
+Zeitfortschritt bestätigt. 37 Tests bestanden, Links auf 13 Seiten geprüft.
+
+Vier interaktive Projekte und Industriefotos · Basis a2dc848
+
+Auf den Leistungsseiten ersetzen acht lizenzierte Beispielbilder die
+Simulationsansichten. Quellen und Lizenzen im Impressum. Keine Referenzbehauptung.
+Die 3D-Playlist enthält jetzt Servopresse und Dosierportal. Jede Zelle durchläuft
+sieben Entwicklungsphasen. Nach Referenzfahrt stehen vier Teile am Einlauf.
+Die Charge bleibt am Ende 2,5 s sichtbar. Zeiten sind illustrative Annahmen.
+Reale Prozessvorbilder
+https://rpgatta.com/servo-press-systems/
+https://www.sonderhoff.com/de/branchen/schaltschraenke-1/elektroverteilergehaeuse-kunststoff/
+
+Review und Prüfung
+Hebel und Haltung an der Handpresse korrigiert, Dosierkamera mit freier Sicht
+auf die Raupe, beide Übergaben an Betriebsbeginn angepasst. 45 Tests bestanden,
+darunter Armreichweite in 101 Stellungen pro geprüfter Pressenphase. Sohlenhöhe
+am Dosiertisch bei Fortschritt 0, 0,45 und 0,95 geprüft. Keine Sicherheits-
+oder Ergonomiefreigabe. Chrome-Stichproben zu Phasen und Endbildern, vier
+Projektwechsel bei 375 und 1280 px. Fünf Leistungsseiten bei 375 und 1440 px,
+Zeitregler und 13 Seiten auf Links geprüft. Weitere Detailprüfung der
+Transportvorgänge und manuellen Griffkontakte bleibt sinnvoll.

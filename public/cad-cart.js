@@ -50,7 +50,7 @@ function joint(a,b,l1,l2,pole) {
 
 // Local +Z faces the bench. Both hands follow the same world coordinates as
 // the pieces. Pole vectors keep elbows outside the body and knees forward.
-export function technician(scene,m,porter=false,jacket=0x274658) {
+export function technician(scene,m,porter=false,jacket=0x274658,upright=false) {
   const cloth=new THREE.MeshStandardMaterial({color:porter?0x395e63:jacket,roughness:.88});
   const trim=new THREE.MeshStandardMaterial({color:porter?0xf0ae42:0x628698,roughness:.74});
   const visor=new THREE.MeshStandardMaterial({color:0x374956,roughness:.19,metalness:.32});
@@ -177,9 +177,9 @@ export function technician(scene,m,porter=false,jacket=0x274658) {
     };
   });
   return (left,right,focus,walk=0,overhand=[0,0],distance,continuous=false,squat=0,lateral)=>{
-    torso.position.set(.98*walk,.858-.018*Math.sin(walk*2*Math.PI)**2,-.41);
+    torso.position.set(.98*walk,(upright?.92:.858)-.018*Math.sin(walk*2*Math.PI)**2,-.41);
     torso.rotation.y=Math.atan2(focus.x-torso.position.x,.48)*.35;
-    torso.rotation.x=.25+.17*ramp(1.25-focus.y,0,.4);
+    torso.rotation.x=(upright?.09:.25)+.17*ramp(1.25-focus.y,0,.4);
     if(continuous){
       torso.position.z=-.454;
       torso.rotation.x=.215+.29*ramp(focus.z,-.185,.33);
