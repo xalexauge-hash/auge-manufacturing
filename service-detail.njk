@@ -11,11 +11,16 @@ eleventyComputed:
     title: "{{ service.title }} | AUGÉ Manufacturing"
     description: "{{ service.description }}"
 ---
-<section class="page-header">
+<section class="page-header service-head">
   <p class="eyebrow"><a href="/leistungen/">Leistungen</a> / {{ service.title }}</p>
   <h1>{{ service.title }}</h1>
+  <div class="service-lead"><div>
   <p>{{ service.description }}</p>
   <a class="btn-quote" href="/kontakt/">Projekt besprechen ↗</a>
+  </div>
+  <figure class="service-visual">
+    <img src="/public/images/services/{{ service.image }}.webp" width="960" height="540" alt="{{ service.imageAlt }}">
+  </figure></div>
 </section>
 
 <section class="content-section" id="aufgaben">
@@ -34,7 +39,11 @@ eleventyComputed:
 
 <section class="content-section process-section" id="vorgehen">
   <p class="eyebrow">Unsere Vorgehensweise</p>
-  <h2>Vom gemeinsamen Verständnis zur Umsetzung.</h2>
+  <h2>So gehen wir vor.</h2>
+  <figure class="service-example">
+    <img src="/public/images/services/{{ service.detailImage }}.webp" width="960" height="540" alt="" loading="lazy">
+    <figcaption><strong>Beispiel aus der 3D-Simulation</strong>{{ service.caption }}</figcaption>
+  </figure>
   <div class="process-grid">
     {% for step in service.steps %}
     <article>
@@ -47,8 +56,8 @@ eleventyComputed:
 
 <section class="content-section" id="ergebnisse">
   <p class="eyebrow">Ergebnisse und Zusammenarbeit</p>
-  <h2>Ein klarer Umfang schafft eine gemeinsame Grundlage.</h2>
-  <p>Welche Arbeitspakete und Ergebnisse zu Ihrem Projekt gehören, halten wir im vereinbarten Leistungsumfang fest. Je nach Aufgabe umfasst das:</p>
+  <h2>Was Sie erhalten.</h2>
+  <p>Je nach Projekt vereinbaren wir folgende Ergebnisse mit Ihnen.</p>
   <ul>
     {% for output in service.outputs %}<li>{{ output }}</li>{% endfor %}
   </ul>

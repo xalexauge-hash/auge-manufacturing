@@ -1,6 +1,8 @@
 module.exports = [
   {
     id: "sondermaschinen",
+    image: "cell", imageAlt: "Prüfzelle mit Kamera und Werkstückaufnahme in der Montage",
+    detailImage: "design", caption: "Am CAD-Modell prüfen wir, ob sich das Tablett in die Station einschieben lässt und der Greifer alle Teile erreicht.",
     summary: "Wir konstruieren und montieren Sondermaschinen für Ihren Prozess. Bei einem Retrofit prüfen wir zuerst, welche Baugruppen der bestehenden Anlage weiterarbeiten können.",
     title: "Sondermaschinenbau",
     heading: "Eine technische Lösung, die zu Ihrem Prozess passt.",
@@ -23,6 +25,8 @@ module.exports = [
   },
   {
     id: "steuerungstechnik",
+    image: "grip", imageAlt: "Robotergreifer über der Aufnahme einer Prüfstation",
+    detailImage: "robot", caption: "Der Roboter legt die Teile in die Kiste. Erst wenn der Greifer den Förderweg freigibt, darf die volle Kiste weiterfahren.",
     summary: "Wir programmieren Maschinen und integrieren Roboter. Dabei stimmen wir Greifer, Sensoren und Steuerung auf das Werkstück und den Takt Ihrer Linie ab.",
     title: "Automatisierung & Robotik",
     heading: "Damit aus einzelnen Komponenten ein verlässlicher Ablauf wird.",
@@ -45,6 +49,8 @@ module.exports = [
   },
   {
     id: "digitalisierung-ki",
+    image: "pc", imageAlt: "Digitale Übersicht der Prüfergebnisse eines Tabletts",
+    detailImage: "sensor", caption: "Die Kamera erfasst das Bohrbild. Die Software ordnet das Ergebnis dem Platz auf dem Tablett zu. So lässt sich ein auffälliges Teil wiederfinden.",
     summary: "Wir entwickeln Software für die Produktion. Anhand Ihrer Beispieldaten prüfen wir, ob sich etwa Störungen auswerten oder technische Unterlagen mit KI durchsuchen lassen.",
     title: "Digitalisierung & KI",
     heading: "Informationen verbinden. Entscheidungen vorbereiten.",
@@ -67,6 +73,8 @@ module.exports = [
   },
   {
     id: "cnc",
+    image: "cnc", imageAlt: "Frässpindel über einer aufgespannten Prüfaufnahme",
+    detailImage: "mill", caption: "Für die Prüfaufnahme fräsen wir Freistellungen und Bohrungen. Wie sich das Teil spannen lässt, klären wir vor der Bearbeitung auf der Kondia A10.",
     summary: "Wir fräsen Einzelteile, Prototypen und Kleinserien. Für eine Expressanfrage prüfen wir anhand von Zeichnung, Werkstoff und Stückzahl, ob Ihr Wunschtermin möglich ist.",
     title: "CNC-(Express)Fertigung",
     heading: "Konstruktionen fertigen. Erkenntnisse gewinnen.",

@@ -20,3 +20,23 @@ main{isolation:isolate}main .page-header{position:relative;padding-block:clamp(7
 @media(max-width:850px){.service-guide{grid-template-columns:1fr}}
 
 main .page-header.inquiry-confirmation::after{display:none}
+
+/* Lightweight stills from the interactive engineering examples. */
+main .page-header.service-head::after{display:none}
+.service-head h1{max-width:none}
+.service-lead,.service-example{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:clamp(2rem,4vw,4rem);margin:2rem 0 0}
+.service-lead .btn-quote{display:inline-block;margin-top:1rem}
+.service-guide article{border:0;padding:0}
+.service-visual{display:block;overflow:hidden;margin:0}
+.service-guide .service-visual{margin-bottom:1.6rem}
+.service-visual img,.service-example img{width:100%;height:auto;display:block}
+.service-example{margin-bottom:2.5rem}
+.service-example figcaption{line-height:1.65;max-width:44ch}
+.service-example strong{display:block;margin-bottom:.6em}
+@media(prefers-reduced-motion:no-preference){
+ .service-guide img{transition:transform .55s ease}
+ .service-guide .service-visual:hover img{transform:scale(1.045)}
+}
+@media(max-width:760px){
+ .service-lead,.service-example{grid-template-columns:1fr;gap:1.25rem}
+}

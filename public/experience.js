@@ -102,10 +102,32 @@ import {CART_DURATION,LINE_DURATION,MANUAL_PACK_DURATION,PACK_DEPLOYMENT} from '
     all('[data-case-button]').forEach(b=>b.addEventListener('click',()=>{setCase(b.dataset.caseButton);resume();}));all('[data-mode-button]').forEach(b=>b.addEventListener('click',()=>{setMode(b.dataset.modeButton);resume();}));
     partButtons.forEach(button=>button.addEventListener('click',()=>{pause();if(mode!=='operation')setMode('operation');root.dataset.selectedPart=button.dataset.partButton;partButtons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));const entry=(currentCase==='inspection'?parts:packagingParts)[button.dataset.partButton];setText('[data-part-title]',entry[0]);setText('[data-part-text]',entry[1]);setText('[data-part-question]',entry[2]);render();}));
     [stageButtons,cycleButtons,partButtons,all('[data-case-button]'),all('[data-mode-button]')].forEach(buttons=>buttons.forEach(b=>b.addEventListener('keydown',e=>{const available=buttons.filter(x=>!x.hidden),i=available.indexOf(b);let next;if(e.key==='ArrowRight'||e.key==='ArrowDown')next=(i+1)%available.length;if(e.key==='ArrowLeft'||e.key==='ArrowUp')next=(i-1+available.length)%available.length;if(e.key==='Home')next=0;if(e.key==='End')next=available.length-1;if(next!==undefined){e.preventDefault();available[next].focus();available[next].click();}})));
-    q('[data-scene-seek]').addEventListener('input',e=>{
-      pause();elapsed=(mode==='development'?starts[stage]:0)+Number(e.target.value);render();
-    });
-    q('[data-cycle-scrub]').addEventListener('input',e=>{const value=Number(e.target.value);pause();if(mode!=='operation')setMode('operation');elapsed=value;lastPhase=-1;render();});
+    function bindSeek(slider,cycle){
+      let pointer=null;
+      function release(event){
+        if(pointer===null||('pointerId' in event&&event.pointerId!==pointer))return;
+        pointer=null;
+        resume();
+      }
+      slider.addEventListener('pointerdown',event=>{
+        if(!event.isPrimary||event.button!==0)return;
+        pointer=event.pointerId;
+        pause();
+      });
+      // A native range can release outside the track, even at its original value.
+      for(const type of ['pointerup','pointercancel'])window.addEventListener(type,release,true);
+      window.addEventListener('blur',release);
+      slider.addEventListener('input',()=>{
+        const value=Number(slider.value);
+        if(cycle&&mode!=='operation')setMode('operation');
+        elapsed=(mode==='development'?starts[stage]:0)+value;
+        lastPhase=-1;
+        render();
+        if(pointer===null)resume();
+      });
+    }
+    bindSeek(q('[data-scene-seek]'),false);
+    bindSeek(q('[data-cycle-scrub]'),true);
     q('[data-speed]').addEventListener('click',()=>{speed=speed===1?2:1;q('[data-speed]').textContent=`Tempo ${speed}×`;});q('[data-view-reset]').addEventListener('click',()=>{delete root.dataset.selectedPart;viewer.reset();render();});
     motion.hidden=false;motion.addEventListener('click',()=>paused?resume():pause());reduced.addEventListener('change',()=>{if(reduced.matches)pause();updateMotion();});document.addEventListener('visibilitychange',()=>document.hidden?stop():run());
     if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;root.classList.toggle('ax-offscreen',!visible);if(visible)run();else stop();},{threshold:.08}).observe(q('[data-cad-host]'));else visible=true;

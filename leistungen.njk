@@ -13,6 +13,9 @@ seo:
 <section class="content-section service-guide" id="zusammenarbeit" aria-label="Leistungen und Anfrageunterlagen">
   {% for service in serviceDetails %}
   <article>
+    <a class="service-visual" href="/leistungen/{{ service.id }}/" aria-label="{{ service.title }}" tabindex="-1">
+      <img src="/public/images/services/{{ service.image }}.webp" width="960" height="540" alt="{{ service.imageAlt }}" loading="lazy">
+    </a>
     <div>
       <p class="eyebrow">0{{ loop.index }} / Leistung</p>
       <h2><a href="/leistungen/{{ service.id }}/">{{ service.title }} <span aria-hidden="true">↗</span></a></h2>
