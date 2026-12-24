@@ -1,6 +1,7 @@
 module.exports = [
   {
     id: "sondermaschinen",
+    summary: "Wir konstruieren und montieren Sondermaschinen für Ihren Prozess. Bei einem Retrofit prüfen wir zuerst, welche Baugruppen der bestehenden Anlage weiterarbeiten können.",
     title: "Sondermaschinenbau",
     heading: "Eine technische Lösung, die zu Ihrem Prozess passt.",
     description: "Engineering, CAD-Konstruktion und Integration für Automatisierungsanlagen, Retrofit und Umbauten. Von der Aufgabe zur abgestimmten mechanischen und robotischen Lösung.",
@@ -22,6 +23,7 @@ module.exports = [
   },
   {
     id: "steuerungstechnik",
+    summary: "Wir programmieren Maschinen und integrieren Roboter. Dabei stimmen wir Greifer, Sensoren und Steuerung auf das Werkstück und den Takt Ihrer Linie ab.",
     title: "Automatisierung & Robotik",
     heading: "Damit aus einzelnen Komponenten ein verlässlicher Ablauf wird.",
     description: "Automatisierung und Roboterintegration für Ihre Produktion: von Handhabung und Programmierung über Steuerungstechnik bis zur Inbetriebnahme. Wir stimmen Technik und Prozess aufeinander ab.",
@@ -43,6 +45,7 @@ module.exports = [
   },
   {
     id: "digitalisierung-ki",
+    summary: "Wir entwickeln Software für die Produktion. Anhand Ihrer Beispieldaten prüfen wir, ob sich etwa Störungen auswerten oder technische Unterlagen mit KI durchsuchen lassen.",
     title: "Digitalisierung & KI",
     heading: "Informationen verbinden. Entscheidungen vorbereiten.",
     description: "Software, Datenanalyse, virtuelles Engineering und KI-Anwendungen für technische Prozesse. Wir starten beim Anwendungsfall und prüfen den Nutzen mit einem überschaubaren Prototyp.",
@@ -64,6 +67,7 @@ module.exports = [
   },
   {
     id: "cnc",
+    summary: "Wir fräsen Einzelteile, Prototypen und Kleinserien. Für eine Expressanfrage prüfen wir anhand von Zeichnung, Werkstoff und Stückzahl, ob Ihr Wunschtermin möglich ist.",
     title: "CNC-(Express)Fertigung",
     heading: "Konstruktionen fertigen. Erkenntnisse gewinnen.",
     description: "3-Achs-CNC-Fräsen für Einzelteile, Prototypen und Kleinserien. Bei zeitkritischen Bauteilen stimmen wir die Möglichkeiten einer Express-Fertigung anhand von Geometrie, Werkstoff, Stückzahl und gewünschtem Liefertermin ab.",

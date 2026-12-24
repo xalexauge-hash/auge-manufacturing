@@ -107,3 +107,28 @@ Anlieferung, Kennzeichnung, Befüllung, Lichtvorhang und fertige Palette.
 Offen für weitere Prüfung
 Die Magazinplätze und ihre Anschläge im Detail darstellen. Die technische
 Illustration bildet weder reale Sicherheitslogik noch eine Abnahme ab.
+
+Runde 04 · Start und Leistungsübersicht · Basis 1771776
+
+Befund
+Beide Seiten enthielten dieselben Abschnitte zu Zusammenarbeit und
+Kundenaufgaben. Auf der Leistungsseite standen die vier Einstiege erst
+unter dem langen Text zur Zusammenarbeit.
+
+Umsetzung
+Start erläutert Einzelaufträge, Projektübernahme und Service anhand
+konkreter Situationen. Die Leistungsübersicht führt direkt zu den vier
+Bereichen. Aufklappbare Listen zeigen, welche Angaben für eine Anfrage
+helfen. Sie verwenden die vorhandenen Daten der jeweiligen Detailseite.
+Die aktualisierte CSS-Datei erhält eine neue Versionskennung, da im
+ersten Browsertest noch der alte Stil geladen wurde.
+
+Prüfung
+13 Seiten gebaut und interne Links, Dateien und Haupttitel geprüft.
+27 Tests bestanden. Bei 1.280 und 375 Pixel Breite die erste Liste
+geöffnet, die Tastaturbedienung geprüft und mobil keine horizontale
+Überbreite gemessen. Keine Änderungen an den 3D-Bewegungen.
+
+Nächste Prüfung
+Magazinanschläge und Kontakt der Faltkisten mit den Förderbändern
+sowie die Fußführung der Bedienperson am Einlauf prüfen.
