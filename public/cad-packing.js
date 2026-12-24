@@ -3,6 +3,8 @@ import {crate,housingPart} from './cad-components.js';
 import {V,mount,ramp,technician} from './cad-cart.js';
 import {createLine} from './cad-pack-line.js';
 import {createExchange,baysFor} from './cad-exchange.js';
+import {planFeet,localFeet} from './cad-steps.js';
+import {crateGrip,posePackingGloves} from './cad-pack-grip.js';
 
 // Start in steady production. B has just closed the preceding batch.
 // Four housings at 4.5 s each leave 18 s for the other operator's round.
@@ -34,24 +36,57 @@ function route(i,t,bays){
     [i<3?9.65:10.16,source,1.29],[12.78,edge,1.29],
     [13.87,edge,-.08],[14.72,x,-.08],[15.65,x,-.08]
   ];
-  let px=x,pz=-.08,side=0,forward=0;
+  let px=x,pz=-.08;
   for(let k=1;k<keys.length;k++){
     const [a,ax,az]=keys[k-1],[b,bx,bz]=keys[k],f=travel(u,a,b);
     px=ax+(bx-ax)*f;pz=az+(bz-az)*f;
-    side+=Math.round((bx-ax)/.72)*.72*f;
-    forward+=Math.round((bz-az)/.72)*.72*f;
     if(u<=b)break;
   }
   const pick=i<3?8.73:9.24;
+  // When the two outside pallets exchange roles, start traversing during
+  // the retreat rather than sprinting across both bays after it.
+  if(u>=5.98&&u<pick&&Math.abs(source-out.x)>2)
+    px=out.x+(source-out.x)*travel(u,6.04,pick-.38);
   const folded=ramp(u,12.8,13.85);
   const a=ramp(u,.84,1.22)-ramp(u,5.64,5.96);
   const b=ramp(u,pick-.32,pick)-ramp(u,15.23,15.6);
-  const carryHeight=i===1||i===2?.94:.85;
+  const carryHeight=.94;
   const lift=.12*ramp(u,1.22,1.6)+(carryHeight-1)*ramp(u,2.31,3.4);
-  const close=.15*(ramp(u,2.32,3.32)-ramp(u,4.35,5.16));
-  const loaded=V(px,.88+lift+(out.y-carryHeight)*ramp(u,5.16,5.64),pz+reach-close);
-  const fresh=V(px,supply(i).y+(.98-supply(i).y)*ramp(u,pick,pick+.49)-.10*ramp(u,14.74,15.23),pz+reach);
-  return {px,pz,close,side,forward,loaded,fresh,folded,pick,a,b};
+  const close=.065*(ramp(u,2.32,3.32)-ramp(u,4.35,5.16));
+  // Turn into the cross aisles, then square up before approaching each stack.
+  const turn=(dx,start,enter,leave,end)=>Math.max(-1,Math.min(1,dx/.8))*
+    (ramp(u,start,enter)-ramp(u,leave,end));
+  const yaw=1.35*(
+    turn(edge-x,1.35,1.98,2.01,2.65)+
+    turn(out.x-edge,2.98,3.68,4.06,4.76)+
+    turn(source-out.x,5.96,6.69,pick-1.10,pick-.38)+
+    turn(edge-source,pick+.48,pick+1.23,12.34,13.07)+
+    turn(x-edge,13.53,14.12,14.34,14.98));
+  const load=(y,d)=>V(px+d*Math.sin(yaw),y,pz+d*Math.cos(yaw));
+  const loaded=load(.88+lift+(out.y-carryHeight)*ramp(u,5.16,5.64),reach-close);
+  const fresh=load(supply(i).y+(.98-supply(i).y)*ramp(u,pick,pick+.49)-.10*ramp(u,14.74,15.23),reach);
+  return {px,pz,yaw,loaded,fresh,folded,pick,a,b};
+}
+
+function walkingPlan(i,bays){
+  const start=finished(i),pick=i<3?8.73:9.24;
+  const longCarry=Math.abs(bays[base(i)]+dispatch(i).x-Math.sign(home(i))*1.4)>1;
+  const at=u=>{
+    const {px,pz,yaw}=route(i,start+u,bays);
+    // Widen the turn on the longer crossing to keep the boots apart
+    // without adding a short shuffle before the stack.
+    const wide=longCarry?ramp(u,2.6,3)-ramp(u,4.5,4.7):0;
+    return {x:px,z:pz,yaw,width:.19+.07*wide,offset:-.02};
+  };
+  const lead=home(i)<0?0:1;
+  const cross=bays[feed(i)]+supply(i).x-bays[base(i)]-dispatch(i).x;
+  const returning=Math.sign(home(i))*1.4-bays[feed(i)]-supply(i).x;
+  return planFeet(at,[
+    longCarry?[1.24,5.36,12,lead]:[1.28,5.28,12,lead],
+    cross>0?[5.68,pick-.27,8,0]:[5.70,pick-.03,9,1],
+    Math.abs(returning)<1?[pick+.36,14.98,17,0]:
+      [pick+.21,i<3?15.28:15.19,i<3?19:17,returning<0?1:0]
+  ]);
 }
 
 // The cycle starts with eight full crates. Only instance stock which stays
@@ -64,7 +99,10 @@ export function staticStock(g,m,filled,initial=false){
     mount(sample.group,housingPart(m),x,.04,z).scale.setScalar(.65);
   for(const z of [-.22,.22])for(const x of [-.29,.29])for(let n=0;n<3;n++){
     if(z<0&&(filled?n>0:x>0)&&!(initial&&x<0&&n===1))continue;
-    positions.push(V(x,.157+n*(filled?.348:.104),z));
+    // Leave room for the forearm beside the first folded crate. The
+    // stationary stack still sits 20 mm inside the 1.20 m pallet.
+    const stackX=!filled&&z<0&&x<0?-.33:x;
+    positions.push(V(stackX,.157+n*(filled?.348:.104),z));
   }
   stock.userData.count=positions.length;
   const batches=new Map();
@@ -90,6 +128,7 @@ export function staticStock(g,m,filled,initial=false){
 
 export function createPacking(g,m,view){
   const line=createLine(g,m),exchange=createExchange(g,m);
+  const plans=new Map();
   const staff=['A','B'].map(id=>{
     const body=mount(g,new Group());body.name='Packplatz '+id;
     return {body,pose:technician(body,m,false,id==='A'?0x274658:0x996028)};
@@ -114,15 +153,19 @@ export function createPacking(g,m,view){
     filledStack.position.copy(pallets.full);foldedStack.position.copy(pallets.fresh);
     for(const c of crates){
       const i=c.i,u=t-finished(i),v=t-finished(i-2);
-      let pos=bench(i),fold=1;
+      let pos=bench(i),fold=1,yaw=0;
       if(u>=5.64)pos=dispatch(i).add(pallets[base(i)]);
-      else if(u>=1.22)pos=route(i,t,bays).loaded;
+      else if(u>=1.22){
+        const r=route(i,t,bays);
+        pos=r.loaded;yaw=r.yaw;
+      }
       else if(i>=1&&v<15.23){
         const r=route(i-2,t,bays);
         pos=v<r.pick?supply(i-2).add(pallets[feed(i-2)]):r.fresh;
+        if(v>=r.pick)yaw=r.yaw;
         fold=r.folded;
       }
-      c.group.position.copy(pos);c.setFold(fold);
+      c.group.position.copy(pos);c.group.rotation.y=yaw;c.setFold(fold);
       c.cargo.forEach((p,j)=>p.visible=t>=2+i*batch+j*4.5);
     }
     staff.forEach(({body,pose},id)=>{
@@ -130,22 +173,37 @@ export function createPacking(g,m,view){
       const u=t-finished(i),w=workers[id];
       if(u<.84||u>=15.65){
         body.position.set(home(id),0,.33);
-        w.left.y+=w.over[0]*.05;w.right.y+=w.over[1]*.05;
-        pose(w.left,w.right,w.focus,0,w.over,0,false,0,0);
+        body.rotation.y=0;
+        pose(w.left,w.right,w.focus,0,w.over,0,false,0,0,
+          [-1,1].map(s=>({x:s*.19,y:0,z:-.43,yaw:0})));
+        posePackingGloves(body,0,false,0,w.pinch);
         return;
       }
       const r=route(i,t,bays);
-      body.position.set(r.px,0,r.pz+.41);
-      const hold=r.a+r.b;
-      const height=r.a>0?r.loaded.y+.296:r.fresh.y+.064+.232*r.folded;
-      const squat=Math.min(.46,Math.max(0,1.02-height)*.75)*hold;
+      const key=round+':'+i;
+      if(!plans.has(key))plans.set(key,walkingPlan(i,bays));
+      const hold=r.a+r.b,loaded=r.a>0,item=loaded?r.loaded:r.fresh;
+      const height=item.y+crateGrip(1,loaded).y;
       const back=.11*hold*(1-ramp(height,.5,.88));
-      body.position.z-=back;
-      const corner=(i===1||i===2?0:1)*(ramp(u,5.02,5.32)-ramp(u,5.95,6.1));
-      const grip=.301-.014*(ramp(u,5.22,5.52)-ramp(u,5.95,6.1));
-      const hands=[-1,1].map(s=>V(s*.257,1.083,-.18).lerp(V(s*grip,height,reach-.455+back-.17*corner-r.close),hold));
-      hands.forEach((v,j)=>v.x+=(j?1:-1)*.025*Math.sin(Math.PI*hold));
-      pose(...hands,V(0,1.02,.23),0,[0,0],r.forward,false,squat,r.side);
+      const c=Math.cos(r.yaw),s=Math.sin(r.yaw);
+      body.rotation.y=r.yaw;
+      body.position.set(r.px+(.41-back)*s,0,r.pz+(.41-back)*c);
+      const feet=localFeet(plans.get(key)(u),body.position,r.yaw);
+      // Lower the hips on long strides as well as when reaching for a low stack.
+      let squat=Math.min(.46,Math.max(0,1.02-height)*.75)*hold;
+      feet.forEach(({x,y,z},j)=>{
+        const d2=(x-(j?.097:-.097))**2+(z+.41)**2;
+        squat=Math.max(squat,.767-y-Math.sqrt(Math.max(0,.835**2-d2)));
+      });
+      const dx=item.x-body.position.x,dz=item.z-body.position.z;
+      const center=V(dx*c-dz*s,item.y,dx*s+dz*c);
+      const hands=[-1,1].map(side=>{
+        const hand=V(side*.257,1.083-squat,-.18).lerp(crateGrip(side,loaded).add(center),hold);
+        hand.x+=side*.025*Math.sin(Math.PI*hold);
+        return hand;
+      });
+      pose(...hands,V(0,1.12-.10*hold,.19+.04*hold),0,[0,0],undefined,false,squat,undefined,feet);
+      posePackingGloves(body,hold,loaded,0);
     });
     const eye=V(3.2,4.15,5.4),target=V(0,1,-1.85);
     function shot(a,b,x,y){

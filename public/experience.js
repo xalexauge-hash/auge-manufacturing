@@ -9,39 +9,54 @@ const {createCadExperience}=await import('./cad-scenes.js').catch(error=>{
   return {};
 });
   const inspectionStages = [
-    ['Wie läuft die Prüfung heute ab?', 'Ein Mitarbeiter bringt vier Tabletts mit je vier Gehäusen zum Prüfplatz. Sein Kollege nimmt ein Tablett heraus, prüft das Bohrbild unter der Lupe und trägt das Ergebnis auf dem Prüfblatt und am PC ein.', 'Für jedes Gehäuse wiederholen sich Entnahme, Sichtprüfung und Ablage. Die Ergebnisse werden zweimal erfasst.', 'ANFORDERUNG'],
-    ['Ein neuer Wagen für die Prüfzelle.', 'Für dieses Projekt haben wir einen eigenen IoT-Wagen entwickelt. Ein Mikrocontroller im Wagen steuert den Teleskophub. So erreicht jedes Tablett dieselbe Übergabehöhe und die Zelle kann es direkt einziehen.', 'Ein Stationslayout mit eindeutigen Übergaben.', 'KONZEPT'],
-    ['Greifer und Aufnahme aufeinander abstimmen.', 'Formangepasste Greiferbacken halten das Gehäuse an geeigneten Außenflächen. Die Aufnahme legt seine Position zur Kamera fest. Befestigungen, Bezugspunkte und Freiräume werden so konstruiert, dass Greifen und Prüfen sich nicht behindern.', 'Ausgearbeitete Greiferbacken und Werkstückaufnahme.', 'KONSTRUKTION'],
-    ['Die Prüfaufnahme entsteht.', 'Wir fräsen die Aufnahme mit zwei Freistellungen und vier Passbohrungen. Die roten Markierungen finden Sie am Prüfplatz unter der Kamera wieder. Roboter, Kamera und Anlagensteuerung kaufen wir zu.', 'Die Aufnahme legt das Gehäuse für die Kamera in einer definierten Position fest.', 'FERTIGUNG'],
-    ['Aus Komponenten wird eine Prüfzelle.', 'Der Roboter kommt in einer Transportkiste an. Wir montieren Greifer, Werkstückaufnahme und Kamerahalterung und richten sie aus. Mechanische, elektrische und steuerungstechnische Schnittstellen werden zusammengeführt.', 'Eine montierte Zelle als Grundlage für die Funktionsprüfung.', 'MONTAGE'],
-    ['Liegt das Bohrbild im Sichtfeld?', 'Beim Probelauf in unserer Werkstatt erfasst die Kamera das Merkmal zunächst nicht. Die Zelle hält das Teil gespannt. Wir richten die Kamera neu aus und wiederholen die Prüfung. Erst nach der Freigabe legt der Roboter das Gehäuse ab.', 'Der Prüfablauf funktioniert mit dem Musterteil.', 'INBETRIEBNAHME'],
-    ['Von Riedering in Ihre Produktion.', 'Wir trennen Prüftisch, Kameraportal, Roboter und Steuerung an den vorgesehenen Schnittstellen und sichern die Module für den Transport. Bei Ihnen bauen wir die Anlage wieder auf, verbinden die Komponenten und prüfen den Ablauf mit Musterteilen.', 'Nach dem Probelauf vor Ort folgen Abnahme und Einweisung.', 'DEPLOYMENT']
+    ['Bohrbild von Hand prüfen','Ein Mitarbeiter bringt vier Tabletts mit je vier Gehäusen. Sein Kollege prüft jedes Bohrbild unter der Lupe und protokolliert das Ergebnis auf Papier und am PC.','Die doppelte Erfassung lässt sich vermeiden.'],
+    ['Tabletts auf Greifhöhe bringen','Ein Mikrocontroller im IoT-Wagen steuert den Teleskophub. Nach jeder Prüfung hebt er den Stapel um eine Ebene an.','Die Prüfzelle zieht alle vier Tabletts auf derselben Höhe ein.'],
+    ['Griffflächen festlegen','Die Backen greifen das Gehäuse außen. Die Aufnahme richtet es zur Kamera aus.','Die Bohrungen bleiben im Sichtfeld.'],
+    ['Prüfaufnahme fräsen','Die Aufnahme erhält zwei Freistellungen und vier Passbohrungen. Roboter, Kamera und Steuerung sind Zukaufteile.','Die rot markierte Aufnahme passt unter die Kamera.'],
+    ['Prüfzelle montieren','Wir montieren Greifer, Aufnahme und Kamerahalterung und verbinden den Roboter mit der Steuerung.','Die Zelle ist bereit für das Musterteil.'],
+    ['Kamera ausrichten','Beim ersten Probelauf liegt das Merkmal außerhalb des Bilds. Das Gehäuse bleibt gespannt, bis die neu ausgerichtete Kamera es erfasst.','Der Roboter legt das geprüfte Muster ab.'],
+    ['Prüfzelle vor Ort aufbauen','Prüftisch, Kameraportal, Roboter und Steuerung reisen getrennt zum Kunden. Nach dem Aufbau folgt ein Test mit Musterteilen.','Die Anlage ist für Abnahme und Einweisung vorbereitet.']
   ];
   const parts = {
-    gripper: ['Das Werkstück sicher handhaben.', 'Geometrie, Gewicht und Oberfläche bestimmen die Greifaufgabe. Zugänglichkeit, Teilevarianten und die Übergabe an die nächste Station fließen in das Konzept ein.', 'Welche Flächen dürfen berührt werden – und in welcher Lage kommt das Teil an?'],
-    fixture: ['Die richtige Lage ist kein Zufall.', 'Eine passende Werkstückaufnahme stellt Bezüge her und macht den Prozess wiederholbar. Einlegen, Entnehmen, Bauteilvarianten und Fertigbarkeit werden zusammen betrachtet.', 'Welche Bezugspunkte braucht der Prozess, und wie wird das Werkstück gehalten?'],
-    sensor: ['Der Prozess braucht Rückmeldung.', 'Sensorik kann Anwesenheit, Lage oder einen Prozesszustand erfassen. Wir klären, welche Information benötigt wird und wie sie sich in den Ablauf einbinden lässt.', 'Was muss vor dem nächsten Schritt zuverlässig erkannt werden?'],
-    software: ['Aus Bewegung wird ein Ablauf.', 'Zustände, Freigaben und Schnittstellen verbinden die einzelnen Funktionen. Neben dem Normalablauf gehören verständliche Rückmeldungen und der Umgang mit Unterbrechungen zur Aufgabenklärung.', 'Wie reagiert der Prozess, wenn ein Teil fehlt oder ein Schritt unterbrochen wird?']
+    gripper:['Greiferbacken','Form und Gewicht des Gehäuses bestimmen die nötigen Kontaktflächen.'],
+    fixture:['Lage zur Kamera','Die Aufnahme positioniert jedes Gehäuse anhand derselben Bezugspunkte.'],
+    sensor:['Kameraprüfung','Die Kamera prüft das Bohrbild, sobald das Gehäuse ruhig in der Aufnahme sitzt.'],
+    software:['Zuordnung der Prüfergebnisse','Die Steuerung ordnet jedes Ergebnis einem Tablett und einer Position zu.']
   };
-
   const packagingStages = [
-    ['Wie wird heute verpackt?', 'Alle 4,5 Sekunden liefert die Kennzeichnungsmaschine ein Gehäuse. Am Bandende wechseln sich A und B nach jeweils vier Teilen ab. Wer gerade nicht packt, palettiert die volle Kiste und richtet die nächste auf. C bringt Faltkisten zum freien Stellplatz und holt zwölf volle Kisten ab. Auf der gerade geleerten Palette entsteht direkt der nächste Stapel.', 'Drei feste Stellplätze wechseln ihre Funktion. Die letzten beiden Wechsel zeigen wir mit Zeitsprüngen.', 'ANFORDERUNG'],
-    ['Zwei Ebenen organisieren den Materialfluss.', 'Am CAD-Arbeitsplatz beim Kunden planen wir die Förderwege. Die untere Ebene führt Kistenstapel zum Aufrichtroboter. Oben laufen die aufgerichteten Kisten in Gegenrichtung: zuerst zur Befüllung, anschließend zur Palettierung. Die Teilezuführung bleibt separat.', 'Ein Anlagenlayout mit drei Roboterstationen.', 'KONZEPT'],
-    ['Übergaben bis zum Greifer durchdenken.', 'Vereinzelung, Aufrichtgreifer, Kistenanschläge und Teilegreifer werden auf die Geometrien abgestimmt. Für die Palettierung sind Greifzugang, Lagenbild und Traglast maßgeblich.', 'Abgestimmte Baugruppen und klare Schnittstellen.', 'KONSTRUKTION'],
-    ['Sensorhalter für das Förderband.', 'Wir fräsen zwei Langlöcher in jeden Halter. Damit lässt sich die Höhe des Sensors am Band einstellen. Die gelb markierten Halter fertigen wir selbst. Roboter, Sensoren und Antriebe kaufen wir zu.', 'Die Halter sind bereit für die Montage am Förderband.', 'FERTIGUNG'],
-    ['Fördertechnik und Roboter zusammenführen.', 'Die drei Roboter werden in Transportkisten angeliefert. Wir montieren die Fördertechnik und integrieren die Roboterstationen. Greifer, Anschläge und Sensoren werden ausgerichtet und mit der Steuerung verbunden.', 'Eine montierte Anlage mit abgestimmten Übergabepunkten.', 'MONTAGE'],
-    ['Was passiert, wenn die Freigabe fehlt?', 'Die Kiste steht am Anschlag, doch die Lichtschranke erkennt sie nicht. Der Roboter wartet. Wir versetzen den Sensor an die Halteposition und prüfen, ob Befüllung und Palettierung anschließend durchlaufen.', 'Die Befüllung startet erst, wenn die Kiste erkannt wird.', 'INBETRIEBNAHME'],
-    ['Von Riedering in Ihre Produktion.', 'Wir transportieren Förderstrecken, Roboter und Steuerung in einzelnen Modulen. Bei Ihnen verbinden wir die Anlage mit der vorhandenen Kennzeichnungsmaschine. Im Probelauf prüfen wir, ob der Roboter jedes Gehäuse im Takt der Maschine übernimmt.', 'Nach dem Probelauf vor Ort folgen Abnahme und Einweisung.', 'DEPLOYMENT']
+    ['Kisten von Hand packen','Alle 4,5 Sekunden kommt ein Gehäuse an. A und B wechseln nach vier Teilen, stellen volle Kisten auf die Palette und richten neue auf. C liefert Faltkisten und holt zwölf volle Kisten ab.','Drei Stellplätze wechseln ihre Funktion. Die letzten beiden Wechsel sind zeitlich gerafft.'],
+    ['Förderwege planen','Unten fahren Faltkisten zum Aufrichtroboter, oben offene Kisten in Gegenrichtung zur Befüllung und Palettierung.','Drei Roboterstationen teilen sich zwei Förderebenen.'],
+    ['Übergaben festlegen','Greifer und Anschläge richten sich nach den Maßen der Kisten. Für das Stapeln zählen Traglast und Lagenbild.','Die Greifer erreichen ihre Übergabepunkte.'],
+    ['Sensorhalter fräsen','Jeder gelb markierte Halter erhält zwei Langlöcher. Roboter, Sensoren und Antriebe sind Zukaufteile.','Die Sensorhöhe am Band ist einstellbar.'],
+    ['Roboter anschließen','Wir montieren die Fördertechnik, richten Greifer und Sensoren aus und verbinden die drei Roboter mit der Steuerung.','Die Stationen sind für den Probelauf verbunden.'],
+    ['Lichtschranke einstellen','Die Kiste steht am Anschlag, doch die Lichtschranke erkennt sie nicht. Der Roboter wartet. Wir versetzen den Sensor und wiederholen den Test.','Erst die erkannte Kiste gibt die Befüllung frei.'],
+    ['Linie beim Kunden anschließen','Förderstrecken, Roboter und Steuerung reisen getrennt zum Kunden. Dort verbinden wir sie mit der Kennzeichnungsmaschine.','Der Probelauf zeigt, ob die Übernahme im Maschinentakt gelingt.']
   ];
   const operationCopy={
-    inspection:[['IoT-Wagen andocken','Eine Fachkraft dockt den von AUGÉ entwickelten IoT-Wagen an. Die Zelle zieht das erste Tablett ein.'],['Greifen und transportieren','Die Greiferbacken schließen. Das Teil wird übernommen und zur Prüfaufnahme geführt.'],['Positionieren','Das Teil wird in der Aufnahme abgelegt. Der Roboter zieht sich aus dem Prüfbereich zurück.'],['Prüfen','Das Werkstück liegt ruhig. Die Kamera erfasst das vorgesehene Merkmal.'],['Ablegen','Der Roboter legt das Gehäuse an seinen ursprünglichen Platz zurück. Die Steuerung speichert das Ergebnis mit Tablettnummer und Position.'],['Der Mikrocontroller steuert den Hub.', 'Sobald das geprüfte Tablett zurück im Wagen ist, hebt der Teleskopantrieb den Stapel um eine Ebene. Das nächste Tablett steht jetzt auf Greifhöhe.'],['Wagen wechseln','Nach vier Tabletts gibt die Zelle den Wagen frei. Eine Fachkraft holt die geprüften Teile ab und bringt die nächste Charge.']],
-    packaging:[['Kistenstapel zuführen','Eine Fachkraft bringt eine Palette mit vier Stapeln zu je drei Faltkisten. Sie setzt die Stapel nacheinander auf das untere Förderband. Oben läuft die Verpackung mit dem bisherigen Vorrat weiter.'],['Kiste aufrichten','Roboter 01 nimmt die oberste gefaltete Kiste, richtet sie auf und setzt sie auf der oberen Förderebene ab.'],['Zur Befüllung fördern','Die leere Kiste fährt auf der oberen Ebene zur zweiten Station und wird dort angehalten.'],['Kiste befüllen','Die Kennzeichnungsmaschine liefert alle 4,5 Sekunden ein Gehäuse. Roboter 02 greift jedes Teil am Bandende und legt es in die Kiste. Gleichzeitig richtet Roboter 01 die nächste Kiste auf.'],['Volle Kiste freigeben','Nach dem vierten Teil gibt die Steuerung die Kiste frei. Sie fährt zur Palettierstation.'],['Palettieren','Roboter 03 hebt die volle Kiste vom oberen Band und setzt sie auf der Palette ab. Nach drei Lagen mit je vier Kisten fährt er in Parkposition.'],['Palette abholen','Die Schutzzäune begrenzen die Zelle. Sobald der Hubwagen den Lichtvorhang unterbricht, sperrt die Steuerung die Bewegung des Palettierroboters. Der Roboter bleibt während der Abholung gestoppt. Die nächste volle Kiste wartet währenddessen auf dem Band. Erst nach dem Palettenwechsel und der Freigabe greift der Palettierer wieder zu.']]
+    inspection:[
+      ['IoT-Wagen andocken','Eine Fachkraft dockt den Wagen an. Die Zelle zieht das erste Tablett ein.'],
+      ['Gehäuse greifen','Der Roboter greift das Gehäuse außen und führt es zur Prüfaufnahme.'],
+      ['Positionieren','Der Greifer setzt das Gehäuse ab und verlässt den Prüfbereich.'],
+      ['Bohrbild prüfen','Die Kamera erfasst die Bohrungen des ruhenden Gehäuses.'],
+      ['Gehäuse zurücklegen','Das Gehäuse kehrt an seinen Platz zurück. Die Steuerung speichert das Ergebnis mit Tablettnummer und Position.'],
+      ['Stapel anheben','Sobald das geprüfte Tablett zurück ist, hebt der Teleskopantrieb das nächste auf Greifhöhe.'],
+      ['Wagen wechseln','Nach vier Tabletts gibt die Zelle den Wagen frei. Eine Fachkraft holt die geprüften Teile ab und bringt die nächste Charge.']
+    ],
+    packaging:[
+      ['Faltkisten nachliefern','Eine Fachkraft setzt vier Stapel zu je drei Faltkisten von der Palette auf das untere Band. Oben läuft die Verpackung weiter.'],
+      ['Kiste aufrichten','Roboter 01 richtet die oberste Faltkiste auf und setzt sie auf das obere Band.'],
+      ['Zur Befüllung fördern','Die Kiste fährt bis zum Anschlag an der zweiten Station.'],
+      ['Kiste befüllen','Roboter 02 legt alle 4,5 Sekunden ein Gehäuse in die Kiste. Roboter 01 richtet bereits die nächste Kiste auf.'],
+      ['Volle Kiste freigeben','Nach dem vierten Teil fährt die Kiste zur Palettierstation.'],
+      ['Palettieren','Roboter 03 stapelt drei Lagen zu je vier Kisten und fährt in Parkposition.'],
+      ['Palette abholen','Der Hubwagen unterbricht den Lichtvorhang. Der Palettierer steht still, die nächste Kiste wartet. Erst nach dem Palettenwechsel und der Freigabe greift der Roboter wieder zu.']
+    ]
   };
-  const packagingParts = {
-    gripper: ['Drei Aufgaben. Drei passende Greifer.', 'Aufrichten, Teile einlegen und volle Kisten palettieren stellen unterschiedliche Anforderungen an Greifflächen, Traglast und Freiraum.', 'Wie werden gefaltete Kisten vereinzelt und volle Kisten sicher gehalten?'],
-    fixture: ['Zwei Ebenen mit definierten Übergaben.', 'Führungen und Anschläge positionieren die Kiste an jeder Station. Die separate Teilezuführung wird mit dem Befüllablauf abgestimmt.', 'Wo braucht es Puffer, Positionierung und eine eindeutige Freigabe?'],
-    sensor: ['Jede Übergabe bestätigen.', 'Kistenanwesenheit, Aufrichtzustand, Teilezahl und Palettenposition liefern die Rückmeldungen für den nächsten Schritt.', 'Welche Zustände müssen vor dem Weitertransport bestätigt sein?'],
-    software: ['Drei Roboter zu einem Ablauf verbinden.', 'Stationsfreigaben, Teilezählung und das Palettiermuster werden zusammengeführt. Auch fehlende Kisten und Unterbrechungen gehören zum Ablauf.', 'Wie läuft die Anlage nach einer Unterbrechung kontrolliert weiter?']
+  const packagingParts={
+    gripper:['Greifer für Kisten und Teile','Aufrichten, Einlegen und Stapeln erfordern unterschiedliche Griffflächen und Traglasten.'],
+    fixture:['Anschläge und Führungen','Die Anschläge positionieren die Kiste zur Teilezuführung.'],
+    sensor:['Kistenerkennung','Sensoren melden Kistenposition und Teilezahl an die Steuerung.'],
+    software:['Palettiermuster','Die Steuerung koordiniert Freigaben, Teilezählung und Stapelfolge.']
   };
   const projects={
     inspection:{
@@ -66,7 +81,7 @@ const {createCadExperience}=await import('./cad-scenes.js').catch(error=>{
   document.querySelectorAll('[data-experience]').forEach(root=>{
     const q=s=>root.querySelector(s),all=s=>[...root.querySelectorAll(s)];
     const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-    const host=q('[data-cad-host]'),canvas=q('[data-cad-canvas]');
+    const host=q('[data-cad-host]'),canvas=q('[data-cad-canvas]'),seek=q('[data-scene-seek]');
     // Reveal the viewport before measuring it for the first 3D frame.
     root.classList.add('ax-ready');
     let viewer;
@@ -89,8 +104,9 @@ const {createCadExperience}=await import('./cad-scenes.js').catch(error=>{
       root.dataset.paused=String(paused||reduced.matches);
       motion.textContent=reduced.matches?'Reduzierte Bewegung aktiv':paused?'Animation fortsetzen':'Animation pausieren';
       motion.disabled=reduced.matches;
-      setText('.ax-autoplay-label',reduced.matches?'Schritte oder Zeitpunkt manuell wählen':
-        paused?'Pausiert · Mit „Animation fortsetzen“ weiter':'Automatischer Wechsel nach vollständiger Charge');
+      q('[data-speed]').hidden=reduced.matches;
+      setText('.ax-autoplay-label',reduced.matches?'Schritt oder Zeitpunkt wählen':
+        paused?'Pausiert':'Nach der Charge folgt das nächste Beispiel.');
     }
     function render(){
       const textOnly=host.classList.contains('cad-unavailable');
@@ -98,19 +114,16 @@ const {createCadExperience}=await import('./cad-scenes.js').catch(error=>{
         ? (mode==='operation'?operationText():null)
         : viewer.update({example:currentCase,mode,stage,time:elapsed,stageProgress:mode==='development'?(elapsed-starts[stage])/durations[stage]:1,selectedPart:root.dataset.selectedPart});
       if(textOnly)setText('[data-cad-status]',state?.caption??project().stages[stage][2]);
-      const seek=q('[data-scene-seek]');
       seek.max=mode==='development'?durations[stage]:operationDuration();
       seek.value=mode==='development'?elapsed-starts[stage]:elapsed;
-      setText('[data-scene-time]',Math.floor(seek.value)+' / '+seek.max+' s');
+      const readout=paused?seek.value.replace('.',','):Math.floor(seek.value);
+      setText('[data-scene-time]',readout+' / '+seek.max.replace('.',',')+' s');
       if(mode==='operation'&&state){
-        setText('[data-story-result]',state.caption);
         cycleButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===state.phase)));
-        setText('[data-cycle-status]',state.caption);
         if(lastPhase!==(state.complete?-2:state.phase)){
           const entry=state.complete?project().done:project().cycle[state.phase];
           setText('[data-story-title]',entry[0]);
           setText('[data-story-text]',entry[1]);
-          setText('[data-scene-label]',state.complete?(currentCase==='packaging'?'B / PALETTE VOLL':'B / CHARGE VOLLSTÄNDIG'):`B / ${entry[0].toUpperCase()}`);
           lastPhase=state.complete?-2:state.phase;
         }
       }
@@ -119,31 +132,37 @@ const {createCadExperience}=await import('./cad-scenes.js').catch(error=>{
       if(canvas.getAttribute('aria-label')!==description)canvas.setAttribute('aria-label',description);
       // Announce deliberate navigation, never the running animation's individual frames.
       if(paused)setText('[data-announcement]',description);
-      const cycleSeek=q('[data-cycle-scrub]');
-      cycleSeek.max=operationDuration();cycleSeek.value=mode==='operation'?elapsed:0;
-      setText('[data-cycle-time]',Math.floor(cycleSeek.value)+' / '+cycleSeek.max+' s');
       const total=developmentTime+operationDuration(),done=mode==='development'?elapsed:developmentTime+elapsed;q('[data-timeline]').style.transform=`scaleX(${done/total})`;
     }
     function showStage(index){
       stage=index;root.dataset.stage=String(index);delete root.dataset.selectedPart;stageButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
-      const entry=project().stages[index];setText('[data-story-title]',entry[0]);setText('[data-story-text]',entry[1]);setText('[data-story-result]',entry[2]);setText('[data-scene-label]',`A / 0${index+1} · ${stageButtons[index].textContent.replace(/^\d+\s*/, "").toUpperCase()}`);
+      const entry=project().stages[index];setText('[data-story-title]',entry[0]);setText('[data-story-text]',entry[1]);setText('[data-story-result]',entry[2]);
     }
-    function setMode(next,start=0){
+    function setMode(next,start=0,index=0){
       mode=next;root.dataset.mode=mode;elapsed=start;lastPhase=-1;delete root.dataset.selectedPart;all('[data-mode-button]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.modeButton===mode)));q('.ax-stages').hidden=mode==='operation';
-      setText('[data-mode-label]',mode==='development'?'Entwicklung in sieben Schritten':'Die vollständige Charge im Betrieb');setText('[data-result-label]',mode==='development'?'Ergebnis dieser Phase':'Chargenfortschritt');
-      if(mode==='development'){showStage(0);setText('[data-cycle-status]','Nach der Entwicklung folgt der vollständige Funktionsablauf.');cycleButtons.forEach(b=>b.setAttribute('aria-pressed','false'));}else{stage=6;root.dataset.stage='6';stageButtons.forEach(b=>b.setAttribute('aria-pressed','false'));}render();
+      const development=mode==='development';
+      seek.setAttribute('aria-label',development?'Zeit in der Entwicklungsphase':'Zeit im Chargenablauf');
+      q('.ax-result').hidden=!development;
+      if(development){
+        showStage(index);
+        cycleButtons.forEach(b=>b.setAttribute('aria-pressed','false'));
+      }else{
+        stage=6;root.dataset.stage='6';
+        stageButtons.forEach(b=>b.setAttribute('aria-pressed','false'));
+      }
+      render();
     }
-    function setCase(next){
+    function setCase(next,saved){
       durations=projects[next].durations;
       starts=durations.map((_,i)=>durations.slice(0,i).reduce((a,b)=>a+b,0));
       developmentTime=starts.at(-1)+durations.at(-1);
       currentCase=next;root.dataset.case=next;viewer?.reset();
       all('[data-case-button]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.caseButton===next)));
-      const names=project().partNames;partButtons.forEach((b,i)=>{b.textContent=names[i];b.setAttribute('aria-pressed',String(i===0));});
-      const entry=project().parts.gripper;setText('[data-part-title]',entry[0]);setText('[data-part-text]',entry[1]);setText('[data-part-question]',entry[2]);
+      partButtons.forEach((b,i)=>{b.textContent=project().partNames[i];});
+      describePart('gripper');
       setText('[data-case-label]',project().label);
       const labels=project().labels??project().cycle.map(row=>row[0]);cycleButtons.forEach((b,i)=>{b.hidden=i>=labels.length;if(!b.hidden)b.textContent=`${i+1} ${labels[i]}`;});
-      setMode('development');
+      setMode(saved?.mode??'development',saved?.elapsed,saved?.stage);
     }
     function stop(){if(raf)cancelAnimationFrame(raf);raf=0;lastTime=0;}
     function run(){if(!raf&&visible&&!document.hidden&&!paused&&!reduced.matches)raf=requestAnimationFrame(tick);}
@@ -157,6 +176,7 @@ const {createCadExperience}=await import('./cad-scenes.js').catch(error=>{
     function resume(){paused=reduced.matches;updateMotion();run();}
     // Keyboard and assistive activation have detail 0 and preserve a manual pause.
     function navigate(event){
+      setText('[data-announcement]',canvas.getAttribute('aria-label'));
       if(event.detail>0)resume();
     }
     stageButtons.forEach(b=>b.addEventListener('click',event=>{
@@ -172,9 +192,23 @@ const {createCadExperience}=await import('./cad-scenes.js').catch(error=>{
     }));
     all('[data-case-button]').forEach(b=>b.addEventListener('click',event=>{setCase(b.dataset.caseButton);navigate(event);}));
     all('[data-mode-button]').forEach(b=>b.addEventListener('click',event=>{setMode(b.dataset.modeButton);navigate(event);}));
-    partButtons.forEach(button=>button.addEventListener('click',()=>{pause();if(mode!=='operation')setMode('operation');root.dataset.selectedPart=button.dataset.partButton;partButtons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));const entry=project().parts[button.dataset.partButton];setText('[data-part-title]',entry[0]);setText('[data-part-text]',entry[1]);setText('[data-part-question]',entry[2]);render();}));
+    function describePart(key){
+      partButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.partButton===key)));
+      const entry=project().parts[key];
+      setText('[data-part-title]',entry[0]);setText('[data-part-text]',entry[1]);
+    }
+    function selectPart(key){
+      root.dataset.selectedPart=key;
+      describePart(key);
+      render();
+    }
+    partButtons.forEach(button=>button.addEventListener('click',()=>{
+      pause();
+      if(mode!=='operation')setMode('operation');
+      selectPart(button.dataset.partButton);
+    }));
     [stageButtons,cycleButtons,partButtons,all('[data-case-button]'),all('[data-mode-button]')].forEach(buttons=>buttons.forEach(b=>b.addEventListener('keydown',e=>{const available=buttons.filter(x=>!x.hidden),i=available.indexOf(b);let next;if(e.key==='ArrowRight'||e.key==='ArrowDown')next=(i+1)%available.length;if(e.key==='ArrowLeft'||e.key==='ArrowUp')next=(i-1+available.length)%available.length;if(e.key==='Home')next=0;if(e.key==='End')next=available.length-1;if(next!==undefined){e.preventDefault();available[next].focus();available[next].click();}})));
-    function bindSeek(slider,cycle){
+    function bindSeek(slider){
       let pointer=null;
       function release(event){
         if(pointer===null||('pointerId' in event&&event.pointerId!==pointer))return;
@@ -191,7 +225,6 @@ const {createCadExperience}=await import('./cad-scenes.js').catch(error=>{
       window.addEventListener('blur',release);
       slider.addEventListener('input',()=>{
         const value=Number(slider.value);
-        if(cycle&&mode!=='operation')setMode('operation');
         delete root.dataset.selectedPart;
         elapsed=(mode==='development'?starts[stage]:0)+value;
         lastPhase=-1;
@@ -199,12 +232,37 @@ const {createCadExperience}=await import('./cad-scenes.js').catch(error=>{
         // Keyboard seeking respects a manual pause. Pointer release resumes above.
       });
     }
-    bindSeek(q('[data-scene-seek]'),false);
-    bindSeek(q('[data-cycle-scrub]'),true);
+    bindSeek(seek);
     q('[data-speed]').addEventListener('click',()=>{speed=speed===1?2:1;q('[data-speed]').textContent=`Tempo ${speed}×`;});q('[data-view-reset]').addEventListener('click',()=>{delete root.dataset.selectedPart;viewer?.reset();render();});
     canvas.addEventListener('webglcontextlost',render);
     canvas.addEventListener('webglcontextrestored',render);
     motion.hidden=false;motion.addEventListener('click',()=>paused?resume():pause());reduced.addEventListener('change',()=>{if(reduced.matches)pause();updateMotion();});document.addEventListener('visibilitychange',()=>document.hidden?stop():run());
     if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;root.classList.toggle('ax-offscreen',!visible);if(visible)run();else stop();},{threshold:.08}).observe(q('[data-cad-host]'));else visible=true;
-    setCase('inspection');updateMotion();run();
+    // Keep progress with this browser history entry, including a direct jump
+    // into the operating cycle. Never add a new entry for a playback frame.
+    function remember(){
+      const description=partButtons.find(b=>b.getAttribute('aria-pressed')==='true')?.dataset.partButton;
+      const progress={currentCase,mode,stage,elapsed,paused,speed,part:root.dataset.selectedPart,description};
+      history.replaceState({...history.state,auge3D:progress},'');
+    }
+    function restore(saved){
+      if(!playlist.includes(saved?.currentCase)||typeof saved.paused!=='boolean')return false;
+      const {mode,stage,elapsed}=saved;
+      const {durations,duration}=projects[saved.currentCase];
+      if(!['development','operation'].includes(mode)||!Number.isInteger(stage)||stage<0||stage>=durations.length)return false;
+      const start=mode==='development'?durations.slice(0,stage).reduce((a,b)=>a+b,0):0;
+      const end=mode==='development'?start+durations[stage]:duration;
+      if(!Number.isFinite(elapsed)||elapsed<start||elapsed>end)return false;
+      paused=saved.paused||reduced.matches;
+      speed=saved.speed===2?2:1;
+      setText('[data-speed]',`Tempo ${speed}×`);
+      setCase(saved.currentCase,saved);
+      if(mode==='operation'&&partButtons.some(b=>b.dataset.partButton===saved.part))selectPart(saved.part);
+      else if(partButtons.some(b=>b.dataset.partButton===saved.description))describePart(saved.description);
+      return true;
+    }
+    if(!restore(history.state?.auge3D))setCase('inspection');
+    document.addEventListener('click',event=>{if(event.target.closest('a[href]'))remember();},true);
+    window.addEventListener('pagehide',remember);
+    updateMotion();run();
   });

@@ -1,24 +1,45 @@
 ---
 layout: base.njk
-title: Engineering, Automatisierung und Robotik
+title: Sondermaschinen und Roboterzellen
 seo:
-  title: "Engineering, Automatisierung & Robotik | AUGÉ Manufacturing"
-  description: "Sondermaschinenbau inklusive Retrofit, Automatisierung & Robotik, Digitalisierung & KI und CNC-(Express)Fertigung aus Riedering."
+  title: "Sondermaschinen und Roboterzellen in Riedering | AUGÉ Manufacturing"
+  description: "AUGÉ Manufacturing in Riedering bei Rosenheim baut Sondermaschinen und Roboterzellen, modernisiert Anlagen und fräst Einzelteile und Kleinserien."
+examples:
+  sondermaschinen: "Neue Anlagen und Umbauten"
+  steuerungstechnik: "Greifer und Steuerungen"
+  digitalisierung-ki: "Taktzeiten und Störungen auswerten"
+  cnc: "Einzelteile und Kleinserien"
 ---
 <section class="engineering-hero">
-  <div><p class="eyebrow">AUGÉ Manufacturing · Riedering bei Rosenheim</p><h1>Vom Handgriff<br>zur <span>Automatisierung.</span></h1><p class="lead">Wir entwickeln Sondermaschinen und Roboterzellen in Riedering. Vom ersten Versuch mit Ihrem Bauteil bis zur Inbetriebnahme in Ihrer Produktion.</p><div class="actions"><a class="btn-quote" href="/kontakt/">Projekt besprechen ↗</a><a href="#engineering">Anlagen in 3D erleben ↓</a></div></div>
-  <div class="system-map" aria-label="Sondermaschinenbau, Automatisierung und Robotik, Digitalisierung und KI sowie CNC-Express-Fertigung"><p class="eyebrow">Von der Aufgabe zur Lösung</p><ol>{% for service in company.services %}<li><a href="/leistungen/{{ service.id }}/"><span>0{{ loop.index }}</span> {{ service.title }}<small>{{ service.mapLine }}</small></a></li>{% endfor %}</ol></div>
+  <div>
+    <p class="eyebrow">Riedering bei Rosenheim</p>
+    <h1>Sondermaschinen<br>und <span>Roboterzellen</span></h1>
+    <p class="lead">Wir bauen Anlagen zum Montieren, Prüfen und Verpacken. In unserer Werkstatt fertigen wir auch Frästeile nach Zeichnung.</p>
+    <div class="actions">
+      <a class="btn-quote" href="/kontakt/">Anfrage stellen</a>
+      <a href="#engineering">Abläufe in 3D <span aria-hidden="true">↓</span></a>
+    </div>
+  </div>
+  <nav class="system-map" aria-label="Leistungen">
+    <ol>
+      {% for service in serviceDetails %}
+      <li><a href="/leistungen/{{ service.id }}/">
+        <span aria-hidden="true">0{{ loop.index }}</span> {{ service.title }}
+        <small>{{ examples[service.id] }}</small>
+      </a></li>
+      {% endfor %}
+    </ol>
+  </nav>
 </section>
 {% include "experience.njk" %}
-{% include "tasks.njk" %}
-<section class="content-section process-section" id="zusammenarbeit">
-  <p class="eyebrow">Zusammenarbeit</p>
-  <h2>Wir übernehmen Verantwortung.</h2>
-  <p class="intro">Sie entscheiden, ob wir ein einzelnes Arbeitspaket oder das gesamte Projekt übernehmen. Vor dem Start klären wir mit Ihnen, wer welche Entscheidungen trifft und wann welche Ergebnisse vorliegen sollen.</p>
-  <div class="process-grid">
-    <div><h3>Einzelne Aufgaben</h3><p>Sie planen die Anlage selbst und brauchen zum Beispiel einen Greifer für eine neue Bauteilvariante. Wir klären die Schnittstellen mit Ihrem Team und konstruieren den Greifer passend zum vorhandenen Roboter.</p></div>
-    <div><h3>Das gesamte Projekt</h3><p>Wir koordinieren Konstruktion, Fertigung, Montage und Inbetriebnahme. Sie sehen am Entwurf, wie die Anlage in Ihre Produktion passt, und können Änderungen vor der Fertigung mit uns abstimmen.</p></div>
-    <div><h3>Service nach der Übergabe</h3><p>Wenn eine Störung auftritt oder ein neues Werkstück hinzukommt, bleiben wir für unser Projekt ansprechbar. Wir suchen die Ursache, prüfen Anpassungen und begleiten die Umsetzung.</p></div>
-  </div>
+<section class="content-section" id="zusammenarbeit">
+  <h2>Wer Ihre Anlage betreut</h2>
+  <p class="intro">Wir übernehmen auch Teilaufträge, etwa den Bau eines Greifers. Nach der Inbetriebnahme beheben wir Störungen und passen die Anlage an neue Werkstücke an.</p>
+  <a class="team-link" href="/ueber-uns/">
+    <span class="team-faces" aria-hidden="true"><template>
+      <img src="/public/images/alexander-auge.webp" alt="" width="58" height="58">
+      <img src="/public/images/sebestyen-bokor.webp" alt="" width="58" height="58">
+    </template></span>
+    Alexander Augé und Sebestyén Bokor <span aria-hidden="true">→</span>
+  </a>
 </section>
-<section class="content-section person-section team-intro"><div><p class="eyebrow">Die Menschen hinter AUGÉ</p><h2>Alexander Augé &amp; Sebestyén Bokor</h2><p>Alexander verbindet Engineering, Robotik und praktische Fertigungserfahrung. Sebestyén verbindet seine Erfahrung im Sondermaschinenbau mit einem Masterabschluss in Data Science und künstlicher Intelligenz. Gemeinsam prüfen wir, welche Aufgaben die Mechanik lösen kann und wo Software oder KI sinnvoll sind.</p><a href="/ueber-uns/">Mehr über uns erfahren →</a></div><div class="team-portraits"><figure><img src="/public/Portrait.jpg" alt="Alexander Augé" width="280" height="350" loading="lazy"><figcaption>Alexander Augé, M.Sc.</figcaption></figure><figure><img src="/public/images/sebestyen-bokor-white.png" alt="Sebestyén Bokor" width="500" height="600" loading="lazy"><figcaption>Sebestyén Bokor, M.Sc.</figcaption></figure></div></section>

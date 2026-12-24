@@ -289,3 +289,86 @@ test('each of four stacks advances by one bay after the previous stack clears',(
     }
   }
 });
+
+test('magazine operator turns on alternating feet and maintains each stack grip',()=>{
+  const scene=new Group(),truck=createAutoTruck(scene,createMaterials());
+  const shoes=[0,1].map(i=>scene.getObjectByName('Magazin Schuh '+i));
+  const driver=shoes[0].parent;
+  const gloves=['left glove','right glove'].map(name=>driver.getObjectByName(name));
+  const sample=o=>o.getWorldPosition(o.position.clone());
+  const windows=[[4.98,7.43],[10.34,13.43],[16.98,19.43],[22.98,25.43]];
+  const stance=[];
+  let previous,peak=-Infinity;
+  for(let k=0;k<=3350;k++){
+    const t=k/100,{stacks}=truck(t),feet=shoes.map(sample);
+    assert.ok(feet.some(p=>Math.abs(p.y)<1e-8),'no support at '+t);
+    shoes.forEach((shoe,i)=>{
+      const p=feet[i],index=driver.children.indexOf(shoe);
+      const [thigh,shin]=driver.children.slice(index+1,index+3);
+      assert.ok(Math.abs(thigh.scale.y-.420)<.001 && Math.abs(shin.scale.y-.421)<.001,'leg reach at '+t);
+      if(p.y<1e-8){
+        const heading=shoe.getWorldDirection(p.clone());
+        stance[i]??={p,heading};
+        assert.ok(p.distanceTo(stance[i].p)<.001 && heading.angleTo(stance[i].heading)<1e-5,'stance at '+t);
+      }else stance[i]=null;
+      // Count mid-swing peaks, including consecutive steps at a non-integral frame time.
+      if(previous&&p.y<previous[i].y&&previous[i].y>.0555&&t-peak>.05){
+        assert.ok(t-peak>=.24-1e-8,'excessive step cadence at '+t);
+        peak=t;
+      }
+    });
+    previous=feet;
+    const j=windows.findIndex(([a,b])=>t>=a&&t<=b);
+    if(j>=0){
+      const [x,y,z]=stacks[j];
+      for(const glove of gloves){
+        const p=sample(glove);
+        assert.ok(Math.hypot(Math.abs(p.x-x)-.285,p.y-y-.117,Math.abs(p.z-z)-.025)<.001,'stack grip at '+t);
+      }
+    }
+  }
+  assert.ok(peak>33);
+  for(const time of [3.7,11.44,16.27,18.55,29.3,31.2]){
+    truck(time);
+    const markers=[...shoes,...gloves],first=markers.map(sample);
+    truck(33.5);truck(0);truck(time);
+    markers.forEach((o,i)=>assert.ok(sample(o).distanceTo(first[i])<.0001));
+  }
+});
+
+test('magazine operator clears the lower conveyor sides and cable channel',async()=>{
+  const {Box3,Triangle}=await import('../public/vendor/three.module.js');
+  const {conveyor}=await import('../public/cad-components.js');
+  const m=createMaterials(),scene=new Group(),truck=createAutoTruck(scene,m);
+  const belt=conveyor(m,{length:9.9,width:.78,height:.65,breaks:BAYS.map(x=>x+1.05-.415)}).group;
+  belt.position.x=-1.05;
+  belt.updateMatrixWorld(true);
+  const obstacles=[];
+  belt.traverse(o=>{
+    if(!o.isMesh)return;
+    const box=new Box3().setFromObject(o);
+    if(box.min.x<-5)obstacles.push(box);
+  });
+  const legs=[0,1].flatMap(i=>{
+    const foot=scene.getObjectByName('Magazin Schuh '+i),nodes=foot.parent.children;
+    const j=nodes.indexOf(foot);
+    return [...foot.children,nodes[j+2],nodes[j+3]];
+  });
+  // A rotated shin's bounding box includes empty corners. In the broad
+  // phase overlaps, test the actual triangles against each machine envelope.
+  const tri=new Triangle(),vertices=[tri.a,tri.b,tri.c];
+  for(let k=0;k<=3350;k++){
+    truck(k/100);
+    for(const limb of legs){
+      limb.updateWorldMatrix(true,false);
+      const bounds=new Box3().setFromObject(limb),g=limb.geometry;
+      for(const obs of obstacles){
+        if(!bounds.intersectsBox(obs))continue;
+        for(let j=0;j<g.index.count;j+=3){
+          vertices.forEach((v,i)=>v.fromBufferAttribute(g.attributes.position,g.index.getX(j+i)).applyMatrix4(limb.matrixWorld));
+          assert.ok(!obs.intersectsTriangle(tri),'conveyor contact at '+k/100);
+        }
+      }
+    }
+  }
+});

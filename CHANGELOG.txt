@@ -442,3 +442,61 @@ Kippsicherheit oder Fertigungstoleranzen. Keine technische, ergonomische oder
 sicherheitstechnische Freigabe. Kein Leistungstest auf realen Mobilgeräten.
 Separate Befunde zu Handposen, Fußbewegungen, Navigation und Porträtgrößen
 bleiben offen. Kein produktives Deployment.
+
+Runde 15 · Körperbewegungen, Navigation und Informationsstruktur · Basis ed15fd4
+
+Befund
+Standfüße rutschten beim Gehen und Wenden. Hände verfehlten Lasten,
+Schultern und Ellenbogen sprangen, Knie und Finger schnitten Bauteile.
+Im Querformat waren Kontakt und Tastaturfokus teilweise verdeckt.
+Bei der Rückkehr zur Anlage ging die Auswahl verloren. Auf Start und
+Leistungsseiten wiederholten sich Leistungen, Checklisten und Anfragen.
+
+Umsetzung
+01 und 02 verwenden geplante Fußpositionen im Raum. Der Prüfer tritt
+vom Tisch zurück und wechselt Blick und Stiftgriff ohne Sprung.
+Die Packkräfte greifen Gehäuse, Kistenrand und Faltboden an der Last.
+Vor der Anfahrt zur Palette endet die Drehung. Der Nachbarstapel steht
+40 mm weiter außen. Beim Nachschub bleibt Platz für Knie und Kabelkanal.
+Die Leerfahrt endet bei 33,5 statt 31 s. Vier Übergaben bei 8, 14, 20
+und 26 s und die Gesamtdauer bleiben erhalten. Bei 03 sind Blickwechsel,
+Handbahnen und Hebelkontakt angepasst. Bei 04 bleibt die Armführung
+durchgehend gleich. Die beiden Seitenschritte nutzen die Fußplanung.
+
+Die Startseite führt einmal zu den vier Leistungen. Die Angaben für eine
+Anfrage stehen beim jeweiligen Detail. An den redaktionellen Aufbau
+datierter Maschinenbauseiten von 2019 und 2020 angelehnt. Die technischen
+Daten stammen aus dem Bestand. Zehn statische Hauptinhalte umfassen nun
+1.366 statt 3.830 Wort- und Zahlengruppen. Dynamische Texte sind ausgenommen.
+Scrollfortschritt, mitlaufende Porträts und aktive Stationen bleiben erhalten.
+Acht Stationslinks ergänzen den Profilverlauf. Beide WebP-Porträts zusammen
+72.216 Byte. Zeichnung auf Start und Markierungen der Leistungen reagieren
+auf Scrollen. Reduzierte Bewegung wird berücksichtigt.
+
+Das Menü verlinkt beide Wege zu den 3D-Beispielen über Logo und Anlagen
+in 3D. Zeitregler und Betriebsstatus erscheinen je einmal. Der Verlauf
+bewahrt Auswahl, Zeitpunkt und Pause. Der Maschinenvergleich zeigt
+gemeinsame Werte auch ohne JavaScript und das gewählte Detail beim Wechsel
+der Maschine. Das Formular erlaubt auch ohne JavaScript bis zu 15 Anlagen.
+
+Prüfung und Korrekturen
+20 Vorberichte, Architekturentscheid und 20 Nachberichte. Zusätzliche
+Kollisionen an Tisch, Förderer, Paletten, Ablagen und Hebelgriff korrigiert
+und nachgemessen. Im 10-ms-Raster der Packkräfte und Wagenführer bleibt
+mindestens eine Sohle am Boden. Griffabweichung beim Packen bis 0,52 mm.
+Je 10.001 Posen für Presse und Dosieren, maximal 3,60 bzw. 0,79 mm
+Ellenbogenweg pro Prüfschritt. Rückwärtssprünge eingeschlossen.
+72 automatisierte Tests bestanden. 13 HTML-Seiten und interne Ziele geprüft.
+Chrome mit und ohne WebGL, fehlendem Szenenmodul, reduzierter Bewegung,
+Tastatur und emuliertem Touch. 28 Entwicklungsphasen und 36 Betriebsschritte
+auf beiden Einstiegen. Alle 80 Stationssprünge in zehn Fenstergrößen
+erreichten den richtigen Eintrag. Maschinenwechsel und Dateiauswahl geprüft.
+
+Grenzen
+Die Nachschubfahrt bleibt zeitlich verdichtet, mit bis zu vier Schritten
+je Sekunde und 7,31 m/s am Schwungfuß. Stichproben an vereinfachter
+Geometrie, kein lückenloser Kollisionsnachweis und keine technische,
+ergonomische oder sicherheitstechnische Freigabe. Kein Test mit realen
+Mobilgeräten oder Screenreader. Formularantworten lokal simuliert, keine
+Anfrage versandt. Die Prüfung der Gesamtgröße von 8 MB im Browser setzt
+JavaScript voraus. Kein Merge oder produktives Deployment.

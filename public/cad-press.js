@@ -49,10 +49,10 @@ export const pressInfo = {
     ['Lösen und weitergeben', 'Der Stempel zieht sich zurück. Sobald die Anlage frei ist, öffnen die Backen und der Transport kann weitertakten.', 9.5]
   ],
   parts: {
-    gripper: ['Zuführschieber und Zentrierdorn', 'Der Schieber bringt jeweils eine Bundbuchse unter den Stempel. Der Dorn hält sie beim Rückzug des Schiebers in Position.', 'Wie bleibt die Buchse beim Zuführen in der richtigen Lage?'],
-    fixture: ['Aufnahme mit Gegenlager', 'Das Gehäuse liegt während des Presshubs auf dem Gegenlager. Die Backen halten es mittig zur Pressachse.', 'Welche Fläche nimmt die Fügekraft auf?'],
-    sensor: ['Messung von Kraft und Weg', 'Der Kraftsensor sitzt im Kraftfluss am Stempel. Der Geber im Servo erfasst die Position. Beide Signale werden für den Presshub ausgewertet.', 'Woran erkennt die Steuerung einen Hub, der vor dem Kontakt endet?'],
-    software: ['Steuerung und Bedienpanel', 'Die Steuerung koordiniert Vorschub, Spannen, Zuführung und Presshub. Das Bedienpanel zeigt das Ergebnis für jedes Gehäuse.', 'Was muss freigegeben sein, bevor der Träger weitertaktet?']
+    gripper: ['Zuführschieber und Zentrierdorn', 'Der Schieber bringt jeweils eine Bundbuchse unter den Stempel. Der Dorn hält sie beim Rückzug des Schiebers in Position.'],
+    fixture: ['Aufnahme mit Gegenlager', 'Das Gehäuse liegt während des Presshubs auf dem Gegenlager. Die Backen halten es mittig zur Pressachse.'],
+    sensor: ['Messung von Kraft und Weg', 'Der Kraftsensor sitzt im Kraftfluss am Stempel. Der Geber im Servo erfasst die Position. Beide Signale werden für den Presshub ausgewertet.'],
+    software: ['Steuerung und Bedienpanel', 'Die Steuerung koordiniert Vorschub, Spannen, Zuführung und Presshub. Das Bedienpanel zeigt das Ergebnis für jedes Gehäuse.']
   },
   partNames: ['01 Zuführung', '02 Aufnahme', '03 Messung', '04 Steuerung'],
   done: ['Charge abgeschlossen.', 'Vier Bundbuchsen sind eingepresst und vier Fügevorgänge ausgewertet. Alle Gehäuse stehen im zugänglichen Auslauf.']
@@ -321,7 +321,8 @@ function manualBench(parent, m) {
   chamferBox(group, m.navy, 0, 1.238, -.16, .18, .617, .155, .009);
   chamferBox(group, m.navy, 0, 1.545, -.037, .182, .133, .44, .008);
   cylinder(group, m.steel, 0, housingBase - .025, .08, .097, .05);
-  for (const x of [-.092, .092]) cylinder(group, m.chrome, x, housingBase + .003, .08, .009, .029);
+  for (const x of [-.092, .092])
+    cylinder(group, m.chrome, x, housingBase + .003, .08, .009, .029).name = 'manual locator ' + Math.sign(x);
   const piece = housing(group, m, 'manual housing');
   function tray(name, mat, x, z, width, depth) {
     const basket = groupAt(group, name, x, 0, z);
@@ -338,20 +339,26 @@ function manualBench(parent, m) {
   const nest = V(0, housingBase, .08);
   const aligned = V(0, leadBottom, .08);
   const lift = V(0, .098, 0);
-  const housingGrip = V(-.1, .073, .045);
-  const completedGrip = V(.074, .076, .046);
-  const bushingGrip = V(-.06, .063, .034);
+  // The thumb touches the side wall above the mounting ears. The lowest
+  // fingertip is 68 mm below the wrist, clear of the ears and locator pins.
+  const housingGrip = V(-.122, .097, .045);
+  const completedGrip = V(.122, .097, .045);
+  const bushingGrip = V(-.108, .097, .034);
   const lever = groupAt(group, 'hand lever', .10, 1.546, .13);
   cylinder(group, m.chrome, .071, 1.546, .13, .023, .11, 'x');
   cylinder(lever, m.steel, 0, 0, 0, .059, .076, 'x');
   rod(lever, m.chrome, V(0, 0, 0), V(0, .012, .32), .013);
-  rod(lever, m.rubber, V(0, .01, .266), V(0, .016, .368), .025);
+  const gripStart = V(0, .01, .266), gripEnd = V(0, .016, .368);
+  rod(lever, m.rubber, gripStart, gripEnd, .025);
+  lever.children.at(-1).name = 'lever grip';
+  const gripTilt = Math.atan2(gripEnd.y - gripStart.y, gripEnd.z - gripStart.z);
   const plunger = ram(group, m, 1.42);
   plunger.group.position.z = .08;
   const bushing = sleeve(group, m, 'manual bushing');
   const actor = groupAt(group, 'manual operator', -.07, 0, .35);
   actor.rotation.y = Math.PI;
   const pose = technician(actor, m, false, 0x274658, true);
+  const leverHand = actor.getObjectByName('left glove');
   const handLocal = point => V(-(point.x - actor.position.x), point.y, actor.position.z - point.z);
   const leftIdle = V(-.34, 1.09, -.12);
   const rightIdle = V(.25, 1.09, -.12);
@@ -376,16 +383,37 @@ function manualBench(parent, m) {
     const manualFace = 1.42 - (1.42 - contactFace) * approach - (contactFace - seatFace) * push;
     plunger.setY(mix(manualFace, 1.42, pull), 1.607);
     lever.updateMatrix();
-    const handle = handLocal(V(0, .013, .323).applyMatrix4(lever.matrix));
+    // Keep the palm tangent to the handle's end face. The forearm stays
+    // beyond that plane while the hand follows the lever down and back up.
+    const handle = handLocal(gripEnd.clone().applyMatrix4(lever.matrix));
     const loading = ramp(p, .003, .055) * (1 - ramp(p, .215, .255));
     const guiding = ramp(p, .258, .305) * (1 - ramp(p, .459, .495));
     const working = ramp(p, .47, .53) * (1 - ramp(p, .77, .804));
     const unloading = ramp(p, .797, .825) * (1 - ramp(p, .967, 1));
+    leverHand.rotation.x = (gripTilt - lever.rotation.x) * working;
+    handle.sub(V(0, .006, .053).applyQuaternion(leverHand.quaternion));
     const left = leftIdle.clone().lerp(handle, working)
       .lerp(handLocal(housingPosition.clone().add(completedGrip)), unloading);
+    left.z -= .12 * working * (1 - working);
     const right = rightIdle.clone().lerp(handLocal(housingPosition.clone().add(housingGrip)), loading)
       .lerp(handLocal(bushingPosition.clone().add(bushingGrip)), guiding);
-    const focus = p < .252 ? housingPosition : p < .493 ? bushingPosition : p < .79 ? aligned : housingPosition;
+    // Reach over the housing before lowering the fingers to the side wall.
+    // On release, clear the installed bushing before crossing back to idle.
+    if (p < .055) {
+      const grip = handLocal(housingSource.clone().add(housingGrip));
+      right.copy(track(p, [[.003, rightIdle], [.038, grip.clone().add(lift)], [.055, grip]]));
+    }
+    if (p > .967) {
+      const grip = handLocal(completedTray.clone().add(completedGrip));
+      left.copy(track(p, [[.967, grip], [.98, grip.clone().add(lift)], [1, leftIdle]]));
+    }
+    // Turn toward the next pickup while the hand releases. The same focus
+    // drives the shoulders, so interpolate the target even when seeking.
+    const focus = track(p, [
+      [.22, housingPosition], [.27, bushingPosition],
+      [.459, bushingPosition], [.493, aligned],
+      [.77, aligned], [.81, housingPosition]
+    ]);
     pose(left, right, handLocal(focus), 0, [.25 * working + .3 * unloading, .41 * loading + .48 * guiding]);
     if (p < .255) return 'Rohgehäuse aus der Ablage nehmen und in die Pressaufnahme setzen';
     if (p < .493) return 'Bundbuchse aus dem Behälter nehmen und auf die Bohrung setzen';

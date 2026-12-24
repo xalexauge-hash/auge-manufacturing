@@ -3,24 +3,20 @@ layout: base.njk
 title: Kontakt
 seo:
     title: "Kontakt | AUGÉ Manufacturing in Riedering"
-    description: "Kontakt zu AUGÉ Manufacturing in Riedering. Senden Sie Ihre Anfrage zu Sondermaschinenbau, Automatisierung & Robotik, Digitalisierung & KI oder CNC-(Express)Fertigung schnell und direkt online."
+    description: "Telefon, E-Mail und Anschrift von AUGÉ Manufacturing in Riedering. Für Projektanfragen können Sie Zeichnungen und CAD-Modelle anhängen."
 ---
 
-<section class="page-header">
-  <p class="eyebrow">Kontakt</p>
-  <h1>Ihr Projekt besprechen</h1>
-  <p>Was möchten Sie erreichen und wo stehen Sie gerade? Schildern Sie uns Ihre Aufgabe. Sie können eine Skizze als PDF oder ein CAD-Modell als STEP-Datei mitschicken.</p>
+<section class="page-header inquiry-header">
+  <h1>Kontakt</h1>
+  <p>Beschreiben Sie Aufgabe und Ziel.</p>
 </section>
 
 <div class="inquiry">
-  <section aria-labelledby="direct">
-    <h2 id="direct">Direkter Kontakt</h2>
-    <address>
-      <a href="tel:{{ company.contact.phone }}">{{ company.phone }}</a>
-      <a href="mailto:{{ company.email }}">{{ company.email }}</a>
-      <p>{{ company.name }}<br>{{ company.street }}<br>{{ company.postalCode }} {{ company.city }}</p>
-    </address>
-  </section>
+  <address id="direct">
+    <a href="tel:{{ company.contact.phone }}">{{ company.phone }}</a>
+    <a href="mailto:{{ company.email }}">{{ company.email }}</a>
+    <p><strong>{{ company.name }}</strong><br>{{ company.street }}<br>{{ company.postalCode }} {{ company.city }}</p>
+  </address>
   <section aria-labelledby="request">
     <h2 id="request">Projektanfrage</h2>
     <p>Felder mit * sind erforderlich.</p>
@@ -39,10 +35,14 @@ seo:
       <label>Nachricht *<textarea name="message" id="message" rows="5" required></textarea></label>
       <div>
         <button type="button" id="dropZone" aria-describedby="formats" hidden>Dateien auswählen oder hier ablegen</button>
-        {% for i in range(1,16) %}
-        <input type="file" name="file{{ i }}" id="file{{ i }}" aria-label="Anhang {{ i }}" accept=".pdf,.step,.stp"{% if i > 1 %} hidden{% endif %}>
-        {% endfor %}
-        <small id="formats">Bis zu 15 Dateien im Format PDF oder STEP (.step, .stp), insgesamt maximal 8 MB. Größere Dateien bitte <a href="mailto:{{ company.email }}">per E-Mail senden</a>.</small>
+        <input type="file" name="file1" id="file1" aria-label="Anhang 1" aria-describedby="formats" accept=".pdf,.step,.stp">
+        <small id="formats">Bis zu 15 Dateien als PDF oder STEP (.step, .stp), insgesamt höchstens 8 MB. Größere Dateien bitte <a href="mailto:{{ company.email }}">per E-Mail senden</a>.</small>
+        <details id="moreFiles">
+          <summary>Weitere Dateien anhängen</summary>
+          {% for i in range(2,16) %}
+          <input type="file" name="file{{ i }}" id="file{{ i }}" aria-label="Anhang {{ i }}" aria-describedby="formats" accept=".pdf,.step,.stp">
+          {% endfor %}
+        </details>
         <ul id="fileList"></ul>
         <div role="status" id="fileStatus"></div>
       </div>
@@ -55,4 +55,4 @@ seo:
     </form>
   </section>
 </div>
-<script src="/public/contact.js?v=return" defer></script>
+<script src="/public/contact.js?v=r15" defer></script>

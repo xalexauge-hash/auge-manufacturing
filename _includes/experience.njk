@@ -1,34 +1,68 @@
-<section id="engineering" class="ax-experience" data-experience data-stage="0" data-case="inspection" data-mode="development" data-paused="false" aria-label="Entwicklungsprozess interaktiv entdecken">
-  <div class="ax-heading"><div><p class="ax-kicker">AUGÉ / Engineering erleben</p><h2>Aus einer Aufgabe<br>wird ein System.</h2></div><p>Vom ersten Handgriff bei Ihnen über den Probelauf in unserer Werkstatt bis zur fertigen Anlage in Ihrer Produktion. Verfolgen Sie vier Projekte in sieben Schritten.</p></div>
-  <div class="ax-playlist" role="group" aria-label="Anwendungsbeispiel auswählen"><button type="button" data-case-button="inspection" aria-pressed="true">01 / Bauteile prüfen</button><button type="button" data-case-button="packaging" aria-pressed="false">02 / Kisten aufrichten, befüllen & palettieren</button><button type="button" data-case-button="press" aria-pressed="false">03 / Buchsen einpressen</button><button type="button" data-case-button="dose" aria-pressed="false">04 / Dichtungen auftragen</button></div>
-  <div class="ax-modes" role="group" aria-label="Animationsabschnitt auswählen"><button type="button" data-mode-button="development" aria-pressed="true">A / Entwicklung der Lösung</button><span aria-hidden="true">→</span><button type="button" data-mode-button="operation" aria-pressed="false">B / Funktionsablauf</button><span class="ax-autoplay-label">Automatischer Wechsel</span></div>
+{% set standalone = page.url == '/entwicklung/' %}
+{% set titleTag = 'h1' if standalone else 'h2' %}
+{% set subtitleTag = 'h2' if standalone else 'h3' %}
+<section id="engineering" class="ax-experience" data-experience data-stage="0" data-case="inspection" data-mode="development" data-paused="false" aria-labelledby="ax-title">
+  <div class="ax-heading">
+    <{{ titleTag }} id="ax-title">Anlagen in 3D</{{ titleTag }}>
+    <p>Sieben Phasen vom ersten Handgriff über den Probelauf bei AUGÉ bis zum Betrieb beim Kunden. <small>Die Beispiele sind vereinfacht und zeigen keine Kundenprojekte.</small></p>
+  </div>
+  <div class="ax-playlist" role="group" aria-label="Beispiel auswählen">
+    {% for id, name in {inspection:'Bauteile prüfen', packaging:'Kisten aufrichten, befüllen und palettieren', press:'Buchsen einpressen', dose:'Dichtungen auftragen'} %}
+      <button type="button" data-case-button="{{ id }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"><span>0{{ loop.index }}</span>{{ name }}</button>
+    {% endfor %}
+  </div>
+  <div class="ax-modes" role="group" aria-label="Abschnitt auswählen">
+    <button type="button" data-mode-button="development" aria-pressed="true">Entwicklung</button>
+    <button type="button" data-mode-button="operation" aria-pressed="false">Funktionsablauf</button>
+    <span class="ax-autoplay-label"></span>
+  </div>
   <div class="ax-timeline" aria-hidden="true"><span data-timeline></span></div>
   <div class="ax-workspace">
     <div class="ax-viewport">
-      <div class="ax-scene-top"><span><i></i> <span data-case-label>BAUTEILHANDHABUNG / OPTISCHE PRÜFUNG</span></span><button type="button" class="ax-motion" data-motion hidden>Animation pausieren</button></div>
       <div class="ax-stages" role="group" aria-label="Entwicklungsphase auswählen">
-        <button type="button" data-stage-button="0" aria-pressed="true"><span>01</span> Anforderung</button><button type="button" data-stage-button="1" aria-pressed="false"><span>02</span> Konzept</button><button type="button" data-stage-button="2" aria-pressed="false"><span>03</span> Konstruktion</button><button type="button" data-stage-button="3" aria-pressed="false"><span>04</span> Fertigung</button><button type="button" data-stage-button="4" aria-pressed="false"><span>05</span> Montage</button><button type="button" data-stage-button="5" aria-pressed="false"><span>06</span> Inbetriebnahme</button><button type="button" data-stage-button="6" aria-pressed="false"><span>07</span> Deployment</button>
+        {% for phase in ['Anforderung','Konzept','Konstruktion','Fertigung','Montage','Inbetriebnahme','Deployment'] %}
+          <button type="button" data-stage-button="{{ loop.index0 }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"><span>0{{ loop.index }}</span> {{ phase }}</button>
+        {% endfor %}
       </div>
-      <div class="ax-cad-host" data-cad-host><p class="ax-text-only">Die 3D-Ansicht ist nicht verfügbar. Sie können alle Schritte als Text erkunden.</p><canvas data-cad-canvas role="img" aria-label="Interaktive 3D-Anlage mit nachvollziehbarem Materialfluss"></canvas><div class="ax-shipment" data-shipment hidden><span>07 / Deployment</span><strong>Von Riedering zu Ihnen</strong><svg viewBox="0 0 360 44" aria-hidden="true"><path d="M10 22H350" stroke="currentColor" stroke-dasharray="4 5"/><g fill="#f66b65"><circle cx="10" cy="22" r="6"/><circle cx="350" cy="22" r="6"/></g><path fill="#f5f6ef" d="M158 9h30v20h-30zM190 14h9l7 8v7h-16z"/><circle cx="166" cy="32" r="4" fill="white"/><circle cx="197" cy="32" r="4" fill="white"/></svg></div><span class="ax-site" data-location>Beim Kunden</span></div>
-      <div class="ax-cad-toolbar"><span>Ziehen zum Drehen</span><input aria-label="Zeit im aktuellen Abschnitt" type="range" min="0" max="32" step="0.01" value="0" data-scene-seek><output data-scene-time aria-live="off">0 / 32 s</output><button type="button" data-view-reset>Ansicht zurücksetzen</button><button type="button" data-speed>Tempo 1×</button></div>
-      <p class="ax-cad-status" data-cad-status>Falls die interaktive Ansicht nicht startet, laden Sie die Seite erneut. Die Projektbeschreibung folgt unten.</p>
-      <div class="ax-scene-bottom"><span data-scene-label>01 / ANFORDERUNGEN</span><span>ILLUSTRATION · KEINE SIMULATION</span></div>
+      <div class="ax-scene-top">
+        <span data-case-label></span>
+        <button type="button" class="ax-motion" data-motion hidden>Animation pausieren</button>
+      </div>
+      <div class="ax-cad-host" data-cad-host><p class="ax-text-only">3D ist nicht verfügbar. Die Schritte sind als Text abrufbar.</p><canvas data-cad-canvas role="img" aria-label="Interaktive 3D-Anlage mit nachvollziehbarem Materialfluss"></canvas><div class="ax-shipment" data-shipment hidden><span>07 / Deployment</span><strong>Von Riedering zu Ihnen</strong><svg viewBox="0 0 360 44" aria-hidden="true"><path d="M10 22H350" stroke="currentColor" stroke-dasharray="4 5"/><g fill="#f66b65"><circle cx="10" cy="22" r="6"/><circle cx="350" cy="22" r="6"/></g><path fill="#f5f6ef" d="M158 9h30v20h-30zM190 14h9l7 8v7h-16z"/><circle cx="166" cy="32" r="4" fill="white"/><circle cx="197" cy="32" r="4" fill="white"/></svg></div><span class="ax-site" data-location>Beim Kunden</span></div>
+      <div class="ax-cad-toolbar">
+        <span>Ziehen zum Drehen</span>
+        <input aria-label="Zeit in der Entwicklungsphase" type="range" min="0" max="32" step="0.01" value="0" data-scene-seek>
+        <output data-scene-time aria-live="off"></output>
+        <button type="button" data-view-reset>Ansicht zurücksetzen</button>
+        <button type="button" data-speed>Tempo 1×</button>
+      </div>
+      <p class="ax-cad-status" data-cad-status></p>
+      <span class="ax-announcement" role="status" aria-atomic="true" data-announcement></span>
     </div>
-    <div class="ax-info">
-      <p class="ax-kicker" data-mode-label>Entwicklung in sieben Schritten</p>
-      <div class="ax-story"><h3 data-story-title>Was soll sich verbessern?</h3><p data-story-text>Werkstück, Prozess und Ziel bilden den Ausgangspunkt. Wir klären Varianten, Schnittstellen und technische Randbedingungen, bevor eine Lösung Gestalt annimmt.</p><p class="ax-result"><span data-result-label>Ergebnis dieser Phase</span><strong data-story-result>Eine gemeinsam eingeordnete Aufgabenstellung.</strong></p></div>
-      <a class="ax-contact" href="/kontakt/">Ihre Aufgabe mit uns besprechen <span aria-hidden="true">↗</span></a>
+    <div class="ax-cycle">
+      <p class="ax-kicker">Funktionsschritt wählen</p>
+      <div class="ax-cycle-buttons" role="group" aria-label="Funktionsschritt auswählen">
+        {% for index in range(0, 11) %}<button type="button" data-cycle="{{ index }}" aria-pressed="false" hidden></button>{% endfor %}
+      </div>
+    </div>
+    <div class="ax-story">
+      <{{ subtitleTag }} data-story-title></{{ subtitleTag }}>
+      <p data-story-text></p>
+      <p class="ax-result"><span>Ergebnis</span> <strong data-story-result></strong></p>
     </div>
   </div>
-  <div class="ax-cycle">
-    <div><p class="ax-kicker">Funktionsablauf · automatisch oder Schritt für Schritt</p><p data-cycle-status>Bauteil bereit · geordnete Zuführung</p></div>
-    <div class="ax-cycle-buttons" role="group" aria-label="Funktionsschritt auswählen">
-      {% for index in range(0, 11) %}<button type="button" data-cycle="{{ index }}" aria-pressed="false" hidden></button>{% endfor %}
+  <div class="ax-explorer">
+    <div>
+      <{{ subtitleTag }}>Komponenten</{{ subtitleTag }}>
+      <div class="ax-parts" role="group" aria-label="Komponente erkunden">
+        {% for key in ['gripper','fixture','sensor','software'] %}<button type="button" data-part-button="{{ key }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"></button>{% endfor %}
+      </div>
     </div>
-    <label class="ax-batch-seek">Chargenablauf <input type="range" min="0" max="133" step="0.01" value="0" data-cycle-scrub aria-label="Chargenablauf"><output data-cycle-time aria-live="off">0 / 133 s</output></label>
-    <span class="ax-announcement" role="status" aria-atomic="true" data-announcement></span>
-    <p class="ax-cycle-note">Illustrative Konzeptbeispiele, keine Kundenreferenzen. Bewegungen und Zeitabläufe sind zur Erklärung vereinfacht. Greifer, Schutzkonzept, Materialfluss und erreichbare Leistung werden für die konkrete Anwendung ausgelegt.</p>
+    <div class="ax-part-story" aria-live="polite" aria-atomic="true">
+      <strong data-part-title></strong>
+      <p data-part-text></p>
+    </div>
   </div>
-  <div class="ax-explorer"><div><p class="ax-kicker">Anwendung erkunden</p><h3>Ein System. Viele Entscheidungen.</h3><p>Wählen Sie eine Komponente und entdecken Sie, welche Fragen wir im Engineering stellen.</p></div><div><div class="ax-parts" role="group" aria-label="Komponente erkunden"><button type="button" data-part-button="gripper" aria-pressed="true">01 Greifer</button><button type="button" data-part-button="fixture" aria-pressed="false">02 Aufnahme</button><button type="button" data-part-button="sensor" aria-pressed="false">03 Sensorik</button><button type="button" data-part-button="software" aria-pressed="false">04 Software</button></div><div class="ax-part-story" aria-live="polite" aria-atomic="true"><h4 data-part-title>Das Werkstück sicher handhaben.</h4><p data-part-text>Geometrie, Gewicht und Oberfläche bestimmen die Greifaufgabe. Zugänglichkeit, Teilevarianten und die Übergabe an die nächste Station fließen in das Konzept ein.</p><p data-part-question>Welche Flächen dürfen berührt werden – und in welcher Lage kommt das Teil an?</p></div></div></div>
-  <noscript><p class="ax-nojs">Der Ablauf: Anforderung → Konzept → Konstruktion → Fertigung → Montage → Inbetriebnahme → Deployment. Kontaktieren Sie uns für eine projektbezogene Einordnung.</p></noscript>
+  <p class="ax-static">Die Beispiele zeigen, wie Anlagen Bauteile prüfen, Kisten packen, Buchsen einpressen und Dichtungen auftragen. Für die interaktive Auswahl ist JavaScript erforderlich.</p>
+  {% if standalone %}<a class="ax-contact" href="/kontakt/">Eigene Anwendung anfragen <span aria-hidden="true">↗</span></a>{% endif %}
 </section>

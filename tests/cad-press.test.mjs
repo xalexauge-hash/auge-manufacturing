@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Box3, Vector3} from '../public/vendor/three.module.js';
+import {Box3, Matrix4, Quaternion, Triangle, Vector3} from '../public/vendor/three.module.js';
 import {createMaterials} from '../public/cad-components.js';
 import {createPress, pressInfo} from '../public/cad-press.js';
 import {flowAt} from '../public/cad-flow.js';
@@ -130,21 +130,86 @@ test('pusher and rods clear the cassette throughout insertion, all three indexes
   }
 });
 
-test('operator hand targets stay within anatomical reach throughout manual pressing and the test', () => {
+test('operator arms stay within reach and manual gaze changes keep both elbows moving continuously', () => {
   const scene = createPress(createMaterials());
-  const operators = [[0, 'manual operator'], [5, 'service technician']];
-  for (const [phase, name] of operators) {
+  const operators = [[0, 'manual operator', 10000], [5, 'service technician', 100]];
+  for (const [phase, name, steps] of operators) {
     const actor = external(scene, name);
-    for (let n = 0; n <= 100; n++) {
-      development(scene, phase, n / 100);
-      for (const side of ['left', 'right']) {
-        const shoulder = actor.getObjectByName(side + ' shoulder');
-        const elbow = actor.getObjectByName(side + ' elbow');
-        const glove = actor.getObjectByName(side + ' glove');
-        const description = name + ', ' + side + ' arm, progress ' + n;
+    const arms = ['left', 'right'].map(side => ({
+      side, shoulder: actor.getObjectByName(side + ' shoulder'),
+      elbow: actor.getObjectByName(side + ' elbow'),
+      glove: actor.getObjectByName(side + ' glove'), previous: new Vector3()
+    }));
+    const torso = actor.children[0];
+    const head = torso.children.find(child => child.isGroup);
+    const lastTorso = new Quaternion(), lastHead = new Quaternion(), gaze = new Quaternion();
+    for (let n = 0; n <= steps; n++) {
+      const p = n / steps;
+      development(scene, phase, p);
+      if (phase === 0) {
+        head.getWorldQuaternion(gaze);
+        if (n > 0) {
+          assert.ok(lastTorso.angleTo(torso.quaternion) < Math.PI / 180, 'torso jump at ' + p);
+          assert.ok(lastHead.angleTo(gaze) < Math.PI / 180, 'head jump at ' + p);
+        }
+        lastTorso.copy(torso.quaternion);
+        lastHead.copy(gaze);
+      }
+      for (const {side, shoulder, elbow, glove, previous} of arms) {
+        const description = name + ', ' + side + ' arm, progress ' + p;
         assert.ok(shoulder.position.distanceTo(glove.position) < .6771, description);
         near(shoulder.position.distanceTo(elbow.position), .32, description);
         near(elbow.position.distanceTo(glove.position), .357, description);
+        if (phase === 0 && n > 0) assert.ok(previous.distanceTo(elbow.position) < .005, description);
+        previous.copy(elbow.position);
+      }
+    }
+  }
+});
+
+test('manual pickup clears both tray rims and locating pins, and the forearm clears the lever grip', () => {
+  const scene = createPress(createMaterials());
+  const manual = external(scene, 'manual bushing press');
+  const actor = external(scene, 'manual operator');
+  const grip = external(scene, 'lever grip');
+  const left = actor.getObjectByName('left glove');
+  const gloves = [left, actor.getObjectByName('right glove')];
+  const obstacles = [
+    ...['manual raw housing tray', 'manual bushing tray', 'manual completed housing tray']
+      .flatMap(name => external(scene, name).children),
+    ...[-1, 1].map(side => external(scene, 'manual locator ' + side))
+  ];
+  development(scene, 0, 0);
+  manual.updateWorldMatrix(true, true);
+  const fixed = obstacles.map(item => new Box3().setFromObject(item));
+  const arms = actor.children.filter(node => node.geometry?.type === 'CylinderGeometry');
+  assert.ok(arms.length >= 4);
+  const bounds = new Box3(), gripBounds = new Box3(), intoGrip = new Matrix4();
+  const triangle = new Triangle(), vertices = [triangle.a, triangle.b, triangle.c];
+  const palm = new Vector3(), end = new Vector3();
+  grip.geometry.computeBoundingBox();
+  for (let i = 0; i <= 10000; i++) {
+    const p = i / 10000;
+    development(scene, 0, p);
+    manual.updateMatrixWorld(true);
+    for (const glove of gloves) {
+      bounds.setFromObject(glove);
+      assert.ok(!fixed.some(box => bounds.intersectsBox(box)), glove.name + ' touches tray or pin at ' + p);
+    }
+    if (p >= .53 && p <= .77) {
+      palm.set(0, .006, .053).applyMatrix4(left.matrixWorld);
+      end.set(0, .5, 0).applyMatrix4(grip.matrixWorld);
+      assert.ok(palm.distanceTo(end) < 1e-6, 'grip lost at ' + p);
+    }
+    gripBounds.setFromObject(grip);
+    for (const arm of arms) {
+      if (!bounds.setFromObject(arm).intersectsBox(gripBounds)) continue;
+      // Test actual arm triangles against the grip's oriented envelope.
+      intoGrip.copy(grip.matrixWorld).invert().multiply(arm.matrixWorld);
+      const {index, attributes: {position}} = arm.geometry;
+      for (let k = 0; k < index.count; k += 3) {
+        vertices.forEach((v, j) => v.fromBufferAttribute(position, index.getX(k + j)).applyMatrix4(intoGrip));
+        assert.ok(!grip.geometry.boundingBox.intersectsTriangle(triangle), 'arm crosses handle at ' + p);
       }
     }
   }
@@ -179,9 +244,9 @@ test('manual pressing follows both components from their trays to the finished t
     assert.ok(bushing.position.distanceTo(lastBushing) < .02);
     lastHousing.copy(housing.position);
     lastBushing.copy(bushing.position);
-    if (p >= .055 && p <= .215) contact(right, housing, new Vector3(-.1, .073, .045));
-    if (p >= .305 && p <= .459) contact(right, bushing, new Vector3(-.06, .063, .034));
-    if (p >= .825 && p <= .967) contact(left, housing, new Vector3(.074, .076, .046));
+    if (p >= .055 && p <= .215) contact(right, housing, new Vector3(-.122, .097, .045));
+    if (p >= .305 && p <= .459) contact(right, bushing, new Vector3(-.108, .097, .034));
+    if (p >= .825 && p <= .967) contact(left, housing, new Vector3(.122, .097, .045));
     if (p >= .59) {
       near(bushing.position.x, housing.position.x);
       near(bushing.position.z, housing.position.z);

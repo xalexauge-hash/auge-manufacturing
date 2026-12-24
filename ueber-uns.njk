@@ -2,24 +2,60 @@
 layout: base.njk
 title: Über uns
 seo:
-  title: "Über uns | Alexander Augé & Sebestyén Bokor"
-  description: "Lernen Sie Alexander Augé und Sebestyén Bokor kennen: Erfahrung in Engineering, Automatisierung, Robotik, Konstruktion, Data Science und künstlicher Intelligenz."
+  title: "Alexander Augé und Sebestyén Bokor | AUGÉ Manufacturing"
+  description: "Alexander Augé und Sebestyén Bokor arbeiten in Riedering an Sondermaschinen, Roboterzellen und Software für die Fertigung."
+profiles:
+  - id: alexander
+    name: Alexander Augé
+    initials: AA
+    photo: alexander-auge
+    height: 896
+    steps:
+      - [CNC-Fertigung, Alexander bearbeitete Bauteile für die Halbleiterindustrie.]
+      - [Anlagenbau, Bei NexGen Wafer Systems arbeitete er an der Entwicklung von Anlagen.]
+      - [Robotik, Im Masterstudium Systems Design spezialisierte er sich auf robotische Systeme.]
+      - [Inbetriebnahme, "Als Field Solution Engineer bei RobCo entwickelte und programmierte er Roboterzellen und nahm sie in Betrieb."]
+  - id: sebestyen
+    name: Sebestyén Bokor
+    initials: SB
+    photo: sebestyen-bokor
+    height: 768
+    steps:
+      - [Sondermaschinenbau, "Sebestyén konstruierte Förder- und Sortieranlagen, Palettieranlagen mit Robotern und Prüfstationen."]
+      - [Konstruktion, Mit Autodesk Inventor und PTC Creo erstellte er Zeichnungen für Fertigung und Montage.]
+      - [Montage, Er stimmte die technischen Unterlagen mit Lieferanten und Montageteams ab.]
+      - [Data Science und KI, "Im Masterstudium arbeitete er mit Python. In einem Studienprojekt untersuchte er, wie sich Sprachmodelle mit regelbasierter Planung verbinden lassen."]
 ---
-<section class="page-header">
-  <p class="eyebrow">Über uns</p>
-  <h1>Alexander Augé und Sebestyén Bokor</h1>
-  <p>Wie lässt sich ein Werkstück sicher greifen? Welche Daten braucht die Steuerung? Bei AUGÉ Manufacturing bringen wir Erfahrung aus der Fertigung, der Robotik und der Softwareentwicklung zusammen, um solche Fragen zu klären.</p>
-</section>
-<section class="milestone-profile" aria-labelledby="alexander"><figure class="milestone-portrait"><img src="/public/Portrait.jpg" width="2953" height="4134" alt="" loading="lazy"></figure><div class="milestone-story"><p class="eyebrow">Alexander Augé, M.Sc.</p><h2 id="alexander">Vom Werkstück zum intelligenten System.</h2><p class="milestone-intro">Maschinenbau, Fertigung und Robotik: Alexander verbindet praktische Erfahrung mit dem Blick auf das gesamte System.</p><ol class="milestone-list"><li><h3>Das Fundament</h3><p>Maschinenbau und praktische CNC-Fertigung für die Halbleiterindustrie – Konstruktion mit Verständnis für Material, Werkzeug und Bearbeitung.</p></li><li><h3>Die Entwicklung</h3><p>Bei NexGen Wafer Systems: Erfahrung in der Entwicklung von Anlagen und im Zusammenspiel ihrer technischen Komponenten.</p></li><li><h3>Die Spezialisierung</h3><p>Master in Systems Design mit Fokus auf robotische Systeme.</p></li><li><h3>Die Anwendung</h3><p>Als Field Solution Engineer bei RobCo: Roboterzellen entwickeln, programmieren und in Betrieb nehmen.</p></li><li><h3>AUGÉ Manufacturing</h3><p>Engineering und praktische Umsetzung zusammenführen – von der technischen Aufgabe bis zur abgestimmten Lösung.</p></li></ol></div></section>
-<section class="milestone-profile" aria-labelledby="sebestyen"><figure class="milestone-portrait"><img src="/public/images/sebestyen-bokor-white.png" width="1145" height="1374" alt="" loading="lazy"></figure><div class="milestone-story"><p class="eyebrow">Sebestyén Bokor, M.Sc.</p><h2 id="sebestyen">Vom Maschinenbau zur künstlichen Intelligenz.</h2><p class="milestone-intro">Sebestyén kennt Förderanlagen, Palettierroboter und Prüfstationen aus der Konstruktion. Mit diesem Praxiswissen beurteilt er, welche Prozessdaten für eine Auswertung mit KI relevant sind.</p><ol class="milestone-list"><li><h3>Das Fundament</h3><p>Maschinenbau als Grundlage für die Entwicklung technischer Systeme und die konstruktive Ausarbeitung von Sonderlösungen.</p></li><li><h3>Die Konstruktion</h3><p>Konzeption, Fertigungs- und Montagezeichnungen mit Autodesk Inventor und PTC Creo.</p></li><li><h3>Die Automatisierung</h3><p>Erfahrung mit Förder- und Sortieranlagen, robotergestützter Palettierung sowie Handhabungs- und Prüfstationen.</p></li><li><h3>Die Umsetzung</h3><p>Technische Dokumentation, Abstimmung mit Lieferanten und Montageteams sowie Begleitung von Anlagenprojekten.</p></li><li><h3>Master in Data Science und KI</h3><p>Im Masterstudium arbeitete Sebestyén mit Python und Methoden des maschinellen Lernens. In einem Studienprojekt untersuchte er, wie sich Sprachmodelle mit regelbasierter Planung verbinden lassen.</p></li></ol></div></section>
-<section class="content-section">
-  <p class="eyebrow">Unsere Arbeitsweise</p>
-  <h2>Klare Aufgaben. Direkte Abstimmung.</h2>
-  <div class="process-grid">
-    <div><h3>Zusammenhänge verstehen</h3><p>Wir betrachten Bauteil, Prozess und Schnittstellen gemeinsam. Die Anforderungen Ihrer Anwendung bestimmen die Lösung.</p></div>
-    <div><h3>Machbarkeit offen besprechen</h3><p>Wir klären technische Fragen und Randbedingungen früh und stimmen den konkreten Leistungsumfang mit Ihnen ab.</p></div>
-    <div><h3>Praxisnah entwickeln</h3><p>Fertigung, Montage und Bedienung fließen in unsere Überlegungen ein. Im persönlichen Austausch klären wir Ihre Anforderungen und die nächsten Schritte.</p></div>
+<link rel="stylesheet" href="/public/milestones.css?v=r15">
+<section class="team" aria-labelledby="team-name">
+  <div class="team-heading">
+    <h1 id="team-name">Über uns</h1>
+    <div role="navigation" aria-label="Profile">
+      {% for person in profiles %}<a href="#{{ person.id }}">{{ person.name }} <span aria-hidden="true">↓</span></a>{% endfor %}
+    </div>
   </div>
+  {% for person in profiles %}
+  <article class="milestone-profile" aria-labelledby="{{ person.id }}">
+    <div class="milestone-portrait">
+      <figure data-initials="{{ person.initials }}">
+        <img src="/public/images/{{ person.photo }}.webp" width="640" height="{{ person.height }}" alt=""{% if not loop.first %} loading="lazy"{% endif %}>
+      </figure>
+      <div class="milestone-controls" role="navigation" aria-label="Stationen von {{ person.name }}">
+        {% for step in person.steps %}
+        <a href="#{{ person.id }}-{{ loop.index }}" aria-label="{{ loop.index }}. {{ step[0] }}" title="{{ step[0] }}">0{{ loop.index }}</a>
+        {% endfor %}
+      </div>
+    </div>
+    <h2 id="{{ person.id }}">{{ person.name }} <small>M.Sc.</small></h2>
+    <ol class="milestone-list">
+      {% for step in person.steps %}
+      <li id="{{ person.id }}-{{ loop.index }}" tabindex="-1">
+        <h3>{{ step[0] }}</h3>
+        <p>{{ step[1] }}</p>
+      </li>
+      {% endfor %}
+    </ol>
+  </article>
+  {% endfor %}
 </section>
-<link rel="stylesheet" href="/public/milestones.css?v=portrait-size">
-<script src="/public/milestones.js" defer></script>
+<script src="/public/milestones.js?v=r15" defer></script>

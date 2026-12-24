@@ -142,7 +142,7 @@ export function createProduction(g,m){
   return update;
 }
 
-const rest=()=>({left:V(-.257,1.083,-.18),right:V(.257,1.083,-.18),focus:V(0,1.12,.19),over:[0,0]});
+const rest=()=>({left:V(-.257,1.083,-.18),right:V(.257,1.083,-.18),focus:V(0,1.12,.19),over:[0,0],pinch:[0,0]});
 
 export function createLine(g,m){
   const fixed=mount(g,new T.Group()),cycle=finishing(g,fixed,m);
@@ -177,13 +177,18 @@ export function createLine(g,m){
       mark.visible=mark.position.z>=-4.17;
     });
     const worker=workers[lane],hand=side<0?worker.right:worker.left;
-    const grip=carried.clone().add(V(-side*.045,.139,0));
+    // Pinch the long side of the rim. The palm sits 36 mm above the
+    // scaled top edge, with the thumb inside and fingers outside.
+    const rim=side*(slot%2?1:-1);
+    const grip=carried.clone().add(V(-side*rim*.066,.135*.65+.036,slot<2?-.016:.020));
     const withdraw=ramp(u,0,.32);
     grip.y+=.36*withdraw;
     grip.sub(V(x,0,.33));
-    const active=ramp(u,-2,-1.59)-ramp(u,.315,.84);
+    const active=ramp(u,-2,-1.68)-ramp(u,.315,.84);
+    worker.pinch[side<0?1:0]=rim*(ramp(u,-1.97,-1.69)-ramp(u,.04,.30));
     hand.lerp(grip,active);
-    hand.y+=.112*(ramp(u,.32,.54)-ramp(u,.54,.84));
+    hand.y+=.072*Math.sin(Math.PI*ramp(u,-2,-1.68));
+    hand.y+=.157*(ramp(u,.32,.57)-ramp(u,.61,.84));
     hand.z+=.08*(ramp(u,.37,.63)-ramp(u,.63,.84));
     worker.focus.lerp(V((carried.x-x)*.47,carried.y+.04,carried.z-.33),active);
     worker.over[side<0?1:0]=ramp(u,-1.53,-1.09)-ramp(u,.49,.84);

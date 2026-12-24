@@ -6,80 +6,47 @@ pagination:
   alias: service
 permalink: "/leistungen/{{ service.id }}/index.html"
 eleventyComputed:
-  title: "{{ service.title }}"
+  title: "{{ service.title | safe }}"
   seo:
-    title: "{{ service.title }} | AUGÉ Manufacturing"
-    description: "{{ service.description }}"
+    title: "{{ service.title | safe }} | AUGÉ Manufacturing"
+    description: "{{ service.description | safe }}"
 ---
-<section class="page-header service-head">
-  <p class="eyebrow"><a href="/leistungen/">Leistungen</a> / {{ service.title }}</p>
+<section class="page-header service-head" id="aufgaben">
+  <p class="eyebrow"><a href="/leistungen/">← Leistungen</a></p>
   <h1>{{ service.title }}</h1>
-  <div class="service-lead"><div>
-  <p>{{ service.description }}</p>
-  <a class="btn-quote" href="/kontakt/">Projekt besprechen ↗</a>
-  </div>
-  <figure class="service-visual">
-    <img src="/public/images/services/{{ service.image }}" width="960" height="540" alt="{{ service.imageAlt }}">
-    <figcaption class="service-credit"><a href="/impressum/#bildnachweise">Beispielbilder und Quellen</a></figcaption>
-  </figure></div>
-</section>
-
-<section class="content-section" id="aufgaben">
-  <p class="eyebrow">Die Aufgabe im Mittelpunkt</p>
-  <h2>{{ service.heading }}</h2>
-  <p class="intro">{{ service.intro }}</p>
-  <div class="process-grid">
-    {% for task in service.tasks %}
-    <article>
-      <h3>{{ task.title }}</h3>
-      <p>{{ task.text }}</p>
-    </article>
-    {% endfor %}
+  <div class="service-lead">
+    <div>
+      <p class="intro">{{ service.description }}</p>
+      {% if service.id == 'cnc' %}<a class="service-checklist" href="/maschinenpark/">Arbeitsraum und Maschinendaten <span aria-hidden="true">→</span></a>{% endif %}
+    </div>
+    <figure class="service-visual">
+      <img src="/public/images/services/{{ service.image }}" width="960" height="540" alt="{{ service.imageAlt }}">
+      <figcaption class="service-credit"><a href="/impressum/#bildnachweise">Beispielbilder und Quellen</a></figcaption>
+    </figure>
   </div>
 </section>
 
-<section class="content-section process-section" id="vorgehen">
-  <p class="eyebrow">Unsere Vorgehensweise</p>
-  <h2>So gehen wir vor.</h2>
+<section class="content-section service-work" id="vorgehen">
   <figure class="service-example">
     <img src="/public/images/services/{{ service.detailImage }}" width="960" height="540" alt="{{ service.detailAlt }}" loading="lazy">
-    <figcaption><strong>Aus der Praxis</strong>{{ service.caption }}</figcaption>
+    <figcaption>
+      <h2>{{ service.example }}</h2>
+      <p>{{ service.caption }}</p>
+    </figcaption>
   </figure>
-  <div class="process-grid">
-    {% for step in service.steps %}
-    <article>
-      <h3>0{{ loop.index }} / {{ step.title }}</h3>
-      <p>{{ step.text }}</p>
-    </article>
-    {% endfor %}
+  <div id="ergebnisse" class="service-delivery">
+    <h2>{{ service.heading }}</h2>
+    <div>
+      {% for paragraph in service.delivery %}<p>{{ paragraph }}</p>{% endfor %}
+    </div>
   </div>
 </section>
 
-<section class="content-section" id="ergebnisse">
-  <p class="eyebrow">Ergebnisse und Zusammenarbeit</p>
-  <h2>Was Sie erhalten.</h2>
-  <p>Je nach Projekt vereinbaren wir folgende Ergebnisse mit Ihnen.</p>
-  <ul>
-    {% for output in service.outputs %}<li>{{ output }}</li>{% endfor %}
-  </ul>
-  <h3>Schnittstellen früh abstimmen</h3>
-  <p class="intro">{{ service.interfaces }}</p>
-</section>
-
-<section class="content-section process-section" id="einstieg">
-  <p class="eyebrow">Der Einstieg</p>
-  <h2>Diese Informationen helfen uns weiter.</h2>
-  <p>Sie müssen noch kein fertiges Lastenheft haben. Vorhandene Unterlagen und eine kurze Beschreibung Ihrer Aufgabe sind ein guter Ausgangspunkt.</p>
+<section class="content-section service-inquiry" id="einstieg">
+  <h2>{{ service.request }}</h2>
   <ul>
     {% for input in service.inputs %}<li>{{ input }}</li>{% endfor %}
   </ul>
-  <h3>Auch nach der Übergabe</h3>
-  <p class="intro">{{ service.service }}</p>
-</section>
-
-<section class="content-section contact-band">
-  <h2>Wo steht Ihr Projekt gerade?</h2>
-  <p>Beschreiben Sie uns Ihre Ausgangssituation und das gewünschte Ergebnis. Gemeinsam klären wir, wie {{ service.title }} zu Ihrer Aufgabe passt.</p>
-  <a class="btn-quote" href="/kontakt/">Projekt anfragen ↗</a>
-  <p><a href="/leistungen/">Alle Leistungsbereiche ansehen →</a></p>
+  {% if service.formats %}<p>{{ service.formats }}</p>{% endif %}
+  <a class="btn-quote" href="/kontakt/">Anfrage stellen <span aria-hidden="true">↗</span></a>
 </section>

@@ -2,26 +2,58 @@
 layout: base.njk
 title: Maschinenpark
 seo:
-  title: "Maschinenpark | Kondia A10 interaktiv entdecken"
-  description: "Entdecken Sie Karina und Katrina: zwei Kondia A10 CNC-Fräszentren mit 3 Achsen, 8.000 U/min und ergänzender CAD/CAM-Kompetenz."
+  title: "Maschinenpark | Kondia A10 | AUGÉ Manufacturing"
+  description: "Die beiden CNC-Fräszentren von AUGÉ Manufacturing im Vergleich. Karina hat einen Tellerwechsler mit 22 Plätzen, Katrina einen Revolverwechsler mit 24 Plätzen."
 ---
-<link rel="stylesheet" href="/public/machines.css?v=working-light">
-<section class="page-header"><p class="eyebrow">Ergänzende CNC-Fertigung</p><h1>Von der Konstruktion<br>ins Material.</h1><p>Zwei Kondia A10. Zwei Namen. Ein direkter Weg vom CAD-Modell zum Bauteil.</p></section>
-<section class="machine-lab" aria-labelledby="machine-lab-title">
-  <div class="machine-lab-heading"><div><p class="eyebrow">Unser Maschinenpark / Interaktiv</p><h2 id="machine-lab-title">Karina &amp; Katrina</h2></div><p>Öffnen Sie die Türen und vergleichen Sie Arbeitstisch, Spindel, Werkzeugwechsel und Kühlung.</p></div>
-  <div class="machine-select" aria-label="Maschine auswählen"><button type="button" data-machine="karina" aria-pressed="true">01 <strong>Karina</strong><span>Kondia A10 · 22 Werkzeugplätze</span></button><button type="button" data-machine="katrina" aria-pressed="false">02 <strong>Katrina</strong><span>Kondia A10 · 24 Werkzeugplätze</span></button></div>
+<link rel="stylesheet" href="/public/machines.css?v=r15">
+<section class="page-header machine-heading">
+  <h1>Maschinenpark</h1>
+  <p>Beide CNC-Fräszentren vom Typ <span id="machine-model">Kondia A10</span> arbeiten mit drei Achsen.</p>
+  <dl class="machine-data">
+    <div data-spec="workspace"><dt>Arbeitsraum</dt><dd>1.000 × 500 × 600 mm</dd></div>
+    <div data-spec="spindle"><dt>Spindel</dt><dd>8.000 U/min · 20 kW</dd></div>
+    <div data-spec="coolant"><dt>Innere Kühlmittelzufuhr</dt><dd>20 bar</dd></div>
+  </dl>
+</section>
+<section class="machine-lab" aria-label="Maschinenvergleich">
+  <div class="machine-select" role="group" aria-label="Maschine auswählen">
+    <button type="button" data-machine="karina" disabled>
+      <strong>Karina</strong><span><span data-changer>Tellerwechsler</span><span data-capacity>22 Werkzeugplätze</span></span>
+    </button>
+    <button type="button" data-machine="katrina" disabled>
+      <strong>Katrina</strong><span><span data-changer>Revolverwechsler</span><span data-capacity>24 Werkzeugplätze</span></span>
+    </button>
+  </div>
+  {% set details = {workspace: "Arbeitsraum", spindle: "Spindel", tools: "Werkzeugwechsler", coolant: "Kühlmitteldüsen"} %}
   <div class="machine-explorer" hidden>
     <div class="machine-stage">
-      <div class="machine-caption"><span class="machine-live-dot" aria-hidden="true"></span><span id="machine-caption-name">Karina</span> / Kondia A10</div>
-      <canvas id="machine-canvas" aria-label="Interaktives, schematisches Modell einer Kondia A10. Alle Informationen und Funktionen sind über die nachfolgenden Schaltflächen erreichbar."></canvas>
-      <div class="machine-hotspots" aria-label="Maschine erkunden"><button type="button" data-door="open" aria-label="Am Türspalt Arbeitsraum öffnen">↔</button><button type="button" data-feature="workspace" aria-label="Arbeitsraum entdecken" hidden>1</button><button type="button" data-feature="spindle" aria-label="Spindel entdecken" hidden>2</button><button type="button" data-feature="tools" aria-label="Werkzeugwechsler entdecken" hidden>3</button><button type="button" data-feature="coolant" aria-label="Kühlmittelschläuche entdecken" hidden>4</button><button type="button" data-door="close" aria-label="Türen schließen und zurücksetzen" hidden>×</button></div>
+      <canvas id="machine-canvas" role="img" aria-label="Schematische Ansicht des Fräszentrums" aria-describedby="machine-caption-name"></canvas>
+      <span id="machine-caption-name"></span>
+      <div class="machine-hotspots" role="group" aria-label="Maschinendetails">
+        <button type="button" data-door="open" aria-label="Türen öffnen">↔</button>
+        {% for key, label in details %}
+        <button type="button" data-feature="{{ key }}" aria-label="{{ label }}" aria-controls="machine-readout" hidden>{{ loop.index }}</button>
+        {% endfor %}
+        <button type="button" data-door="close" aria-label="Türen schließen und zurücksetzen" hidden>×</button>
+      </div>
     </div>
-    <aside class="machine-inspector" aria-labelledby="machine-feature-title"><p class="eyebrow" id="machine-feature-number">01 / Arbeitsraum</p><h3 id="machine-feature-title">Platz für Ihre Aufgabe.</h3><p class="machine-feature-value" id="machine-feature-value">1.000 × 500 × 600 mm</p><p id="machine-feature-copy">Der Arbeitsbereich bildet den Rahmen für die Bearbeitung. Bauteilgeometrie, Aufspannung und Werkzeug bestimmen gemeinsam, was sich umsetzen lässt.</p></aside>
+    <div class="machine-inspector">
+      <div id="machine-readout" role="status" aria-atomic="true">
+        <span id="machine-feature-title" hidden></span>
+        <strong id="machine-feature-value" hidden></strong>
+        <p id="machine-feature-copy">Öffnen Sie die Türen mit dem Pfeil oder wählen Sie ein Detail aus der Liste.</p>
+      </div>
+      {% for key, label in details %}
+      <button type="button" data-detail="{{ key }}" aria-pressed="false" aria-controls="machine-readout">
+        <span>{{ loop.index }}</span>{{ label }}
+      </button>
+      {% endfor %}
+    </div>
   </div>
-  <p class="machine-status" id="machine-status" role="status" aria-live="polite"></p>
-  <noscript><p>Die interaktive Ansicht benötigt JavaScript. Karina und Katrina: jeweils 8.000 U/min, 1.000 × 500 × 600 mm Arbeitsraum; Karina mit 22, Katrina mit 24 Werkzeugplätzen.</p></noscript>
 </section>
-
-<section class="content-section process-section"><p class="eyebrow">Durchgängig gedacht</p><h2>CAD, CAM und Fertigung verbinden.</h2><div class="process-grid"><div><h3>Konstruktion</h3><p>Inventor 2026 Professional für CAD-Konstruktion und die Ausarbeitung Ihrer Bauteile und Baugruppen.</p></div><div><h3>Bearbeitung</h3><p>Inventor CAM – Ultimate für die CAM-Programmierung. Geometrie, Aufspannung und Bearbeitungsstrategie werden gemeinsam betrachtet.</p></div><div><h3>Qualitätssicherung</h3><p>Entscheidende Maße, Toleranzen und Oberflächen stimmen wir anhand Ihrer Zeichnung ab. Den erforderlichen Prüfumfang legen wir projektbezogen fest.</p></div></div></section>
-<section class="content-section contact-band"><h2>Passt Ihr Bauteil zu unseren Möglichkeiten?</h2><p>Senden Sie uns Ihre Zeichnung oder CAD-Daten, Material, Stückzahl und die entscheidenden Anforderungen. Wir besprechen mit Ihnen die Machbarkeit.</p><a href="/kontakt/" class="btn-quote">Fertigungsanfrage besprechen ↗</a></section>
-<script src="/public/machines.js?v=studio-v1" defer></script>
+<section class="machine-process">
+  <h2>Programmierung und Prüfung</h2>
+  <p>Wir konstruieren mit Inventor 2026 Professional und programmieren die Bearbeitung mit Inventor CAM Ultimate. Anhand Ihrer Zeichnung stimmen wir ab, welche Maße, Toleranzen und Oberflächen wir prüfen.</p>
+  <a href="/leistungen/cnc/">CNC-Fräsen <span aria-hidden="true">→</span></a>
+</section>
+<script src="/public/machines.js?v=r15" defer></script>

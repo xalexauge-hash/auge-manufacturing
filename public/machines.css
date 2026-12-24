@@ -1,11 +1,199 @@
-.machine-lab{max-width:1300px;margin:0 auto;padding:72px 50px 36px}.machine-lab-heading{display:flex;justify-content:space-between;align-items:end;gap:30px;margin-bottom:28px}.machine-lab-heading h2{font-size:clamp(2rem,4vw,3.5rem);letter-spacing:-.04em;margin:8px 0}.machine-lab-heading>p{max-width:300px;color:#5c6465}.machine-select{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#d7dcda;border:1px solid #d7dcda}.machine-select button{border:0;background:#f1f2ee;text-align:left;padding:22px 26px;font:inherit;color:#555e61;cursor:pointer}.machine-select button strong{font-size:1.5rem;margin-left:18px;color:#20272b}.machine-select button span{display:block;font-size:.8rem;margin:7px 0 0 39px}.machine-select button[aria-pressed=true]{background:#20272b;color:#c2cbc7;box-shadow:inset 0 -3px #c42c34}.machine-select button[aria-pressed=true] strong{color:white}.machine-explorer{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(260px,1fr);background:#e5e8e2;border:1px solid #d7dcda;border-top:0}.machine-explorer[hidden],.machine-controls[hidden]{display:none}.machine-stage{min-height:500px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#f8faf6,#d8dfd8)}.machine-stage canvas{display:block;width:100%;height:500px;touch-action:pan-y;cursor:grab}.machine-stage canvas:active{cursor:grabbing}.machine-caption{position:absolute;top:24px;left:24px;text-transform:uppercase;font-size:.7rem;letter-spacing:.13em;z-index:1}.machine-live-dot{display:inline-block;width:7px;height:7px;background:#af252c;border-radius:50%;margin-right:8px}.machine-drag-hint{position:absolute;bottom:12px;left:24px;font-size:.75rem;color:#596460;pointer-events:none}.machine-hotspots button{position:absolute;transform:translate(-50%,-50%);border:1px solid #fff;border-radius:50%;background:#ad242c;color:#fff;width:32px;height:32px;font-weight:700;box-shadow:0 0 0 5px #b5263024;cursor:pointer}.machine-hotspots button:hover,.machine-hotspots button[aria-pressed=true]{background:#222e2b;box-shadow:0 0 0 6px #222e2b24}.machine-inspector{background:#fafaf7;padding:34px 28px;display:flex;flex-direction:column;align-items:flex-start;border-left:1px solid #d7dcda}.machine-inspector h3{font-size:1.9rem;letter-spacing:-.04em;line-height:1.15;margin:10px 0}.machine-feature-value{font-size:1.35rem;color:#ac242c;font-weight:650;margin:14px 0}.machine-inspector>p:not(.eyebrow):not(.machine-feature-value){font-size:.95rem;color:#555e5e}.machine-feature-nav{display:flex;flex-wrap:wrap;gap:7px;margin:18px 0 26px}.machine-feature-nav button,.machine-controls button{font:inherit;font-size:.78rem;padding:8px 12px;border:1px solid #bdc6bf;background:transparent;color:#293630;cursor:pointer}.machine-feature-nav button[aria-pressed=true],.machine-controls button[aria-pressed=true]{background:#293630;color:white;border-color:#293630}#machine-door{margin-top:auto;width:100%;background:#af252c;color:white;padding:14px 16px;border:0;font:inherit;font-size:.9rem;cursor:pointer;display:flex;justify-content:space-between;gap:10px}.machine-controls{display:flex;align-items:center;justify-content:space-between;gap:25px;padding:18px 0}.machine-controls>div{display:flex;gap:8px}.machine-controls label{display:flex;gap:15px;align-items:center;font-size:.8rem}.machine-controls input{accent-color:#af252c;width:150px}.machine-model-note{font-size:.75rem;color:#606b65;max-width:850px}.machine-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.machine-spec-scroll{overflow:auto}.machine-specs{border-collapse:collapse;width:100%;text-align:left;min-width:520px}.machine-specs caption{text-align:left;margin-bottom:20px;color:#606b65}.machine-specs th,.machine-specs td{padding:17px 16px;border-bottom:1px solid #cbd2cb}.machine-specs th:first-child{padding-left:0}.machine-specs thead{color:#a6272e}.machine-specs tbody th{font-weight:500}.machine-photos{margin-top:30px;border-top:1px solid #cbd2cb;border-bottom:1px solid #cbd2cb;padding:20px 0}.machine-photos summary{cursor:pointer;font-weight:600}.machine-photos>div{display:grid;grid-template-columns:1fr 1fr;gap:25px;margin-top:24px}.machine-photos figure{margin:0}.machine-photos img{display:block;width:100%;height:280px;object-fit:contain;background:#eef0eb}.machine-photos figcaption{font-size:.85rem;margin-top:10px}@media(max-width:900px){.machine-explorer{grid-template-columns:1fr}.machine-stage,.machine-stage canvas{min-height:0;height:420px}.machine-inspector{border-left:0;border-top:1px solid #d7dcda}.machine-inspector h3{font-size:1.7rem}.machine-feature-nav{margin-bottom:18px}.machine-lab{padding:50px 22px 20px}.machine-controls{flex-wrap:wrap}.machine-lab-heading{display:block}}@media(max-width:480px){.machine-stage,.machine-stage canvas{height:340px}.machine-select button{padding:15px 13px}.machine-select button strong{font-size:1.2rem;margin-left:8px}.machine-select button span{margin-left:0;font-size:.72rem}.machine-caption{top:18px;left:18px}.machine-inspector{padding:24px 20px}.machine-photos>div{grid-template-columns:1fr}.machine-hotspots button{width:36px;height:36px}.machine-drag-hint{font-size:.65rem;left:18px}}@media(prefers-reduced-motion:reduce){.machine-lab *{scroll-behavior:auto!important;transition:none!important}}
-
-.machine-hotspots button[hidden]{display:none}.machine-stage canvas,.machine-stage canvas:active{cursor:default}.machine-hotspots [data-door="open"]{height:68px;border-radius:18px;width:36px}.machine-hotspots [data-door="close"]{background:#293630}
-
-.machine-hotspots [data-feature]::before{
-  content:"";position:absolute;pointer-events:none;top:50%;left:50%;
-  height:2px;width:var(--pin-length,0);background:white;
-  transform-origin:left center;
-  transform:rotate(var(--pin-angle,0deg)) translateX(16px);
-  filter:drop-shadow(0 1px 1px #18242a);
+main .machine-heading.page-header {
+  padding: 138px max(5%, calc((100% - 1200px) / 2)) 32px;
+}
+main .machine-heading.page-header::after { content: none; }
+main .machine-heading h1 { font-size: clamp(1.95rem, 6vw, 4rem); }
+main .machine-heading > p { margin: 18px 0 24px; }
+.machine-data {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0;
+  border-top: 1px solid #aeb8b2;
+  padding-top: 18px;
+  gap: 14px;
+}
+.machine-data dt { color: #475752; font-size: .96rem; }
+.machine-data dd {
+  margin: 0;
+  color: #172226;
+  font-size: clamp(1.08rem, 2vw, 1.55rem);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.machine-lab, .machine-process { margin: 0 auto; width: min(90%, 1200px); }
+.machine-lab { padding-top: 32px; }
+.machine-lab [hidden] { display: none; }
+.machine-lab button { font: inherit; border: 0; cursor: pointer; }
+.machine-lab button:focus-visible { outline: 3px solid #ab202e; outline-offset: 3px; z-index: 1; }
+.machine-select {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background: #cbd2cd;
+  border: 1px solid #cbd2cd;
+}
+.machine-select button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  background: #f2f4ef;
+  padding: 18px 26px;
+  text-align: left;
+  color: #45554f;
+}
+.machine-select button:disabled { opacity: 1; cursor: default; }
+.machine-select button:enabled:hover { background: #e5e9e3; }
+.machine-select button strong { font-size: 1.5rem; color: #172226; }
+.machine-select button > span { font-size: .94rem; line-height: 1.45; }
+.machine-select button span span { display: block; }
+.machine-select button[aria-pressed=true]:enabled {
+  background: #172226;
+  color: #e5ebe8;
+  box-shadow: inset 0 -4px #d43240;
+}
+.machine-select button[aria-pressed=true] strong { color: white; }
+.machine-explorer {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(325px, 1fr);
+  border: 1px solid #cbd2cd;
+  border-top: 0;
+}
+.machine-stage {
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 45%, #fafbf8, #d9e0db);
+}
+.machine-stage canvas { display: block; width: 100%; height: 100%; position: absolute; inset: 0; }
+.machine-stage { min-height: 480px; }
+#machine-caption-name {
+  position: absolute;
+  top: 16px;
+  left: 18px;
+  color: #23322e;
+  font-size: .79rem;
+  font-weight: 650;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+#machine-caption-name::before {
+  content: "";
+  display: inline-block;
+  width: 18px;
+  height: 3px;
+  margin-right: 9px;
+  background: #ad242c;
+  vertical-align: middle;
+}
+.machine-hotspots button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border: 1px solid #fff;
+  border-radius: 50%;
+  background: #ad242c;
+  color: #fff;
+  width: 36px;
+  height: 36px;
+  font-weight: 700;
+  box-shadow: 0 0 0 5px #b5263024;
+}
+.machine-hotspots [data-door="open"] { height: 68px; border-radius: 18px; font-size: 1.2rem; }
+.machine-hotspots [data-door="close"] { background: #293630; }
+.machine-hotspots button:hover, .machine-hotspots button[aria-pressed=true] {
+  background: #172226;
+  box-shadow: 0 0 0 5px #17222633;
+}
+.machine-hotspots button:focus-visible { outline-color: white; box-shadow: 0 0 0 8px #172226; }
+.machine-hotspots [data-feature]::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  top: 50%;
+  left: 50%;
+  height: 2px;
+  width: var(--pin-length, 0);
+  background: white;
+  transform-origin: left center;
+  transform: rotate(var(--pin-angle, 0deg)) translateX(16px);
+  filter: drop-shadow(0 1px 1px #18242a);
+}
+.machine-inspector {
+  background: #fafbf8;
+  padding: clamp(20px, 3vw, 40px);
+  border-left: 1px solid #cbd2cd;
+  align-content: center;
+}
+.machine-inspector button {
+  background: transparent;
+  color: #172226;
+  border-top: 1px solid #cbd2cd;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  padding: 13px 0;
+  gap: 12px;
+  text-align: left;
+  font-weight: 600;
+}
+.machine-inspector button span {
+  font-size: .9rem;
+  color: #ad242c;
+  min-width: 1.75rem;
+  text-align: center;
+  line-height: 1.75rem;
+  border-radius: 50%;
+  background: #f6e8e7;
+}
+.machine-inspector button:hover, .machine-inspector button[aria-pressed=true] { color: #a1202d; }
+.machine-inspector button[aria-pressed=true] span { background: #172226; color: white; }
+#machine-readout {
+  min-height: 175px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+#machine-feature-title { font-size: .95rem; color: #46564f; }
+#machine-feature-value {
+  font-size: clamp(1.3rem, 1.8vw, 1.55rem);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  letter-spacing: -.025em;
+  color: #a1202d;
+  margin: 3px 0 10px;
+}
+.machine-inspector p { font-size: 1rem; color: #35433e; margin: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .machine-hotspots button, .machine-select button, .machine-inspector button span {
+    transition: background-color .18s, color .18s, box-shadow .18s;
+  }
+}
+.machine-process { padding-block: 36px 64px; }
+.machine-process h2 { font-size: clamp(1.4rem, 3vw, 2.2rem); margin: 0; line-height: 1.2; }
+.machine-process p { max-width: 72ch; margin: 12px 0; }
+.machine-process a { display: inline-block; padding: 10px 0; color: #a1202d; font-weight: 600; text-underline-offset: .25em; }
+@media (max-width: 900px) {
+  main .machine-heading.page-header { padding-top: 118px; }
+  html:not(.js) main .machine-heading.page-header { padding-top: 28px; }
+  .machine-explorer { grid-template-columns: 1fr; }
+  .machine-stage { min-height: 0; height: clamp(290px, 74vw, 440px); }
+  .machine-inspector { border-left: 0; border-top: 1px solid #cbd2cd; }
+  #machine-readout { min-height: 0; }
+  #machine-caption-name { left: 14px; top: 10px; font-size: .72rem; }
+  .machine-select button { padding: 16px; }
+}
+@media (max-width: 720px) {
+  main .machine-heading.page-header { padding-bottom: 20px; }
+  main .machine-heading > p { margin: 12px 0 16px; font-size: 1rem; }
+  .machine-data { grid-template-columns: 1fr; padding-top: 12px; gap: 8px; }
+  .machine-data > div { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+  .machine-data dt { font-size: .88rem; }
+  .machine-data dd { font-size: .95rem; }
+  .machine-select button { display: block; padding: 12px; }
+  .machine-select button strong { font-size: 1.22rem; }
+  .machine-select button > span { display: block; font-size: clamp(.78rem, 3.6vw, .95rem); }
+  .machine-lab { padding-top: 20px; }
+  .machine-inspector { padding: 18px 16px 8px; }
+  .machine-process { padding-block: 28px 40px; }
 }

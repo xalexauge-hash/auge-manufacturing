@@ -3,6 +3,8 @@
   const zone=form.querySelector('#dropZone');
   const fields=[...form.querySelectorAll('input[type=file]')];
   const picker=fields[0], list=form.querySelector('#fileList');
+  // Keep the 15 native Netlify fields available if enhancement is unavailable.
+  if(!('multiple' in picker)||typeof fetch!=='function'||typeof FormData!=='function')return;
   const status=form.querySelector('#fileStatus'), error=form.querySelector('#sendError');
   const send=form.querySelector('[type=submit]');
   const limit=8*1024*1024;
@@ -47,6 +49,7 @@
   }
   picker.hidden=true;
   picker.multiple=true;
+  form.querySelector('#moreFiles').hidden=true;
   zone.hidden=false;
   zone.addEventListener('click',()=>picker.click());
   picker.addEventListener('change',()=>{add(picker.files);picker.value='';});

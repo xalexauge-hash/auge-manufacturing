@@ -2,35 +2,24 @@
 layout: base.njk
 title: Leistungen
 seo:
-  title: "Vier Leistungsbereiche | AUGÉ Manufacturing"
-  description: "Sondermaschinenbau inklusive Retrofit, Automatisierung & Robotik, Digitalisierung & KI und CNC-(Express)Fertigung: die vier Leistungsbereiche von AUGÉ Manufacturing."
+  title: "Leistungen | AUGÉ Manufacturing"
+  description: "Sondermaschinenbau und Retrofit, Automatisierung und Robotik, Digitalisierung und KI sowie CNC-Fräsen mit Expressfertigung auf Anfrage."
 ---
-<section class="page-header">
-  <p class="eyebrow">Leistungen</p>
-  <h1>Was planen Sie?</h1>
-  <p>Für ein erstes Gespräch genügt eine kurze Beschreibung. Wählen Sie den passenden Bereich, um zu sehen, welche Angaben uns bei der technischen Einschätzung helfen.</p>
+<section class="page-header service-index">
+  <h1>Leistungen</h1>
 </section>
-<section class="content-section service-guide" id="zusammenarbeit" aria-label="Leistungen und Anfrageunterlagen">
+<section class="content-section service-guide" id="zusammenarbeit" aria-label="Leistungsbereiche">
   {% for service in serviceDetails %}
   <article>
-    <a class="service-visual" href="/leistungen/{{ service.id }}/" aria-label="{{ service.title }}" tabindex="-1">
-      <img src="/public/images/services/{{ service.image }}" width="960" height="540" alt="{{ service.imageAlt }}" loading="lazy">
+    <a class="service-link" href="/leistungen/{{ service.id }}/" aria-labelledby="name-{{ service.id }}">
+      <div class="service-visual">
+        <img src="/public/images/services/{{ service.image }}" width="960" height="540" alt="{{ service.imageAlt }}"{% if loop.index > 2 %} loading="lazy"{% endif %}>
+      </div>
+      <h2 id="name-{{ service.id }}">{{ service.title }} <span aria-hidden="true">↗</span></h2>
     </a>
-    <div>
-      <p class="eyebrow">0{{ loop.index }} / Leistung</p>
-      <h2><a href="/leistungen/{{ service.id }}/">{{ service.title }} <span aria-hidden="true">↗</span></a></h2>
-      <p>{{ service.summary }}</p>
-    </div>
-    <details>
-      <summary>Angaben für Ihre Anfrage<span class="guide-context"> · {{ service.title }}</span></summary>
-      <ul>{% for input in service.inputs %}<li>{{ input }}</li>{% endfor %}</ul>
-    </details>
+    <p>{{ service.summary }}</p>
+    <a class="service-checklist" href="/leistungen/{{ service.id }}/#einstieg">{{ service.request }} <span aria-hidden="true">→</span></a>
   </article>
   {% endfor %}
   <a class="service-credit" href="/impressum/#bildnachweise">Beispielbilder und Quellen</a>
-</section>
-<section class="content-section contact-band">
-  <h2>Ihre Aufgabe umfasst mehrere Bereiche?</h2>
-  <p>Schildern Sie uns den heutigen Ablauf und was sich ändern soll. Gemeinsam legen wir fest, welche Arbeiten wir übernehmen und wo wir mit Ihrem Team zusammenarbeiten.</p>
-  <a class="btn-quote" href="/kontakt/">Projekt besprechen ↗</a>
 </section>

@@ -46,14 +46,14 @@
     </script>
     <link rel="stylesheet" href="/public/style.css">
     <link rel="stylesheet" href="/public/refinement.css?v=four-services">
-    <link rel="stylesheet" href="/public/experience.css?v=rack-flow">
-    {% if page.url == "/" or page.url == "/entwicklung/" %}<script type="module" src="/public/experience.js?v=rack-flow"></script>{% endif %}
-    <link rel="stylesheet" href="/public/pages-modern.css?v=service-photos">
-    <link rel="stylesheet" href="/public/layout-modern.css">
-    <link rel="stylesheet" href="/public/motion.css">
-    {% if page.url == "/" or page.url == "/entwicklung/" %}<link rel="stylesheet" href="/public/showcase.css">{% endif %}
-    {% if page.url == '/kontakt/' %}<link rel="stylesheet" href="/public/contact.css">{% endif %}
-    <script src="/public/motion.js" defer></script>
+    <link rel="stylesheet" href="/public/experience.css?v=r15">
+    {% if page.url == "/" or page.url == "/entwicklung/" %}<script type="module" src="/public/experience.js?v=r15"></script>{% endif %}
+    <link rel="stylesheet" href="/public/pages-modern.css?v=r15">
+    <link rel="stylesheet" href="/public/layout-modern.css?v=r15">
+    <link rel="stylesheet" href="/public/motion.css?v=r15">
+    {% if page.url == "/" or page.url == "/entwicklung/" %}<link rel="stylesheet" href="/public/showcase.css?v=r15">{% endif %}
+    {% if page.url == '/kontakt/' %}<link rel="stylesheet" href="/public/contact.css?v=r15">{% endif %}
+    <script src="/public/motion.js?v=r15" defer></script>
     <!-- Favicon -->
     <link rel="icon" type="image/png" sizes="48x48" href="/public/images/fav_ico.png">
     <link rel="shortcut icon" href="/public/images/fav_ico.png">
@@ -64,7 +64,7 @@
 <a class="skip-link" href="#main-content">Zum Inhalt springen</a>
 
     <header class="site-dock">
-      <a class="dock-brand" href="/" aria-label="AUGÉ Manufacturing – Start">
+      <a class="dock-brand" href="/" aria-label="AUGÉ Manufacturing – Startseite"{% if page.url == '/' %} aria-current="page"{% endif %}>
         <svg class="dock-logo" viewBox="0 0 541 267" width="541" height="267" aria-hidden="true" focusable="false">
           <defs>
             <filter id="dock-logo-colors" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
@@ -83,40 +83,66 @@
       <nav class="dock-nav" aria-label="Hauptnavigation">
         <button class="dock-toggle" type="button" aria-expanded="false" aria-controls="navLinks"><span>Menü</span><span class="menu-lines" aria-hidden="true"></span></button>
         <div class="dock-links" id="navLinks">
-          <a href="/"{% if page.url == '/' %} aria-current="page"{% endif %}>Start</a>
-          <a href="/ueber-uns/"{% if page.url == '/ueber-uns/' %} aria-current="page"{% endif %}>Über uns</a>
-          <a href="/leistungen/"{% if page.url == '/leistungen/' %} aria-current="page"{% endif %}>Leistungen</a>
+          <a href="/leistungen/"{% if page.url == '/leistungen/' %} aria-current="page"{% elif page.url and '/leistungen/' in page.url %} aria-current="location"{% endif %}>Leistungen</a>
+          <a href="/entwicklung/"{% if page.url == '/entwicklung/' %} aria-current="page"{% endif %}>Anlagen in 3D</a>
           <a href="/maschinenpark/"{% if page.url == '/maschinenpark/' %} aria-current="page"{% endif %}>Maschinenpark</a>
+          <a href="/ueber-uns/"{% if page.url == '/ueber-uns/' %} aria-current="page"{% endif %}>Über uns</a>
           <a class="dock-contact" href="/kontakt/"{% if page.url == '/kontakt/' %} aria-current="page"{% endif %}>Kontakt <span aria-hidden="true">↗</span></a>
         </div>
       </nav>
     </header>
 
-    <main id="main-content">
+    <main id="main-content" tabindex="-1">
         {{ content | safe }}
     </main>
 
     <footer class="site-outro">
-      <div class="outro-top"><span class="eyebrow">AUGÉ Manufacturing / Riedering</span><a class="outro-top-link" href="#main-content">Zurück nach oben <span aria-hidden="true">↑</span></a></div>
-      {% if page.url != '/kontakt/' and page.url != '/success/' %}
-      <a class="outro-invitation" href="/kontakt/"><span>Was möchten<br>Sie bewegen?</span><span class="outro-arrow" aria-hidden="true">↗</span></a>
-      <div class="outro-contact"><p>Ihre technische Aufgabe.<br>Unser nächstes Gespräch.</p><div><a href="mailto:{{ company.contact.email }}">{{ company.contact.email }}</a><a href="tel:{{ company.contact.phone }}">{{ company.phone }}</a></div></div>
-      {% elif page.url == '/success/' %}
-      <div class="outro-contact"><p>Sie möchten noch etwas ergänzen?</p><div><a href="mailto:{{ company.contact.email }}">{{ company.contact.email }}</a><a href="tel:{{ company.contact.phone }}">{{ company.phone }}</a></div></div>
-      {% endif %}
-      <div class="outro-bottom"><span>© 2026 AUGÉ Manufacturing GmbH</span><span>{{ company.contact.address }}</span><div><a href="/impressum/">Impressum</a><a href="/datenschutz/">Datenschutz</a></div></div>
-      <div class="outro-wordmark" aria-hidden="true"><img src="/public/auge_manufacturing_logo.png" alt="" width="541" height="267" loading="lazy"></div>
+      <address class="outro-contact">
+        <svg class="outro-wordmark" aria-hidden="true" focusable="false" viewBox="0 0 541 267" width="158" height="78">
+          <image href="/public/auge_manufacturing_logo.png" width="541" height="267" filter="url(#dock-logo-colors)"/>
+        </svg>
+        <div><strong>{{ company.name }}</strong><br>{{ company.contact.address }}</div>
+        <a href="mailto:{{ company.contact.email }}">{{ company.contact.email }}</a>
+        <a href="tel:{{ company.contact.phone }}">{{ company.phone }}</a>
+      </address>
+      <div class="outro-bottom">
+        <a href="/impressum/"{% if page.url == '/impressum/' %} aria-current="page"{% endif %}>Impressum</a>
+        <a href="/datenschutz/"{% if page.url == '/datenschutz/' %} aria-current="page"{% endif %}>Datenschutz</a>
+        <a class="outro-top-link" href="#main-content">Zurück nach oben <span aria-hidden="true">↑</span></a>
+      </div>
     </footer>
     <script>
       (() => {
-        const toggle = document.querySelector('.dock-toggle');
+        const nav = document.querySelector('.dock-nav');
+        const toggle = nav.querySelector('.dock-toggle');
         const links = document.querySelector('.dock-links');
-        const close = () => { toggle.setAttribute('aria-expanded', 'false'); links.classList.remove('is-open'); };
-        toggle.addEventListener('click', () => { const open = toggle.getAttribute('aria-expanded') !== 'true'; toggle.setAttribute('aria-expanded', String(open)); links.classList.toggle('is-open', open); });
-        links.addEventListener('click', event => { if (event.target.closest('a')) close(); });
-        document.addEventListener('keydown', event => { if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') { close(); toggle.focus(); } });
-        document.addEventListener('click', event => { if (!event.target.closest('.site-dock')) close(); });
-        window.matchMedia('(min-width: 901px)').addEventListener('change', close);
+        const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
+        const setOpen = open => {
+          toggle.setAttribute('aria-expanded', String(open));
+          links.classList.toggle('is-open', open);
+          if (open) links.scrollTop = 0;
+        };
+        toggle.addEventListener('click', () => setOpen(!isOpen()));
+        links.addEventListener('click', event => {
+          if (isOpen() && event.target.closest('a')) setOpen(false);
+        });
+        document.addEventListener('keydown', event => {
+          if (event.key === 'Escape' && isOpen()) {
+            setOpen(false);
+            toggle.focus();
+          }
+        });
+        const closeOutside = event => {
+          if (isOpen() && !nav.contains(event.target)) setOpen(false);
+        };
+        document.addEventListener('focusin', closeOutside);
+        document.addEventListener('click', closeOutside);
+        window.matchMedia('(max-width: 900px)').addEventListener('change', event => {
+          const active = document.activeElement;
+          setOpen(false);
+          if (event.matches && links.contains(active)) toggle.focus();
+          if (!event.matches && active === toggle) links.querySelector('a').focus();
+        });
       })();
     </script>
 </body>

@@ -1,0 +1,29 @@
+<svg viewBox="-256 -256 512 512" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#9cd0df" stroke-opacity=".38">
+  <defs>
+    <g id="bore">
+      <circle cy="-142" r="13"/><circle cy="-142" r="20"/>
+      <path d="M0-171v58m-28-29h56" stroke-dasharray="14 3 2 3"/>
+    </g>
+    <g id="marks">
+      <path d="M0-224v18M17.3-219l-.7 9M34.4-217l-1.4 9M51.4-214l-2 9M68-209l-2.8 9"/>
+    </g>
+    <g id="quadrant">
+      <use href="#bore"/><use href="#bore" transform="rotate(45)"/>
+      <use href="#marks"/><use href="#marks" transform="rotate(22.5)"/>
+      <use href="#marks" transform="rotate(45)"/><use href="#marks" transform="rotate(67.5)"/>
+      <path d="M-166-84A186 186 0 0 1-84-166L-51-166L-32-186H32L51-166H84"/>
+      <path d="M-92-59a109 109 0 0 1 32-32l-7-10a121 121 0 0 0-35 35z"/>
+    </g>
+  </defs>
+  <g stroke-width="1.4">
+    <use href="#quadrant"/><use href="#quadrant" transform="rotate(90)"/>
+    <use href="#quadrant" transform="rotate(180)"/><use href="#quadrant" transform="rotate(270)"/>
+    <circle r="193"/><circle r="86"/><circle r="71"/>
+    <path d="M-11-55a56 56 0 1 0 22 0v-8h-22z"/>
+  </g>
+  <circle r="142" stroke-dasharray="20 4 2 4"/>
+  <circle r="205" stroke-dasharray="2 5"/>
+  <path d="M-246 0h492M0-246v492M-158-158l316 316M158-158l-316 316" stroke-dasharray="32 5 3 5"/>
+  <path d="M84-219A235 235 0 0 1 233 31" stroke="#ff7774" stroke-width="2" stroke-opacity=".55"/>
+  <circle cx="233" cy="31" r="4" fill="#ff7774" stroke="none"/>
+</svg>

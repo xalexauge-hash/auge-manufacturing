@@ -131,7 +131,7 @@ test('deployment transports the machine on skids and references empty carriers b
   assert.deepEqual(snapshot(),delivered);
 });
 
-test('manual cover and gasket move from their bins into a finished assembly without jumps', () => {
+test('manual assembly preserves contact, smooth elbows and planted feet through both side steps', () => {
   const scene=createDose(createMaterials());
   const operator=scene.group.getObjectByName('gasket operator');
   const cover=scene.group.getObjectByName('manual cover');
@@ -140,35 +140,56 @@ test('manual cover and gasket move from their bins into a finished assembly with
   const foam=scene.group.getObjectByName('Behälter Dichtungen');
   const output=scene.group.getObjectByName('Behälter Fertigteil');
   const box=new Box3();
+  const limbs=['left','right'].map(side=>({
+    foot:operator.getObjectByName(side+' foot'),
+    glove:operator.getObjectByName(side+' glove'),
+    shoulder:operator.getObjectByName(side+' shoulder'),
+    elbow:operator.getObjectByName(side+' elbow'),
+    steps:0
+  }));
   let prevCover,prevGasket;
-  for(let n=0;n<=1000;n++){
-    scene.update({mode:'development',stage:0,stageProgress:n/1000});
+  for(let n=0;n<=10000;n++){
+    const p=n/10000;
+    scene.update({mode:'development',stage:0,stageProgress:p});
     operator.updateMatrixWorld(true);
     gasket.updateWorldMatrix(true,false);
     const ring=box.setFromObject(gasket).clone();
-    const coverHeld=n>=100&&n<=300||n>=800&&n<=960;
-    const gasketHeld=n>=450&&n<=710;
+    const coverHeld=p>=.1&&p<=.3||p>=.8&&p<=.96;
+    const gasketHeld=p>=.45&&p<=.71;
     assert.ok(ring.min.y>=.913-1e-6);
-    if(n>=160&&n<=250||n>=840&&n<=910)assert.ok(cover.position.y>1.0);
-    if(n>=500&&n<=570)assert.ok(ring.min.y>1.0);
+    if(p>=.16&&p<=.25||p>=.84&&p<=.91)assert.ok(cover.position.y>1.0);
+    if(p>=.50&&p<=.57)assert.ok(ring.min.y>1.0);
     if(n===0){
       assert.equal(cover.position.x,input.position.x);
       assert.equal(gasket.position.z,foam.position.z);
     }else{
-      assert.ok(cover.position.distanceTo(prevCover)<.011);
-      assert.ok(gasket.position.distanceTo(prevGasket)<.011);
+      assert.ok(cover.position.distanceTo(prevCover)<.0011);
+      assert.ok(gasket.position.distanceTo(prevGasket)<.0011);
     }
-    if(n>=630)assert.deepEqual(gasket.position.toArray(),cover.position.toArray());
-    if(n===1000){
+    if(p>=.63)assert.deepEqual(gasket.position.toArray(),cover.position.toArray());
+    if(p===1){
       assert.equal(cover.position.x,output.position.x);
       assert.equal(cover.position.y,output.position.y+.011);
     }
     prevCover=cover.position.clone();
     prevGasket=gasket.position.clone();
-    for(const side of ['left','right']){
-      const glove=operator.getObjectByName(side+' glove');
-      const elbow=operator.getObjectByName(side+' elbow').position;
-      const shoulder=operator.getObjectByName(side+' shoulder').position;
+    let grounded=0;
+    for(const limb of limbs){
+      const {glove,foot}=limb,elbow=limb.elbow.position,shoulder=limb.shoulder.position;
+      const elbowWorld=limb.elbow.getWorldPosition(new Vector3());
+      if(limb.lastElbow)assert.ok(elbowWorld.distanceTo(limb.lastElbow)<.005,'elbow jump at '+p);
+      limb.lastElbow=elbowWorld;
+      const sole=foot.getWorldPosition(new Vector3());
+      const bottom=box.setFromObject(foot).min.y;
+      assert.ok(bottom>=-1e-8);
+      if(bottom<1e-8){
+        grounded++;
+        if(limb.anchor)assert.ok(sole.distanceTo(limb.anchor)<1e-6,'foot slipped at '+p);
+        else limb.anchor=sole;
+      }else if(limb.anchor){
+        limb.steps++;
+        limb.anchor=null;
+      }
       const reach=shoulder.distanceTo(glove.position);
       assert.ok(reach<.677);
       assert.ok(elbow.y<shoulder.y&&elbow.y-.056>.913);
@@ -188,5 +209,7 @@ test('manual cover and gasket move from their bins into a finished assembly with
         assert.ok(Math.abs(glove.position.z+operator.position.z-held.position.z)<1e-6);
       }
     }
+    assert.ok(grounded>=1,'both feet off floor at '+p);
   }
+  assert.deepEqual(limbs.map(l=>l.steps),[4,4]);
 });

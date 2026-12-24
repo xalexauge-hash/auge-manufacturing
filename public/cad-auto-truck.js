@@ -2,17 +2,22 @@ import {pickupOffset,HANDOFFS as handoffs} from './cad-timeline.js';
 import {Group} from './vendor/three.module.js';
 import {box,chamferBox,pallet} from './cad-components.js';
 import {mount,V,ramp,rod} from './cad-cart.js';
+import {planFeet,localFeet} from './cad-steps.js';
 import {createPalletTruck} from './cad-pallet-truck.js';
 
 // The operator's hip is the pivot. Walking around the tiller leaves the
 // truck stationary and keeps both hands in local technician coordinates.
-function operator({driver,pose},x,z,yaw,distance,grip,load,squat,lateral){
+function operator({driver,pose},x,z,yaw,distance,grip,load,squat,steps){
   driver.rotation.y=yaw;
   driver.position.set(x+.41*Math.sin(yaw),0,z+.41*Math.cos(yaw));
   const hands=[-1,1].map(s=>V(s*.252,.697,-.29+s*.12*Math.sin(distance*Math.PI*2/.72))
     .lerp(V(s*.181,1.046,.046),grip)
     .lerp(V(s*.285,load.y,load.z),load.blend));
-  pose(...hands,V(0,1.25-.41*load.blend,.75),0,[0,0],distance,false,squat,lateral);
+  // The truck and its driver translate in the same inbound aisle frame.
+  const origin=driver.position.clone().add(driver.parent.position);
+  const feet=localFeet(steps,origin,yaw);
+  for(const foot of feet)foot.kneeWidth=.15+1.9*ramp(squat,0,.30);
+  pose(...hands,V(0,1.25-.41*load.blend,.75),0,[0,0],distance,false,squat,undefined,feet);
 }
 // The dispatch truck has a standing platform. The operator stays on it
 // for the fast return trip and the emergency-stop controls remain reachable.
@@ -49,113 +54,65 @@ function travel(t,a,b){
   return (u-d/2)/(1-d);
 }
 
-const truckX=t=>dock-4.24*(1-travel(t,0,2.52)+travel(t,28.64,31));
+const truckX=t=>dock-4.24*(1-travel(t,0,2.52)+travel(t,30.5,33.5));
 const half=Math.PI/2;
-const belt=dock-destination;
+// Stand clear of the lower conveyor side rail and the cable channel.
+const belt=dock-destination,standOff=.776;
+// The rear stacks have a longer lateral carry. Start the second lift
+// earlier and use the full available travel time before each handoff.
+const carries=[[5.62,7.13,6,0],[10.98,13.13,8,0],[17.40,19.15,7,0],[23.62,25.13,6,1]];
+const picks=[4.98,10.34,16.98,22.98];
+function stackMotion(t,i){
+  const [a,b]=carries[i],pick=picks[i],end=handoffs[i];
+  const across=travel(t,a,b),lift=ramp(t,pick,a),lower=ramp(t,b,end-.57);
+  const hold=ramp(t,pick-.38,pick)-ramp(t,end-.57,end-.31);
+  return {across,lift,lower,hold,y:.157+.695*lift-.192*lower};
+}
 // Walk through the free aisle between the pallet and the conveyor to
 // reach the rear pair. The operator never reaches through a nearer stack.
 const waypoints=[
-  [2.52,1.746,0,-half],[2.91,1.746,-.086,-Math.PI],
-  [3.42,1.734,-.886,-half],[4.62,-.30,-.886,0],[5.64,-.30,-.886,0],[7.13,belt,-.64,0],
-  [7.6,belt,-.64,0],[9.53,.30,-.886,0],[11.64,.30,-.886,0],[13.13,belt,-.64,0],
-  [13.56,belt,-.64,0],[14.12,-1.47,-.87,half],
-  [14.44,-1.075,-.886,0],[15.48,-1.075,.886,0],
-  [16.54,.30,.886,Math.PI],[17.64,.30,.886,Math.PI],[19.13,belt,.64,Math.PI],[19.59,belt,.64,Math.PI],
-  [21.37,-.30,.886,Math.PI],[23.64,-.30,.886,Math.PI],[25.13,belt,.64,Math.PI],[25.56,belt,.64,Math.PI],
-  [25.92,belt,.881,half],[27.74,1.746,.886,half],
-  [28.33,1.746,.06,-half],[28.64,1.746,0,-half]
+  [2.52,1.746,0,-half],[3.25,1.64,-.97,-2.57],
+  [4.13,.18,-.86,-.87],[4.60,-.30,-.886,0],[carries[0][0],-.30,-.886,0],[carries[0][1],belt,-standOff,0],
+  [7.69,belt,-standOff,0],[9.69,.30,-.886,0],[carries[1][0],.30,-.886,0],[carries[1][1],belt,-standOff,0],
+  [13.69,belt,-standOff,0],[14.57,-1.13,-.88,1.23],
+  [15.46,-1.07,.84,.45],
+  [16.54,.30,.886,Math.PI],[carries[2][0],.30,.886,Math.PI],[carries[2][1],belt,standOff,Math.PI],[19.69,belt,standOff,Math.PI],
+  [21.69,-.30,.886,Math.PI],[carries[3][0],-.30,.886,Math.PI],[carries[3][1],belt,standOff,Math.PI],[25.69,belt,standOff,Math.PI],
+  [26.29,belt,.886,half],[28.69,1.746,.886,half],
+  [29.27,1.746,.53,Math.PI],[29.80,1.746,0,3*half]
 ];
 function route(t){
   const inboundX=truckX(t);
-  const i=handoffs.reduce((n,end,j)=>t>=end-4?j:n,0);
-  const u=t-handoffs[i],[sx,sz]=slots[i],side=Math.sign(sz);
-  const across=travel(u,-2.36,-.87);
-  const lift=ramp(u,-3.02,-2.36),lower=ramp(u,-.87,-.57);
-  const release=ramp(t,2.52,2.80)-ramp(t,28.34,28.64);
-  const hold=ramp(u,-3.4,-3.02)-ramp(u,-.57,-.31);
-  const liftY=.157+.695*lift-.192*lower;
+  const i=picks.reduce((n,pick,j)=>t>=pick-.38?j:n,0);
+  const {across,lift,lower,hold,y}=stackMotion(t,i);
+  const release=ramp(t,2.52,2.80)-ramp(t,29.8,30.1);
   let walkX=1.746,walkZ=0,yaw=-half;
-  if(u>=-3.36&&u<=-.44){
-    walkX=-sx+(belt+sx)*across;
-    walkZ=-side*(.886-.246*across);
-    yaw=i<2?0:Math.PI;
-  }else{
-    for(let k=1;k<waypoints.length;k++){
-      const [a,x,z,alpha]=waypoints[k-1],[b,x1,z1,beta]=waypoints[k];
-      const f=travel(t,a,b);
-      walkX=x+(x1-x)*f;walkZ=z+(z1-z)*f;
-      yaw=alpha+(beta-alpha)*ramp(t,a,b);
-      if(t<=b)break;
-    }
+  for(let k=1;k<waypoints.length;k++){
+    const [a,x,z,alpha]=waypoints[k-1],[b,x1,z1,beta]=waypoints[k];
+    const f=travel(t,a,b);
+    walkX=x+(x1-x)*f;walkZ=z+(z1-z)*f;
+    yaw=alpha+(beta-alpha)*ramp(t,a,b);
+    if(t<=b)break;
   }
-  const squat=hold*(.414*(1-lift)+.079*lower);
+  // Soften the knees in turns and on the widest sidestep.
+  const bend=(a,b,h)=>h*ramp(t,a,a+.18)*(1-ramp(t,b-.18,b));
+  const squat=hold*(.414*(1-lift)+.15*lower)
+    +bend(2.52,4.60,.05)+bend(13.69,16.54,.065)+bend(carries[2][0],carries[2][1],.038)
+    +bend(19.69,20.36,.018);
   const distance=dock-inboundX+walkX+walkZ;
-  const lateral=side*walkX;
-  return {walkX,walkZ,yaw,distance,release,lateral,hip:V(walkX-inboundX,0,walkZ),
-    hold,squat,load:{blend:hold,y:liftY+.117,z:.169+.042*across}};
+
+  // Match the stack in the operator frame, 25 mm short of its centre.
+  const reach=Math.abs(walkZ)-.41-Math.abs(slots[i][1])*(1-across)-.025;
+  return {walkX,walkZ,yaw,distance,release,squat,load:{blend:hold,y:y+.117,z:reach}};
 }
 
-// Lay out alternating footprints in aisle coordinates. Each support foot
-// stays fixed as the hips move over it. At a stop, both feet finish planted.
-// Keyed steps also make a seek or backward scrub identical to playback.
-function plantedLegs(driver){
-  const paths=[
-    [0,2.52,15],[2.52,2.91,3],[2.91,3.42,5],[3.42,4.62,10],
-    [5.64,7.13,10],[7.60,9.53,14],[11.64,13.13,14],
-    [13.56,14.12,5],[14.12,14.44,4],[14.44,15.48,6],[15.48,16.54,10],
-    [17.64,19.13,14],[19.59,21.37,10],[23.64,25.13,10],
-    [25.56,25.92,3],[25.92,27.74,12],[27.74,28.33,6],[28.33,28.64,3],
-    [28.64,31,15]
-  ];
-  const up=V(0,1,0),torso=driver.children[0];
-  // The technician rig emits each shoe followed by thigh, shin and knee.
-  const legs=driver.children.filter(o=>o.isGroup&&o.children.length===2).map((foot,i)=>{
-    const s=i?1:-1;
-    foot.name='Magazin Schuh '+i;
-    const index=driver.children.indexOf(foot);
-    const [thigh,shin,knee]=driver.children.slice(index+1,index+4);
-    function print(t){
-      const {hip,yaw}=route(t);
-      const width=.169+.044*Math.abs(Math.cos(yaw));
-      const position=hip.add(V(s*width,0,-.025).applyAxisAngle(up,yaw));
-      return {position,yaw};
-    }
-    const steps=[];
-    for(const [a,b,n] of paths){
-      const period=(b-a)/n;
-      const lead=[9.53,19.13,25.13,3.42,28.33].includes(b)?1:0;
-      for(let j=i===lead?0:1;j<n;j+=2){
-        const start=a+j*period,end=start+period;
-        const from=print(j<2?a:start-period*.5),to=print(j>=n-2?b:end+period*.5);
-        steps.push({start,end,from,to});
-      }
-    }
-    return {s,foot,thigh,shin,knee,steps};
-  });
-  function bone(mesh,from,to){
-    const axis=to.clone().sub(from);
-    mesh.position.copy(from).lerp(to,.5);
-    mesh.scale.y=axis.length();
-    mesh.quaternion.setFromUnitVectors(up,axis.normalize());
-  }
-  return (t,yaw)=>{
-    const origin=driver.position.clone().add(driver.parent.position);
-    for(const {s,foot,thigh,shin,knee,steps} of legs){
-      const step=steps.find(k=>t<k.end)??steps.at(-1);
-      const k=ramp(t,step.start,step.end);
-      foot.position.copy(step.from.position).lerp(step.to.position,k).sub(origin).applyAxisAngle(up,-yaw);
-      foot.position.y=.056*Math.sin(k*Math.PI);
-      foot.rotation.y=step.from.yaw+(step.to.yaw-step.from.yaw)*k-yaw;
-      const hip=torso.position.clone().add(V(s*.097,0,0));
-      const ankle=foot.position.clone().add(V(0,.091,0)),axis=ankle.clone().sub(hip);
-      const d=axis.length(),along=(.42**2-.421**2+d*d)/(2*d);
-      axis.normalize();
-      const pole=V(s*(.15+1.9*ramp(.858-torso.position.y,0,.30)),0,1);
-      pole.addScaledVector(axis,-pole.dot(axis)).normalize();
-      knee.position.copy(hip).addScaledVector(axis,along).addScaledVector(pole,Math.sqrt(Math.max(0,.42**2-along**2)));
-      bone(thigh,hip,knee.position);bone(shin,knee.position,ankle);
-    }
-  };
+// Stacks are carried sideways. Use the same hip path for the gait and the
+// upper body. Space the turning steps across the whole return to the tiller.
+function footprint(t){
+  const {walkX,walkZ,yaw}=route(t);
+  const wide=.033*(ramp(t,16.22,16.54)-ramp(t,carries[2][1],19.69));
+  return {x:walkX-truckX(t),z:walkZ,yaw,
+    width:.135+.105*Math.abs(Math.cos(yaw))+wide,offset:-.025};
 }
 
 export function createAutoTruck(scene,m){
@@ -163,30 +120,36 @@ export function createAutoTruck(scene,m){
   inbound.rotation.y=Math.PI;
   outbound.rotation.y=-Math.PI/2;
   const delivery=createPalletTruck(inbound,m,{custom:true,unloadByHand:true});
-  const plant=plantedLegs(delivery.driver);
+  const steps=planFeet(footprint,[
+    [0,2.52,9],[2.52,4.60,8],
+    carries[0],[7.69,9.69,8,1],carries[1],
+    [13.69,16.54,11,1],
+    carries[2],[19.69,21.69,6],carries[3],
+    [25.69,29.80,16,0],[30.5,33.5,9]
+  ]);
+  for(const [i,name] of ['left foot','right foot'].entries()){
+    delivery.driver.getObjectByName(name).name='Magazin Schuh '+i;
+  }
   const collection=createPalletTruck(outbound,m,{custom:true,sideEntry:true});
   const rider=riderStation(collection,m);
   const skid=mount(inbound,pallet(m));
   return t=>{
     root.visible=t!==null;
     if(t===null)return null;
-    inbound.visible=t<=31;
+    inbound.visible=t<=33.5;
     outbound.visible=t>=65&&t<=81;
     const inboundX=truckX(t);
-    const platform=.08*(1-ramp(t,2.52,3.10)+ramp(t,28.18,28.64));
+    const platform=.08*(1-ramp(t,2.52,3.10)+ramp(t,30.1,30.5));
     skid.position.set(-inboundX,platform,0);
     delivery.move(-inboundX,platform+.0245);
 
-    const stacks=handoffs.map((end,i)=>{
-      const u=t-end,[sx,sz]=slots[i];
-      const across=travel(u,-2.36,-.87);
-      const raised=ramp(u,-3.02,-2.36),down=ramp(u,-.87,-.57);
+    const stacks=slots.map(([sx,sz],i)=>{
+      const {across,lift,y}=stackMotion(t,i);
       const x=inboundX+sx;
-      return [x+(destination-x)*across,.157+platform*(1-raised)+.695*raised-.192*down,sz*(1-across)];
+      return [x+(destination-x)*across,y+platform*(1-lift),sz*(1-across)];
     });
-    const {walkX,walkZ,yaw,distance,release,lateral,load,squat}=route(t);
-    operator(delivery,walkX,walkZ,yaw,distance,1-release,load,squat,lateral);
-    plant(t,yaw);
+    const {walkX,walkZ,yaw,distance,release,load,squat}=route(t);
+    operator(delivery,walkX,walkZ,yaw,distance,1-release,load,squat,steps(t));
 
     // One truck exits the dispatch aisle with the full pallet, exchanges
     // loads off camera, and returns with a fresh empty pallet.

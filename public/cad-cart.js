@@ -1,5 +1,6 @@
 import * as THREE from './vendor/three.module.js';
 import {box, chamferBox, housingPart} from './cad-components.js';
+import {planFeet,localFeet} from './cad-steps.js';
 
 export const V = (...p) => new THREE.Vector3(...p);
 const up = V(0,1,0);
@@ -109,6 +110,7 @@ export function technician(scene,m,porter=false,jacket=0x274658,upright=false) {
   oval(head,m.dark,0,.043,0,.11,.011,.115);
   const limbs=[-1,1].map(s=>{
     const foot=mount(scene,new THREE.Group());
+    foot.name=s<0?'left foot':'right foot';
     oval(foot,m.rubber,0,.056,.038,.071,.056,.145);
     box(foot,m.black,0,.023,.035,.134,.033,.247);
     const thigh=rod(scene,m.dark,up,V(),.083,.065), shin=rod(scene,m.dark,up,V(),.066,.054);
@@ -124,7 +126,7 @@ export function technician(scene,m,porter=false,jacket=0x274658,upright=false) {
     oval(glove,m.rubber,0,.006,0,.037,.042,.053);
     for(let i=0;i<4;i++)oval(glove,m.rubber,-s*.008,-.032,(i-1.5)*.019,.016,.036,.011);
     oval(glove,m.rubber,-s*.03,.005,.021,.017,.027,.02);
-    return (hand,walk,overhand,distance,continuous,lateral)=>{
+    function defaultStance(walk,distance,continuous,lateral){
       const stride=walk*4-(s>0?0:1);
       const step=ramp(stride,0,1)+ramp(stride,2,3);
       foot.position.set(.49*step+s*.136,.047*Math.abs(Math.sin(step*Math.PI)),-.44+s*.035);
@@ -148,8 +150,13 @@ export function technician(scene,m,porter=false,jacket=0x274658,upright=false) {
         foot.position.x=s*.178+.36*(.25-f+ramp(f,.5,1));
         if(f>.5)foot.position.y+=.056*Math.sin(Math.PI*(f-.5)*2);
       }
+    }
+    return (hand,walk,overhand,distance,continuous,lateral,stepPose)=>{
+      foot.rotation.y=stepPose?.yaw??0;
+      if(stepPose)foot.position.set(stepPose.x,stepPose.y,stepPose.z);
+      else defaultStance(walk,distance,continuous,lateral);
       const hip=torso.position.clone().add(V(s*.097,0,0)), ankle=foot.position.clone().add(V(0,.091,0));
-      const k=joint(hip,ankle,.42,.421,V(s*.15,0,1));
+      const k=joint(hip,ankle,.42,.421,V(s*(stepPose?.kneeWidth??.15),0,1));
       thigh(hip,k);shin(k,ankle);knee.position.copy(k);
       torso.updateMatrix();
       const shoulder=V(s*.19,.457,0).applyMatrix4(torso.matrix);
@@ -176,7 +183,7 @@ export function technician(scene,m,porter=false,jacket=0x274658,upright=false) {
       glove.position.copy(hand);
     };
   });
-  return (left,right,focus,walk=0,overhand=[0,0],distance,continuous=false,squat=0,lateral)=>{
+  return (left,right,focus,walk=0,overhand=[0,0],distance,continuous=false,squat=0,lateral,feet)=>{
     torso.position.set(.98*walk,(upright?.92:.858)-.018*Math.sin(walk*2*Math.PI)**2,-.41);
     torso.rotation.y=Math.atan2(focus.x-torso.position.x,.48)*.35;
     torso.rotation.x=(upright?.09:.25)+.17*ramp(1.25-focus.y,0,.4);
@@ -191,7 +198,8 @@ export function technician(scene,m,porter=false,jacket=0x274658,upright=false) {
     if(porter)torso.rotation.x=.115;
     head.rotation.x=porter?.095:.35;
     head.rotation.y=torso.rotation.y*.84;
-    limbs[0](left,walk,overhand[0],distance,continuous,lateral);limbs[1](right,walk,overhand[1],distance,continuous,lateral);
+    limbs[0](left,walk,overhand[0],distance,continuous,lateral,feet?.[0]);
+    limbs[1](right,walk,overhand[1],distance,continuous,lateral,feet?.[1]);
   };
 }
 
@@ -254,6 +262,15 @@ export function createCart(m,{telescopic=false}={}){
     trays.push(mount(lift,tray.group,0,y,0));
     parts.push(tray.parts);
   }
+  // Measure along the aisle from the dock. A reversing cart and a returning
+  // operator retrace exactly the same placements in reverse order.
+  const run=telescopic?6:2.88;
+  const turnEnd=.443,standOff=1.09;
+  const retreat=p=>.26*ramp(p,.045,.21)+3.55*ramp(p,turnEnd,1);
+  const facing=p=>Math.PI*(.5-ramp(p,.105,turnEnd));
+  const stance=(x,yaw)=>({x:x-standOff,z:0,yaw,width:.17,offset:0});
+  const pushing=planFeet(u=>stance(run*(ramp(u,0,1)-1),Math.PI/2),[[0,1,telescopic?12:8]]);
+  const leaving=planFeet(p=>stance(-retreat(p),facing(p)),[[.045,turnEnd,5],[turnEnd,1,7,1]]);
   function walk(distance=0,departure=0){
     let idx=0;
     for(const side of [-1,1])for(const x of [-.342,.342]){
@@ -264,18 +281,23 @@ export function createCart(m,{telescopic=false}={}){
     // Detach both hands, step back and turn about the hips, not the wrists.
     // Only the cart translation drives the wheels. A returning worker retraces
     // the same path without moving the load.
-    const release=ramp(departure,0,.115);
-    const turn=ramp(departure,.115,.315);
-    const retreat=.29*ramp(departure,.045,.18)+4.8*ramp(departure,.255,1);
-    const yaw=Math.PI*(.5-turn);
+    const release=ramp(departure,0,.09);
+    const yaw=facing(departure),back=retreat(departure);
     worker.rotation.y=yaw;
-    worker.position.set(-.945-retreat+.41*Math.sin(yaw),0,.41*Math.cos(yaw));
+    worker.position.set(-standOff-back+.41*Math.sin(yaw),0,.41*Math.cos(yaw));
     worker.visible=departure<1;
-    const stride=distance+retreat;
+    const x=telescopic?distance:distance-run;
+    // Invert the cart's smoothstep position to recover the step clock.
+    const progress=.5+Math.sin(Math.asin(THREE.MathUtils.clamp(1+2*x/run,-1,1))/3);
+    const pair=departure>0?leaving(departure):pushing(progress);
+    const feet=localFeet(pair,worker.position.clone().add(V(x,0,0)),yaw);
 
-    const hands=[-1,1].map(s=>V(s*.214,1.04,.046).lerp(
-      V(s*.254,.842,-.38+s*.145*Math.sin(stride*Math.PI*2/.72)),release));
-    pose(...hands,V(0,1.05,.74),0,[0,0],stride);
+    const swing=feet[0].z-feet[1].z;
+    const hands=[-1,1].map(s=>V(s*.214,1.034,standOff-.41-.49).lerp(
+      V(s*.254,.842,-.38+s*.235*swing),release));
+    // Lower the pelvis slightly on the long strides in mid-aisle.
+    const u=departure>0?Math.max(0,(departure-turnEnd)/(1-turnEnd)):telescopic?progress:0;
+    pose(...hands,V(0,1.05,.74),0,[0,0],undefined,false,.062*4*u*(1-u),undefined,feet);
   }
   walk();
   return {group,lift,worker,trays,parts,walk};

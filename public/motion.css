@@ -6,3 +6,12 @@
 @media(max-width:760px){.motion-reveal.motion-pending{translate:0 14px}.engineering-hero .system-map{translate:none;will-change:auto}}
 @media(prefers-reduced-motion:reduce){.motion-reveal,.motion-reveal.motion-pending,.motion-reveal.motion-visible{opacity:1;translate:none;transition:none!important}.motion-section{--section-line:1}.motion-section>.eyebrow::after{transition:none}.engineering-hero .system-map{translate:none;will-change:auto}.task-grid a b,.capabilities a h3{transition:none!important;translate:none!important}.reading-progress::before{will-change:auto}}
 @media print{.reading-progress{display:none}.motion-reveal.motion-pending{opacity:1;translate:none}.motion-section{--section-line:1}}
+.outro-wordmark{display:block;width:clamp(124px,12vw,174px);height:auto}
+@media(prefers-reduced-motion:no-preference){
+  .outro-top-link span,.team-link span:last-child,.team-faces img,.engineering-hero .actions span{transition:translate .3s ease}
+  .outro-top-link:is(:hover,:focus-visible) span{translate:0 -4px}
+  .team-link:is(:hover,:focus-visible) span:last-child{translate:5px 0}
+  .team-link:is(:hover,:focus-visible) .team-faces img:last-child{translate:4px 0}
+  .engineering-hero .actions a:is(:hover,:focus-visible) span{translate:0 4px}
+  .engineering-hero .system-map li a::before{transition:transform .32s ease}
+}

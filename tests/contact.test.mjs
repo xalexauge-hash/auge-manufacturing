@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 
-function contact(ok=false){
+function contact(ok=false,multiple=true){
   const nodes=new Map();
+  const fields=[];
   class Element {
     children=[];
     classList={toggle(){},remove(){}};
@@ -14,20 +15,37 @@ function contact(ok=false){
       if(!nodes.has(s))nodes.set(s,new Element());
       return nodes.get(s);
     }
-    querySelectorAll(){return Array.from({length:15},(_,i)=>Object.assign(new Element(),{name:'file'+(i+1)}));}
+    querySelectorAll(){return fields;}
     append(...items){this.children.push(...items);}
     replaceChildren(){this.children=[];}
     setAttribute(){}
     focus(){}
   }
   const document=new Element(),window=new Element(),requests=[],redirects=[];
+  for(let i=1;i<=15;i++){
+    const field=Object.assign(new Element(),{name:'file'+i});
+    if(multiple)field.multiple=false;
+    fields.push(field);
+  }
   document.createElement=()=>new Element();
   runInNewContext(readFileSync(new URL('../public/contact.js',import.meta.url),'utf8'),{
     window,location:{assign:url=>redirects.push(url)},document,FormData:class extends Map{append(k,v){this.set(k,v);}},fetch:async(url,{body})=>{requests.push(body);return {ok};}
   });
   const drop=files=>nodes.get('#dropZone').drop({preventDefault(){},dataTransfer:{files}});
-  return {nodes,drop,requests,window,redirects};
+  return {nodes,drop,requests,window,redirects,fields};
 }
+
+test('only replace the native attachment fields when multiple selection works',()=>{
+  const basic=contact(false,false);
+  assert.equal(basic.nodes.get('#contactForm').submit,undefined);
+  assert.ok(basic.fields.every(field=>!field.hidden));
+  assert.ok(!basic.nodes.get('#moreFiles')?.hidden);
+  const enhanced=contact();
+  assert.equal(enhanced.fields[0].multiple,true);
+  assert.equal(enhanced.fields[0].hidden,true);
+  assert.equal(enhanced.nodes.get('#moreFiles').hidden,true);
+  assert.equal(enhanced.nodes.get('#dropZone').hidden,false);
+});
 
 test('removing the final oversized attachment restores submit and clears the error',()=>{
   const {nodes,drop}=contact();

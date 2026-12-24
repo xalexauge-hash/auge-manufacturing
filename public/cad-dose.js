@@ -1,6 +1,7 @@
 import * as THREE from './vendor/three.module.js';
 import {box, cabinet, chamferBox, conveyor, extrusion, fastener} from './cad-components.js';
 import {mount, ramp, rod, solid, technician, track, V} from './cad-cart.js';
+import {planFeet, localFeet} from './cad-steps.js';
 import {fixturePlate} from './cad-machined.js';
 
 const pitch = .62;
@@ -38,10 +39,10 @@ export const doseInfo = {
   ],
   cycle: names.map((name, i) => [name, cycleCopy[i], starts[i]]),
   parts: {
-    gripper: ['Mischkopf und Düse', 'Der Mischkopf führt beide Komponenten zusammen. Die Düse legt die Raupe in der Nut ab.', 'Wie bleibt der Abstand zur Deckelnut konstant?'],
-    fixture: ['Werkstückaufnahme', 'Die Aufnahme zentriert den Deckel. Die Verriegelung hält den Träger beim Dosieren fest.', 'Wie wird die Lage des Deckels wiederholbar?'],
-    sensor: ['Trägerabfrage', 'Der Sensor meldet einen eingelaufenen Träger an die Steuerung.', 'Wann darf der Mischkopf zur Nut fahren?'],
-    software: ['CNC-Steuerung', 'Deckelreferenz, Konturbahn und Materialfreigabe sind im Ablauf verknüpft.', 'Wie wird die Dosierung im Trockenlauf gesperrt?']
+    gripper: ['Mischkopf und Düse', 'Der Mischkopf führt beide Komponenten zusammen. Die Düse legt die Raupe in der Nut ab.'],
+    fixture: ['Werkstückaufnahme', 'Die Aufnahme zentriert den Deckel. Die Verriegelung hält den Träger beim Dosieren fest.'],
+    sensor: ['Trägerabfrage', 'Der Sensor meldet einen eingelaufenen Träger an die Steuerung.'],
+    software: ['CNC-Steuerung', 'Deckelreferenz, Konturbahn und Materialfreigabe sind im Ablauf verknüpft.']
   },
   partNames: ['01 Mischkopf', '02 Aufnahme', '03 Sensor', '04 Steuerung'],
   done: ['Charge vollständig', 'Vier Deckel mit geschlossener Dichtungsraupe liegen waagerecht im Auslauf.']
@@ -417,6 +418,11 @@ function makeManual(g,m,poly) {
   const operator=mount(g,new THREE.Group(),0,0,-.16);
   operator.name='gasket operator';
   const pose=technician(operator,m,false,0x345768,true);
+  const operatorX=p=>.36*(ramp(p,.83,.92)-(1-ramp(p,.15,.26)));
+  // Four short steps to the right for each transfer. Keep the stance foot
+  // in the floor frame and the elbow guidance independent of lateral travel.
+  const feetAt=planFeet(p=>({x:operatorX(p),z:operator.position.z-.41,width:.15}),
+    [[.15,.26,4,1],[.83,.92,4,1]]);
   const raise=at=>at.clone().add(V(0,.104,0));
   const coverPath=[
     [0,raw],[.10,raw],[.16,raise(raw)],[.25,raise(work)],[.30,work],
@@ -442,11 +448,12 @@ function makeManual(g,m,poly) {
   return p=>{
     piece.group.position.copy(track(p,coverPath));
     piece.bead.position.copy(p>=.63?piece.group.position:track(p,foamPath));
-    operator.position.x=.36*(ramp(p,.83,.92)-(1-ramp(p,.15,.26)));
+    operator.position.x=operatorX(p);
     const wrist=track(p,handPath).sub(operator.position);
     const spread=.201-.021*(ramp(p,.34,.40)-ramp(p,.75,.77));
     const hands=[-1,1].map(side=>wrist.clone().add(V(side*spread,0,0)));
-    pose(...hands,wrist.clone().add(V(0,-.068,0)),0,[.1,.1],undefined,false,0,operator.position.x);
+    pose(...hands,wrist.clone().add(V(0,-.068,0)),0,[.1,.1],undefined,false,0,undefined,
+      localFeet(feetAt(p),operator.position));
     return p<.30?'Rohdeckel aus dem Behälter auf den Arbeitsplatz setzen':
       p<.50?'Schaumdichtung aus dem Vorratsbehälter aufnehmen':
       p<.63?'Schaumdichtung in die umlaufende Deckelnut einsetzen':

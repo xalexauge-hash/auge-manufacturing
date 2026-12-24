@@ -7,22 +7,41 @@
   const root = document.querySelector('.machine-lab');
   root.querySelector('.machine-explorer').hidden = false;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let machine = 'karina', selected = 'workspace', yaw = -28, targetYaw = -28, door = 0, targetDoor = 0, frame = 0;
+  let machine = 'karina', yaw = -28, targetYaw = -28, door = 0, targetDoor = 0, frame = 0;
   let width = 700, height = 500, scale = 1, faces = [];
   const features = {
-    workspace: ['01 / Arbeitsraum', 'Platz für Ihre Aufgabe.', '1.000 × 500 × 600 mm', 'Der Arbeitsbereich bildet den Rahmen für die Bearbeitung. Bauteilgeometrie, Aufspannung und Werkzeug bestimmen gemeinsam, was sich umsetzen lässt.'],
-    spindle: ['02 / Spindel', 'Leistung am Werkzeug.', '8.000 U/min · 20 kW', 'Die Spindel treibt das Werkzeug an. Drehzahl, Werkzeug und Schnittwerte werden auf Material und Bearbeitungsaufgabe abgestimmt.'],
-    tools: ['03 / Werkzeugmagazin', 'Für mehrere Arbeitsschritte.', '', 'Das Werkzeugmagazin hält Werkzeuge für unterschiedliche Bearbeitungen bereit. Die konkrete Belegung richtet sich nach dem Bauteil und der gewählten Strategie.'],
-    coolant: ['04 / Kühlmittel', 'Direkt zur Bearbeitung.', '20 bar · innere Kühlmittelzufuhr', 'Die innere Kühlmittelzufuhr führt Kühlschmierstoff durch geeignete Werkzeuge an die Bearbeitungsstelle. Der Einsatz wird passend zu Werkzeug und Prozess geplant.']
+    workspace: 'Spannmittel und Werkzeuglänge begrenzen die nutzbare Werkstückgröße.',
+    spindle: 'Drehzahl und Vorschub stimmen wir auf Werkzeug und Werkstoff ab.',
+    tools: 'Der Wechsler setzt das nächste Werkzeug aus dem Magazin in die Spindel ein.',
+    coolant: 'Die sichtbaren Düsen kühlen von außen. Bei innerer Zufuhr fließt Kühlschmierstoff durch das Werkzeug zur Schneide.'
   };
+  const caption = document.getElementById('machine-caption-name');
+  const modelName = document.getElementById('machine-model').textContent;
+  const title = document.getElementById('machine-feature-title');
+  const value = document.getElementById('machine-feature-value');
+  const status = document.getElementById('machine-feature-copy');
+  const instruction = status.textContent;
+  const details = root.querySelectorAll('[data-detail]');
+  const machines = root.querySelectorAll('[data-machine]');
+  let selected = null;
   function info(key) {
     selected = key;
-    const data = features[key].slice();
-    if (key === 'tools') { data[2] = machine === 'karina' ? 'Tellerwechsler · 22 Werkzeugplätze' : 'Revolverwechsler · 24 Werkzeugplätze'; }
-    ['number','title','value','copy'].forEach((id,i) => { document.getElementById(`machine-feature-${id}`).textContent = data[i]; });
-    root.querySelectorAll('[data-feature]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.feature === key)));
-    document.getElementById('machine-status').textContent = data[0] + ': ' + data[2];
+    targetDoor = key ? 1 : 0;
+    details.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.detail === key)));
+    root.querySelectorAll('[data-feature]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.feature === key)));
+    // Keep the live readout and the static comparison on the same data.
+    const active = root.querySelector('[data-machine][aria-pressed=true]');
+    caption.textContent = active.querySelector('strong').textContent + ' / ' + modelName;
+    title.hidden = value.hidden = !key;
+    if (key) {
+      const tools = key === 'tools';
+      const spec = tools ? active : document.querySelector(`[data-spec="${key}"]`);
+      title.textContent = spec.querySelector(tools ? '[data-changer]' : 'dt').textContent;
+      value.textContent = spec.querySelector(tools ? '[data-capacity]' : 'dd').textContent;
+    }
+    status.textContent = key ? features[key] : instruction;
     draw();
+    start();
   }
   function project(p) {
     const a = yaw * Math.PI / 180, pitch = -.28;
@@ -238,23 +257,25 @@
     if(Math.abs(yaw-targetYaw)>.05||Math.abs(door-targetDoor)>.003)frame=requestAnimationFrame(animate);
   }
   function start(){if(!frame)frame=requestAnimationFrame(animate);}
-  root.querySelectorAll('[data-machine]').forEach(b=>b.addEventListener('click',()=>{
-    machine=b.dataset.machine;
-    root.querySelectorAll('[data-machine]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
-    document.getElementById('machine-caption-name').textContent=machine==='karina'?'Karina':'Katrina';setDoor(false);
-  }));
+  machines.forEach(button=>{
+    button.disabled=false;
+    button.setAttribute('aria-pressed',String(button.dataset.machine===machine));
+    button.addEventListener('click',()=>{
+      machine=button.dataset.machine;
+      machines.forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+      info(selected);
+    });
+  });
+  details.forEach(button=>{
+    const key=button.dataset.detail;
+    button.addEventListener('click',()=>info(button.getAttribute('aria-pressed')==='true'?null:key));
+  });
   root.querySelectorAll('[data-feature]').forEach(b=>b.addEventListener('click',()=>info(b.dataset.feature)));
-  function setDoor(open){
-    targetDoor=open?1:0;
-    if(open)info('workspace');
-    else{
-      selected='workspace';
-      ['number','title','value','copy'].forEach((id,i)=>{document.getElementById('machine-feature-'+id).textContent=['Kondia A10','Ein Blick in die Maschine.','','Öffnen Sie den Arbeitsraum mit einem Klick auf den Türspalt.'][i];});
-    }
-    document.getElementById('machine-status').textContent=open?'Arbeitsraum geöffnet.':'Türen geschlossen. Ansicht zurückgesetzt.';
-    start();
-  }
-  root.querySelectorAll('[data-door]').forEach(b=>b.addEventListener('click',()=>setDoor(b.dataset.door==='open')));
+  root.querySelectorAll('[data-door]').forEach(button=>button.addEventListener('click',()=>{
+    const open=button.dataset.door==='open';
+    info(open?'workspace':null);
+    root.querySelector(open?'[data-feature="workspace"]':'[data-door="open"]').focus({preventScroll:true});
+  }));
   function resize(){
     const r=stage.getBoundingClientRect();
     width=r.width;height=r.height;
@@ -266,7 +287,7 @@
     draw();
   }
   const observer=new ResizeObserver(resize);
-  observer.observe(canvas);resize();setDoor(false);
+  observer.observe(canvas);resize();info(null);
   // Keep the interactive canvas available until WebGL has drawn its first frame.
   function swap(next,render){
     observer.unobserve(stage);
