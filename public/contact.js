@@ -58,6 +58,24 @@
     add(e.dataTransfer.files);
   });
 
+  function enableForm(){
+    sending=false;
+    zone.disabled=false;
+    send.textContent='Anfrage senden';
+    render();
+  }
+
+  // Restoring this page from the back/forward cache also restores the
+  // pending button state. Never reuse attachments from a sent request.
+  let sent=false;
+  window.addEventListener('pageshow',e=>{
+    if(!e.persisted||!sent)return;
+    sent=false;
+    files.length=0;
+    form.reset();
+    enableForm();
+  });
+
   form.addEventListener('submit',async e=>{
     e.preventDefault();
     if(sending||send.disabled)return;
@@ -72,12 +90,11 @@
     try{
       const response=await fetch('/',{method:'POST',body:data});
       if(!response.ok)throw new Error();
+      sent=true;
       location.assign(form.action);
     }catch{
-      sending=false;
-      zone.disabled=false;
-      send.textContent='Anfrage senden';
-      render();
+      sent=false;
+      enableForm();
       error.textContent='Die Anfrage konnte nicht gesendet werden. Bitte versuchen Sie es erneut oder kontaktieren Sie uns per E-Mail.';
     }
   });

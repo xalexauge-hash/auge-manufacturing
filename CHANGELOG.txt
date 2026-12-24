@@ -277,3 +277,26 @@ Nächste Prüfung
 Kontaktformular und Bildaufbau in der Vorschau prüfen. Bei den Animationen
 weiter auf Finger- und Schulterbewegungen sowie Betätigung und Freiraum
 der Klappwände achten. Die Modelle bleiben illustrative Darstellungen.
+
+Runde 10 · Kontakt und Versandbestätigung · Basis 7e0df6d
+
+Befund
+Die Bestätigung bedankte sich mehrfach und warb erneut für eine Anfrage.
+Beim Zurückgehen konnte der Browser das gesperrte Formular samt Anhängen
+aus dem Seitencache wiederherstellen. Mobil überlagerte ein Plus den Link.
+
+Umsetzung
+Dateiformate früher genannt, Bestätigung gekürzt, Start und Kontakt
+direkt verlinkt und das dekorative Plus auf der Bestätigung ausgeblendet.
+Nach erfolgreichem Versand setzt die Rückkehr aus dem Seitencache das
+Formular samt Dateiliste zurück. Entwürfe bleiben davon unberührt.
+
+Prüfung
+37 Tests bestanden, darunter simulierter Versand und erneute Anfrage ohne
+alte Anhänge. Kein echter Versand. 13 Seiten auf Links, Assets und
+Hauptüberschriften geprüft. Browserstichproben zu Bestätigung und
+Porträtaufbau bei 375 und 1.280 Pixeln. Abschließende CSS-Korrektur
+im Build geprüft. Keine Änderungen an den 3D-Szenen.
+
+Nächste Prüfung
+Betätigung der Klappwände, Freiraum und Hand- und Schulterbewegungen prüfen.
