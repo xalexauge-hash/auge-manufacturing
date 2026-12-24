@@ -1,3 +1,4 @@
+import {MANUAL_PACK_DURATION} from './cad-timeline.js';
 import {createPacking} from './cad-packing.js';
 import * as THREE from './vendor/three.module.js';
 import {box, extrusion, fastener} from './cad-components.js';
@@ -201,7 +202,7 @@ export function createManual(m,example){
   const view={camera:V(),target:V()};
   const animate=inspection?inspect(group,m,technician(group,m),view):createPacking(group,m,view);
   const scene={group,camera:[1.87,2.25,2.98],target:[.353,.946,0],update(progress){
-    const caption=animate((inspection?32:60)*THREE.MathUtils.clamp(progress,0,1));
+    const caption=animate((inspection?32:MANUAL_PACK_DURATION)*THREE.MathUtils.clamp(progress,0,1));
     view.camera.toArray(scene.camera);
     view.target.toArray(scene.target);
     return caption;

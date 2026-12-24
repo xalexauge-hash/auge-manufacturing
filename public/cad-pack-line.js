@@ -1,9 +1,8 @@
 import * as T from './vendor/three.module.js';
 import {box,chamferBox,extrusion,fastener,housingPart} from './cad-components.js';
-import {V,mount,ramp,track,rod,technician} from './cad-cart.js';
+import {V,mount,ramp,track,rod} from './cad-cart.js';
 
-const pitch=1.42, axis=-.48;
-const station=i=>(i-1)*pitch;
+const axis=0;
 
 // Repeated frame parts are fixed. Keep their drawing cost independent of lane length.
 function consolidate(group){
@@ -76,94 +75,71 @@ function finishing(g,fixed,m){
   };
 }
 
-function lane(f,m,i){
-  const x=station(i),pick=x+axis;
-  // The narrow pick conveyor leaves room for the operator on its right.
-  frame(f,m,pick,-.583,.28,2.29);
-  box(f,m.rubber,pick,.847,-.583,.243,.066,2.29);
+
+function conveyor(f,m){
+  frame(f,m,0,-2.025,.34,4.31);
+  box(f,m.rubber,0,.847,-2.025,.296,.066,4.31);
   for(const side of [-1,1]){
-    const rail=pick+side*.13;
-    box(f,m.satin,rail,.852,-.583,.024,.094,2.29);
-    for(let j=0;j<7;j++)fastener(f,m,rail,.902,.446-j*.322,.008);
+    const rail=side*.16;
+    box(f,m.satin,rail,.852,-2.025,.024,.094,4.31);
+    for(let j=0;j<13;j++)fastener(f,m,rail,.902,.074-j*.335,.008);
+    box(f,m.navy,rail,.828,-2.025,.027,.014,4.31);
+    box(f,m.steel,side*.13,.912,.056,.031,.065,.044);
+    box(f,m.amber,side*.13,.951,.056,.033,.015,.045);
+    const x=side*.56;
+    frame(f,m,x,.562,.64,.59);
+    chamferBox(f,m.satin,x,.842,.562,.64,.076,.59,.009);
+    for(const dir of [-1,1])box(f,m.amber,x+dir*.271,.887,.562,.018,.014,.366);
   }
-  box(f,m.amber,pick,.898,.544,.242,.043,.022);
-  box(f,m.steel,pick+.117,.938,.387,.028,.043,.056);
-  frame(f,m,x,.493,.639,.6);
-  chamferBox(f,m.satin,x,.842,.493,.643,.076,.598,.009);
-  for(const side of [-1,1])box(f,m.amber,x+side*.271,.887,.48,.018,.014,.366);
+  box(f,m.amber,0,.891,.121,.269,.023,.018);
 }
 
-function load(t,start,slot,worker,part){
-  const u=t-start;
-  const dst=V(slot%2?.1:-.1,.92,.48+(slot<2?.075:-.075));
-  const src=V(axis,.88,.45);
-  const p=track(u,[[-1.81,src],[-1.4,src],[-.99,V(axis,1.29,.45)],[-.51,V(dst.x,1.29,dst.z)],[0,dst]]);
-  part.position.copy(p);
-  const hand=p.clone().add(V(-.05,.138,0));
-  // Clear the rim vertically before withdrawing towards the operator.
-  hand.y+=.369*ramp(u,0,.285);
-  hand.x+=(axis-hand.x)*ramp(u,.28,.59);
-  worker.left.lerp(hand,ramp(u,-1.82,-1.4)-ramp(u,.54,.75));
-  worker.focus.lerp(p,.37*(ramp(u,-1.82,-1.4)-ramp(u,0,.61)));
-  worker.over=ramp(u,-1.37,-1)-ramp(u,.32,.71);
-}
+const period=4.5;
+const mod=(a,b)=>a-b*Math.floor(a/b);
+const rest=()=>({left:V(-.257,1.083,-.18),right:V(.257,1.083,-.18),focus:V(0,1.12,.19),over:[0,0]});
 
 export function createLine(g,m){
-  const fixed=mount(g,new T.Group());
-  const cycle=finishing(g,fixed,m);
-  // A driven diverting bed changes the lateral component of travel while
-  // maintaining a constant downstream pitch between consecutive parts.
-  frame(fixed,m,axis,-2.954,3.287,2.45);
-  box(fixed,m.steel,axis,.838,-2.954,3.287,.081,2.45);
-  for(let i=0;i<18;i++)for(let j=0;j<13;j++){
-    const x=axis+(i-8.5)*.177,z=-2.954+(j-6)*.188;
-    const wheel=chamferBox(fixed,m.rubber,x,.858,z,.113,.044,.058,.012);
-    wheel.rotation.y=-(i-8.5)*.09;
-  }
-  for(const side of [-1,1])box(fixed,m.amber,axis+side*1.632,.864,-2.954,.026,.097,2.45);
-  const workers=Array.from({length:3},(_,i)=>{
-    lane(fixed,m,i);
-    const group=mount(g,new T.Group(),station(i),0,0);
-    group.name='Packplatz '+(i+1);
-    const body=mount(group,new T.Group(),0,0,.41);
-    return {group,pose:technician(body,m)};
-  });
-  const units=Array.from({length:16},(_,i)=>{
-    const dest=i<12?i%3:0;
-    const release=i<12?20+i*.8:39+(i-12)*2.4;
-    const part=mount(workers[dest].group,housingPart(m));
+  const fixed=mount(g,new T.Group()),cycle=finishing(g,fixed,m);
+  conveyor(fixed,m);
+  const items=Array.from({length:4},(_,i)=>{
+    const part=mount(g,housingPart(m));
     part.scale.setScalar(.65);part.name='Gehäuse '+(i+1);
-    return {part,release,dest,slot:i<12?Math.floor(i/3):i-12};
+    return part;
   });
+  const marks=Array.from({length:16},()=>box(g,m.steel,0,.879,0,.262,.003,.009));
   consolidate(fixed);
   return t=>{
-    let phase=-1;
-    workers.forEach(w=>{
-      w.left=V(-.289,1.113,.113);
-      w.focus=V(0,1.17,.48);
-      w.over=0;
+    const workers=[rest(),rest()];
+    const n=Math.floor(t/period),u=t-period*n-2;
+    const lane=mod(n,8)<4?0:1,slot=mod(n,4);
+    const side=lane===0?-1:1,x=side*.56;
+    const dst=V(x+(slot%2?.1:-.1),.92,.562+(slot<2?.075:-.075));
+    const src=V(0,.88,.037);
+    // Each housing is owned by the belt, then by a hand, then by the
+    // crate. Slots are addressed modulo 8, including at the loop seam.
+    const carried=track(u,[[-2,src],[-1.59,src],[-1.07,V(0,1.292,.037)],[-.46,V(dst.x,1.292,dst.z)],[0,dst]]);
+    items.forEach((part,i)=>{
+      const until=mod(i-n,items.length);
+      const age=u-period*until+15.2;
+      part.visible=age>=0&&(until!==0||u<0);
+      if(until===0)part.position.copy(carried);
+      else part.position.set(0,.88,-5+5.037*T.MathUtils.clamp((age-.7)/12.44,0,1));
+      if(age>=0&&age<period)cycle(age);
     });
-    for(const {part,release,dest,slot} of units){
-      const u=t-release,elapsed=t-(release<30?release-20:release-10.1);
-      part.visible=elapsed>=0&&u<0;
-      if(elapsed>=0&&elapsed<.7)phase=elapsed;
-      if(u>=-1.82&&u<.76)load(t,release,slot,workers[dest],part);
-      else if(part.visible){
-        // Accumulate at the stop in arrival order. Only advance once the
-        // previous part has lifted clear of the leading pocket.
-        let queued=0;
-        if(release<30)for(let k=1;k<=slot;k++){
-          const previous=release-2.4*k;
-          queued+=1-ramp(t,previous-.98,previous-.46);
-        }
-        const z=Math.min(.45-.25*queued,-5+5.45*Math.max(0,elapsed-.57)/7.56);
-        part.position.set(axis-station(dest)*(1-ramp(z,-4.06,-1.82)),.88,z);
-      }
-    }
-    cycle(phase);
-    workers.forEach(w=>{
-      const offset=V(0,0,.41);
-      w.pose(w.left.sub(offset),V(.292,1.113,-.297),w.focus.sub(offset),0,[w.over,0]);
+    marks.forEach((mark,i)=>{
+      mark.position.z=.13-mod(i*.27-t*.405,4.32);
+      mark.visible=mark.position.z>=-4.17;
     });
+    const worker=workers[lane],hand=side<0?worker.right:worker.left;
+    const grip=carried.clone().add(V(-side*.045,.139,0));
+    const withdraw=ramp(u,0,.208);
+    grip.y+=.36*withdraw;
+    grip.sub(V(x,0,.33));
+    const active=ramp(u,-2,-1.59)-ramp(u,.195,.45);
+    hand.lerp(grip,active);
+    hand.y+=.112*(ramp(u,.213,.316)-ramp(u,.316,.45));
+    worker.focus.lerp(V((carried.x-x)*.47,carried.y+.04,carried.z-.33),active);
+    worker.over[side<0?1:0]=ramp(u,-1.53,-1.09)-ramp(u,.28,.45);
+    return workers;
   };
 }

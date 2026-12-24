@@ -1,5 +1,5 @@
 import {createCadExperience} from './cad-scenes.js';
-import {CART_DURATION,LINE_DURATION} from './cad-timeline.js';
+import {CART_DURATION,LINE_DURATION,MANUAL_PACK_DURATION} from './cad-timeline.js';
   const inspectionStages = [
     ['Wie läuft die Prüfung heute ab?', 'Ein Mitarbeiter bringt vier Tabletts mit je vier Gehäusen zum Prüfplatz. Sein Kollege nimmt ein Tablett heraus, prüft das Bohrbild unter der Lupe und trägt das Ergebnis auf dem Prüfblatt und am PC ein.', 'Für die automatische Übergabe haben wir einen IoT-Wagen mit mikrocontrollergesteuertem Teleskophub entwickelt.', 'ANFORDERUNG'],
     ['Ein neuer Wagen für die Prüfzelle.', 'Für dieses Projekt haben wir einen eigenen IoT-Wagen entwickelt. Ein Mikrocontroller im Wagen steuert den Teleskophub. So erreicht jedes Tablett dieselbe Übergabehöhe und die Zelle kann es direkt einziehen.', 'Ein Stationslayout mit eindeutigen Übergaben.', 'KONZEPT'],
@@ -17,7 +17,7 @@ import {CART_DURATION,LINE_DURATION} from './cad-timeline.js';
   };
 
   const packagingStages = [
-    ['Wie wird heute verpackt?', 'Die Maschine kennzeichnet die Gehäuse in so kurzem Takt, dass drei Mitarbeitende parallel am Band packen. Eine vierte Person richtet die Faltkisten auf, verteilt sie und palettiert die vollen Kisten. Eine fünfte bringt die Leergebinde und holt die volle Palette ab.', 'Kistenformat, Füllmenge und Lagenbild stehen fest.', 'ANFORDERUNG'],
+    ['Wie wird heute verpackt?', 'Alle 4,5 Sekunden kommt ein Gehäuse am Bandende an. Am Bandende wechseln sich zwei Mitarbeitende nach jeweils vier Teilen ab. Wer gerade nicht packt, palettiert die volle Kiste und richtet die nächste auf. Ein dritter Mitarbeiter tauscht die Paletten, während das Band weiterläuft.', 'Für den Kistenwechsel bleiben 18 Sekunden.', 'ANFORDERUNG'],
     ['Zwei Ebenen organisieren den Materialfluss.', 'Am CAD-Arbeitsplatz beim Kunden planen wir die Förderwege. Die untere Ebene führt Kistenstapel zum Aufrichtroboter. Oben laufen die aufgerichteten Kisten in Gegenrichtung: zuerst zur Befüllung, anschließend zur Palettierung. Die Teilezuführung bleibt separat.', 'Ein Anlagenlayout mit drei Roboterstationen.', 'KONZEPT'],
     ['Übergaben bis zum Greifer durchdenken.', 'Vereinzelung, Aufrichtgreifer, Kistenanschläge und Teilegreifer werden auf die Geometrien abgestimmt. Für die Palettierung sind Greifzugang, Lagenbild und Traglast maßgeblich.', 'Abgestimmte Baugruppen und klare Schnittstellen.', 'KONSTRUKTION'],
     ['Sensorhalter für das Förderband.', 'Wir fräsen zwei Langlöcher in jeden Halter. Damit lässt sich die Höhe des Sensors am Band einstellen. Die gelb markierten Halter fertigen wir selbst. Roboter, Sensoren und Antriebe kaufen wir zu.', 'Die Halter sind bereit für die Montage am Förderband.', 'FERTIGUNG'],
@@ -76,14 +76,14 @@ import {CART_DURATION,LINE_DURATION} from './cad-timeline.js';
       if(mode==='development'){showStage(0);setText('[data-cycle-status]','Nach der Entwicklung folgt der vollständige Funktionsablauf.');cycleButtons.forEach(b=>b.setAttribute('aria-pressed','false'));}else{stage=6;root.dataset.stage='6';stageButtons.forEach(b=>b.setAttribute('aria-pressed','false'));}render();
     }
     function setCase(next){
-      durations=[next==='inspection'?38:60,8,11,13,16,20,36];
+      durations=[next==='inspection'?38:MANUAL_PACK_DURATION,8,11,13,16,20,36];
       starts=durations.map((_,i)=>durations.slice(0,i).reduce((a,b)=>a+b,0));
       developmentTime=starts.at(-1)+durations.at(-1);
       currentCase=next;root.dataset.case=next;viewer.reset();
       all('[data-case-button]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.caseButton===next)));
       const names=next==='inspection'?['01 Greifer','02 Prüfaufnahme','03 Sensorik','04 Software']:['01 Greifer','02 Fördertechnik','03 Sensorik','04 Steuerung'];partButtons.forEach((b,i)=>{b.textContent=names[i];b.setAttribute('aria-pressed',String(i===0));});
       const entry=(next==='inspection'?parts:packagingParts).gripper;setText('[data-part-title]',entry[0]);setText('[data-part-text]',entry[1]);setText('[data-part-question]',entry[2]);
-      setText('[data-case-label]',next==='inspection'?'PRÜFZELLE / 4 TABLETTS · 16 GEHÄUSE':'VERPACKUNGSLINIE / VIER KISTEN');
+      setText('[data-case-label]',next==='inspection'?'PRÜFZELLE / 4 TABLETTS · 16 GEHÄUSE':'VERPACKUNGSLINIE / 4 KISTEN JE PALETTE');
       const labels=next==='inspection'?['Andocken','Greifen','Positionieren','Prüfen','Ablegen','IoT-Wagen','Wagenwechsel']:['Anliefern','Aufrichten','Fördern','Befüllen','Weiterfördern','Palettieren','Abholen'];cycleButtons.forEach((b,i)=>{b.hidden=i>=labels.length;if(!b.hidden)b.textContent=`${i+1} ${labels[i]}`;});
       setMode('development');
     }

@@ -1,0 +1,37 @@
+AUGÉ Manufacturing · Änderungsprotokoll der Website
+Prüfbranch codex/engineering-website-redesign · Pull Request 1
+
+Runde 01 · Verpackung im laufenden Betrieb · Basis c8e6ccb
+
+Befund
+Die bisherige Szene zeigte drei Abzweigungen und fünf Personen.
+Der gleichmäßige Ausstoß und die knappe Zeit zum Wechseln der Kisten
+waren nicht nachvollziehbar. Beim ersten Umbau streiften Arme und Knie
+die Kisten beim Absetzen.
+
+Umsetzung
+Ein Band führt vom Kennzeichnen zu zwei Packplätzen. A trägt Blau,
+B trägt Ocker. Die Szene beginnt im laufenden Betrieb mit einer
+vorherigen vollen Kiste. Für die Darstellung wurden 4,5 Sekunden je
+Gehäuse und vier Teile je Kiste angenommen. Das sind Beispielwerte.
+Beide Personen bringen ihre vollen Kisten selbst zur Palette und holen
+jeweils eine Faltkiste. Die Laufwege führen außen um die Tische.
+Griffpositionen, Ellenbogen und Hockstellung wurden korrigiert.
+
+Nach 57,14 s steht die vierte volle Kiste auf der Palette. Bei 60,23 s
+nimmt A die letzte Faltkiste auf. C liefert ab 60,4 s Nachschub mit
+einem querfahrfähigen Hubwagen, fährt die volle Palette weg und setzt
+bis 73,74 s die frei gewordene Palette auf den Abstellplatz. Bei
+75,14 s steht dort die erste volle Kiste der nächsten Charge.
+
+Prüfung
+23 automatisierte Tests einschließlich 20 getakteter Übergaben und
+1.800 Bewegungsintervallen. 13 Seiten auf Links, Dateien und Haupttitel
+geprüft. Browserstichproben bei 530 und 695 Pixel Breite. Teamprüfung
+der Körper und Gliedmaßen gegen die Kisten im 50-ms-Raster. Handschuhe
+wegen beabsichtigtem Kontakt ausgenommen. Keine physikalische Simulation.
+
+Nächste Prüfung
+Den Rückweg mit der Faltkiste und die Kameraführung auf breiten
+Bildschirmen beurteilen. Begriffe und doppelte Aussagen auf Start- und
+Leistungsseiten vergleichen. Änderungen nur bei konkretem Befund.

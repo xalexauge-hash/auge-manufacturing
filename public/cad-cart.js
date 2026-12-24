@@ -50,8 +50,8 @@ function joint(a,b,l1,l2,pole) {
 
 // Local +Z faces the bench. Both hands follow the same world coordinates as
 // the pieces. Pole vectors keep elbows outside the body and knees forward.
-export function technician(scene,m,porter=false) {
-  const cloth=new THREE.MeshStandardMaterial({color:porter?0x395e63:0x274658,roughness:.88});
+export function technician(scene,m,porter=false,jacket=0x274658) {
+  const cloth=new THREE.MeshStandardMaterial({color:porter?0x395e63:jacket,roughness:.88});
   const trim=new THREE.MeshStandardMaterial({color:porter?0xf0ae42:0x628698,roughness:.74});
   const visor=new THREE.MeshStandardMaterial({color:0x374956,roughness:.19,metalness:.32});
   const face=new THREE.MeshStandardMaterial({color:0xc2a48b,roughness:.81});
@@ -124,7 +124,7 @@ export function technician(scene,m,porter=false) {
     oval(glove,m.rubber,0,.006,0,.037,.042,.053);
     for(let i=0;i<4;i++)oval(glove,m.rubber,-s*.008,-.032,(i-1.5)*.019,.016,.036,.011);
     oval(glove,m.rubber,-s*.03,.005,.021,.017,.027,.02);
-    return (hand,walk,overhand,distance,continuous)=>{
+    return (hand,walk,overhand,distance,continuous,lateral)=>{
       const stride=walk*4-(s>0?0:1);
       const step=ramp(stride,0,1)+ramp(stride,2,3);
       foot.position.set(.49*step+s*.136,.047*Math.abs(Math.sin(step*Math.PI)),-.44+s*.035);
@@ -142,6 +142,11 @@ export function technician(scene,m,porter=false) {
         const lift=f<.5?0:Math.sin(Math.PI*(f-.5)*2);
         foot.position.set(s*.115,.062*lift,-.44+(.25-f+ramp(f,.5,1))*stride);
       }
+      if(lateral!==undefined){
+        const phase=lateral/.72+(s>0?.5:0),f=phase-Math.floor(phase);
+        foot.position.x+=.14*(.25-f+ramp(f,.5,1));
+        if(f>.5)foot.position.y+=.056*Math.sin(Math.PI*(f-.5)*2);
+      }
       const hip=torso.position.clone().add(V(s*.097,0,0)), ankle=foot.position.clone().add(V(0,.091,0));
       const k=joint(hip,ankle,.42,.421,V(s*.15,0,1));
       thigh(hip,k);shin(k,ankle);knee.position.copy(k);
@@ -149,7 +154,7 @@ export function technician(scene,m,porter=false) {
       const shoulder=V(s*.19,.457,0).applyMatrix4(torso.matrix);
       // When reaching into a deep tote the wrist enters from above. Raising
       // the elbow first keeps the sleeve clear of the rim as the hand descends.
-      const pole=V(s*.72,-1,-.28).lerp(V(s*.14,1,.82),overhand);
+      const pole=V(s*.72,-1,-.28).lerp(V(s*.14,1,lateral===0?1.06:.82),overhand);
       pole.x+=s*.68*Math.sin(Math.PI*overhand);
       if(continuous){
         const relax=1-ramp(overhand,.25,.45);
@@ -163,7 +168,7 @@ export function technician(scene,m,porter=false) {
       glove.position.copy(hand);
     };
   });
-  return (left,right,focus,walk=0,overhand=[0,0],distance,continuous=false,squat=0)=>{
+  return (left,right,focus,walk=0,overhand=[0,0],distance,continuous=false,squat=0,lateral)=>{
     torso.position.set(.98*walk,.858-.018*Math.sin(walk*2*Math.PI)**2,-.41);
     torso.rotation.y=Math.atan2(focus.x-torso.position.x,.48)*.35;
     torso.rotation.x=.25+.17*ramp(1.25-focus.y,0,.4);
@@ -178,7 +183,7 @@ export function technician(scene,m,porter=false) {
     if(porter)torso.rotation.x=.115;
     head.rotation.x=porter?.095:.35;
     head.rotation.y=torso.rotation.y*.84;
-    limbs[0](left,walk,overhand[0],distance,continuous);limbs[1](right,walk,overhand[1],distance,continuous);
+    limbs[0](left,walk,overhand[0],distance,continuous,lateral);limbs[1](right,walk,overhand[1],distance,continuous,lateral);
   };
 }
 

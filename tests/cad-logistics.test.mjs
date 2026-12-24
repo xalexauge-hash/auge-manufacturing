@@ -7,24 +7,47 @@ import {createAutoTruck} from '../public/cad-auto-truck.js';
 import {createCartController} from '../public/cad-iot.js';
 import {lineCycle,packagingState,cartState,PACK_PARKS} from '../public/cad-timeline.js';
 
-test('manual packing delivers all 16 housings on a single pallet',()=>{
+test('one continuous stream alternates between two benches through the pallet exchange',()=>{
   const scene=createManual(createMaterials(),'packaging');
-  const crates=Array.from({length:4},(_,i)=>scene.group.getObjectByName('Faltkiste '+(i+1)));
-  const count=()=>crates.flatMap(c=>c.children.filter(o=>o.name.startsWith('Gehäuse ')&&o.visible)).length;
-  assert.equal(count(),0);
-  let total=0;
-  for(let i=0;i<=600;i++){
-    scene.update(i/600);
-    const n=count();
-    assert.ok(n===total||n===total+1);
-    total=n;
+  const crates=Array.from({length:10},(_,i)=>scene.group.getObjectByName('Faltkiste '+i));
+  const count=c=>c.children.filter(o=>o.name.startsWith('Gehäuse ')&&o.visible).length;
+  const sample=t=>scene.update(t/90);
+  assert.equal(count(crates[0]),4); // B is carrying the previous box at the opening.
+  for(let n=0;n<20;n++){
+    const t=2+4.5*n,index=Math.floor(n/4);
+    const box=crates[index+1];
+    sample(t-.001);
+    assert.equal(count(box),n%4);
+    assert.deepEqual(box.position.toArray(),[index%2?.56:-.56,.88,.562]);
+    sample(t+.001);
+    assert.equal(count(box),n%4+1);
+    assert.equal(crates.reduce((sum,c)=>sum+count(c),0),5+n);
   }
-  assert.equal(total,16);
-  const end=crates.map(c=>c.position.clone());
-  scene.update(54/60);
-  crates.forEach((c,i)=>assert.ok(end[i].x-c.position.x>4));
-  scene.update(0);
-  assert.equal(count(),0);
+  sample(60.4);
+  assert.ok(crates.slice(0,4).every(c=>count(c)===4&&Math.abs(c.position.z-2.43)<1e-8));
+  assert.ok(crates[5].position.y>.157);
+  sample(76);
+  assert.ok(crates.slice(0,4).every(c=>c.position.z>6));
+  assert.deepEqual(crates[4].position.toArray(),[-.29,.157,2.65-.22]);
+  sample(85);
+  assert.equal(crates[6].position.x,.56);
+  sample(0);
+  assert.equal(count(crates[1]),0);
+  assert.equal(crates[2].position.x,1.6);
+});
+
+test('manual crates move continuously, including pickup and handoff to C',()=>{
+  const scene=createManual(createMaterials(),'packaging');
+  const crates=scene.group.children.filter(o=>o.name.startsWith('Faltkiste '));
+  assert.equal(crates.length,10);
+  const last=crates.map(c=>c.position.clone());
+  for(let i=1;i<=1800;i++){
+    scene.update(i/1800);
+    crates.forEach(({position:p},k)=>{
+      assert.ok(p.distanceTo(last[k])<.17,'crate '+k+' jumps at '+i/20);
+      last[k].copy(p);
+    });
+  }
 });
 
 test('delivery aligns with belt and robot motion remains stopped throughout collection',()=>{
