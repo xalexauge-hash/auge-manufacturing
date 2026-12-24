@@ -94,8 +94,50 @@ function conveyor(f,m){
   box(f,m.amber,0,.891,.121,.269,.023,.018);
 }
 
-const period=4.5;
+import {PART_PERIOD as period} from './cad-timeline.js';
 const mod=(a,b)=>a-b*Math.floor(a/b);
+
+// The same marking head sits on a raised base at the automated discharge.
+// The existing 3.6 m conveyor takes over at z=-5.75.
+export function createProduction(g,m){
+  const line=mount(g,new T.Group());
+  line.name='Kennzeichnung und Teilezuführung';
+  const tower=mount(line,new T.Group(),0,.77,-1.55);
+  const fixed=mount(tower,new T.Group());
+  const cycle=finishing(tower,fixed,m);
+  const base=mount(line,new T.Group(),0,0,-6.55);
+  chamferBox(base,m.navy,0,.409,0,2.1,.756,1.64,.025);
+  box(base,m.steel,0,.77,0,2.136,.045,1.661);
+  for(const s of [-1,1]){
+    chamferBox(base,m.satin,s*.515,.402,.816,.984,.608,.025,.009);
+    box(base,m.dark,s*.12,.555,.84,.042,.148,.029);
+    for(const z of [-.71,.71])box(base,m.rubber,s*.917,.023,z,.171,.046,.16);
+    for(const y of [.191,.618])fastener(base,m,s*.944,y,.832,.012,'z');
+    box(base,m.navy,s*.126,1.654,.41,.018,.024,.785);
+  }
+  consolidate(base);
+  consolidate(fixed.children[0]);
+  // Four physical meshes cover a periodically replenished stream. At each
+  // pickup only the robot holds the outgoing part, including exactly t=0.
+  const parts=Array.from({length:4},(_,i)=>{
+    const part=mount(line,housingPart(m));
+    part.name='Zuführung Gehäuse '+(i+1);
+    part.scale.setScalar(.65);
+    return part;
+  });
+  const update=t=>{
+    const travel=12,dwell=.7;
+    cycle(mod(t+travel+dwell,period));
+    parts.forEach((part,i)=>{
+      const remaining=period*parts.length-mod(t-i*period,period*parts.length);
+      part.visible=remaining<=travel+dwell;
+      part.position.set(0,1.65,-2.35-.35*Math.min(travel,remaining));
+    });
+  };
+  update(0);
+  return update;
+}
+
 const rest=()=>({left:V(-.257,1.083,-.18),right:V(.257,1.083,-.18),focus:V(0,1.12,.19),over:[0,0]});
 
 export function createLine(g,m){

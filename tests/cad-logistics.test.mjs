@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {Group} from '../public/vendor/three.module.js';
 import {createMaterials} from '../public/cad-components.js';
 import {createManual} from '../public/cad-manual.js';
+import {createProduction} from '../public/cad-pack-line.js';
 import {createAutoTruck} from '../public/cad-auto-truck.js';
 import {createCartController} from '../public/cad-iot.js';
 import {lineCycle,packagingState,cartState,PACK_PARKS,MANUAL_PACK_DURATION} from '../public/cad-timeline.js';
@@ -57,26 +58,68 @@ test('manual crates move continuously, including pickup and handoff to C',()=>{
   }
 });
 
-test('delivery aligns with belt and robot motion remains stopped throughout collection',()=>{
+test('three stacks enter the magazine and both pallet handoffs leave filling in motion',()=>{
   const truck=createAutoTruck(new Group(),createMaterials());
-  const initial=packagingState(0).crates.at(-1).position;
-  assert.ok(truck(0).stack[0]<initial[0]-4);
-  for(const time of [7.23,9,12]){
-    truck(time).stack.forEach((v,i)=>assert.ok(Math.abs(v-initial[i])<1e-8));
-    assert.equal(lineCycle(time).motion,0);
+  for(const [i,t] of [8,14,20].entries()){
+    const load=truck(t);
+    load.stacks[i].forEach((v,k)=>assert.ok(Math.abs(v-[-5.55,.66,0][k])<1e-8));
   }
-  assert.equal(lineCycle(123).access,false);
-  assert.equal(lineCycle(126).access,true);
-  for(let i=1220;i<=1350;i++){
-    const t=i/10, state=lineCycle(t), cargo=packagingState(state.motion);
-    assert.deepEqual(cargo.robots,PACK_PARKS);
-    assert.equal(cargo.palletized,4);
-    assert.equal(cargo.loaded,16);
-    if(state.access)assert.equal(state.complete,false);
+  assert.equal(lineCycle(26).stackRemaining,13);
+  assert.equal(lineCycle(69).access,true);
+  assert.equal(lineCycle(78).access,true);
+  assert.deepEqual(truck(80).replacement,[-3,0,1.3]);
+  assert.equal(truck(69).replacement,null);
+  assert.ok(truck(76).pallet[2]>6);
+  for(let t=65;t<81.5;t+=.05){
+    const s=lineCycle(t);
+    assert.deepEqual(s.robots[2],PACK_PARKS[2]);
+    assert.equal(s.palletized,3);
   }
-  assert.equal(lineCycle(133).access,false);
-  assert.ok(truck(133).pallet[2]>6);
-  assert.equal(truck(126).pallet[2],1.3);
+  assert.equal(lineCycle(81).loaded-lineCycle(65).loaded,4);
+  assert.equal(lineCycle(87.2).palletized,4);
+  assert.equal(lineCycle(276).palletized,15);
+});
+
+test('each 4.5 second output goes directly from the marking machine to the robot',()=>{
+  const g=new Group(),mark=createProduction(g,createMaterials());
+  const parts=Array.from({length:4},(_,i)=>g.getObjectByName('Zuführung Gehäuse '+(i+1)));
+  for(let n=0;n<62;n++){
+    const t=n*4.5,part=parts[n%4];
+    mark(t-.001);assert.ok(part.visible);
+    assert.ok(Math.abs(part.position.z+2.35)<.001);
+    mark(t);assert.equal(part.visible,false);
+    const s=lineCycle(t);
+    assert.deepEqual(s.movingPart.position,[0,1.69875,-2.35]);
+    assert.equal(s.movingPart.id,n);
+    assert.equal(s.loaded,n);
+    assert.equal(lineCycle(t+2.56).loaded,n+1);
+  }
+});
+
+test('parallel stations keep all crates on continuous paths and within reach',async()=>{
+  const {createRobot}=await import('../public/cad-components.js');
+  const {PACK_BASES}=await import('../public/cad-timeline.js');
+  const m=createMaterials(),truck=createAutoTruck(new Group(),m);
+  const arms=[1.45,1.4,1.5].map((reach,i)=>createRobot(m,{reach,toolOffset:i===1?.355:.23}));
+  let prev,parallel=false;
+  for(let k=0;k<=278*25;k++){
+    const t=k/25,s=lineCycle(t,truck(t));
+    assert.equal(s.loaded,s.crates.reduce((a,c)=>a+c.filled,0));
+    for(let i=0;i<3;i++){
+      const p=s.robots[i].map((v,j)=>v-PACK_BASES[i][j]);
+      arms[i].setTarget(...p,s.grips[i]);
+      assert.ok(!arms[i].clamped,'reach '+i+' at '+t);
+      if(prev)assert.ok(Math.hypot(...s.robots[i].map((v,j)=>v-prev.robots[i][j]))<.22,'TCP '+i+' at '+t);
+    }
+    if(s.grips.every(g=>g>.5))parallel=true;
+    for(const c of s.crates){
+      if(prev)assert.ok(Math.hypot(...c.position.map((v,j)=>v-prev.crates[c.id].position[j]))<.19,'jump '+c.id+' at '+t);
+      if(c.owner==='pallet')assert.equal(c.filled,4);
+      if(c.owner==='filling')assert.ok(Math.abs(c.position[0])<.001);
+    }
+    prev=s;
+  }
+  assert.ok(parallel);
 });
 
 test('IoT controller indicates lift only during indexing or lowering',()=>{

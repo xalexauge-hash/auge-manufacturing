@@ -56,14 +56,14 @@ function route(i,t,bays){
 
 // The cycle starts with eight full crates. Only instance stock which stays
 // on its own pallet for the entire shot, including its trip on the forks.
-function staticStock(g,m,filled){
+export function staticStock(g,m,filled,initial=false){
   const stock=mount(g,new Group()),sample=crate(m),positions=[];
   stock.name=filled?'Vorcharge':'Faltkistenvorrat';
   sample.setFold(filled?1:0);
   if(filled)for(const x of [-.1,.1])for(const z of [-.075,.075])
     mount(sample.group,housingPart(m),x,.04,z).scale.setScalar(.65);
   for(const z of [-.22,.22])for(const x of [-.29,.29])for(let n=0;n<3;n++){
-    if(z<0&&(filled?n>0:x>0))continue;
+    if(z<0&&(filled?n>0:x>0)&&!(initial&&x<0&&n===1))continue;
     positions.push(V(x,.157+n*(filled?.348:.104),z));
   }
   stock.userData.count=positions.length;

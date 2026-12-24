@@ -74,3 +74,36 @@ Nächste Prüfung
 Seitliche Schritte unter Last und Sichtbarkeit der Stellplatzmarkierungen
 auf breiten und sehr schmalen Bildschirmen kontrollieren. Danach
 Überschneidungen der Inhalte von Start und Leistungen prüfen.
+
+Runde 03 · Laufende Kennzeichnung und Magazin in B · Basis a4d9930
+
+Befund
+Die automatisierte Verpackung zeigte nur 16 bereitliegende Teile.
+Die drei Roboter warteten weitgehend aufeinander. Beim Palettenwechsel
+stand die gesamte Linie.
+
+Umsetzung
+A und B verwenden dieselbe Kennzeichnungsmaschine und einen gemeinsamen
+Beispieltakt von 4,5 Sekunden. Für B steht die Maschine auf einem Sockel
+auf Höhe des Teilebands. Der Ausschnitt beginnt im laufenden Betrieb
+mit zwei offenen und zwei gefalteten Kisten sowie neun Kisten auf der
+ersten Palette. Drei zusätzliche Viererstapel werden bei 8, 14 und
+20 Sekunden ans untere Magazin übergeben.
+
+Die obere Ebene schiebt die volle Kiste aus und gleichzeitig die nächste
+leere nach. Der Palettierer wartet beim Wechsel. Die nächste volle Kiste
+bleibt auf dem Band, während Roboter 02 weiter Teile einlegt. Der Tausch
+der abgeholten Palette gegen eine leere erfolgt außerhalb des Bildes.
+Am Ende der 278 Sekunden sind auf der zweiten Palette 48 Teile in zwölf
+Kisten gestapelt und die nächste Kiste wird bereits befüllt.
+
+Prüfung
+27 Tests bestanden. 62 aufeinanderfolgende Übergaben der Produktionsmaschine,
+6.951 Zeitpunkte für Reichweiten und Bewegungsstetigkeit, gleichzeitiges
+Greifen der drei Roboter und Weiterlauf bei Palettenwechsel geprüft.
+13 Seiten geprüft. Browserstichproben bei 440 und 635 Pixel Breite für
+Anlieferung, Kennzeichnung, Befüllung, Lichtvorhang und fertige Palette.
+
+Offen für weitere Prüfung
+Die Magazinplätze und ihre Anschläge im Detail darstellen. Die technische
+Illustration bildet weder reale Sicherheitslogik noch eine Abnahme ab.

@@ -285,7 +285,7 @@ export function createStudio(T, renderer, scene) {
     active=rooms[location];
     Object.values(rooms).forEach(room=>Object.values(room).forEach(o=>o.visible=room===active));
     if(!active)return;
-    active.rear.position.z=shop?(wide?-9:-7):(wide?-8:-5.5);
+    active.rear.position.z=shop?(wide?-9:-7):(wide?-9.2:-5.5);
     active.side.position.x=(wide?(shop?-8:-14):shop?-6.5:-10.8)-shipping*34;
     active.marks.scale.set(wide?1.67:1,1,wide?1.88:1);
     active.marks.position.z=wide?-1.98:0;

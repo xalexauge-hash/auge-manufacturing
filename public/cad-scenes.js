@@ -1,3 +1,5 @@
+import {createProduction} from './cad-pack-line.js';
+import {staticStock} from './cad-packing.js';
 import {createAutoTruck} from './cad-auto-truck.js';
 import {createGuard} from './cad-guard.js';
 import {fixturePlate,sensorBracket} from './cad-machined.js';
@@ -85,7 +87,9 @@ function packagingScene(m){
   const feed=conveyor(m,{length:3.6,width:.60,height:1.65});feed.group.rotation.y=Math.PI/2;put(feed.group,[0,0,-3.95]);structure.add(feed.group);
   const robotModels=PACK_BASES.map((p,i)=>{const r=createRobot(m,{reach:[1.45,1.4,1.5][i],gripWidth:i===1?.145:.5,gripTravel:i===1?.0105:.036,toolOffset:i===1?.355:.23,color:i===1?0xd2dce0:0xc53035});put(r.group,p);robots.add(r.group);return r;});
   const palletObject=pallet(m);put(palletObject,[-3,0,1.3]);mechanics.add(palletObject);
-  const crates=Array.from({length:4},()=>{const c=crate(m);group.add(c.group);const cargo=Array.from({length:4},(_,i)=>{const part=housingPart(m);part.scale.setScalar(.65);put(part,[(i%2?1:-1)*.10,.04,(i<2?-1:1)*.075]);c.group.add(part);batchRigid(part);return part;});return {...c,cargo};});
+  const prior=staticStock(group,m,true,true);
+  prior.userData.stock=true;
+  const crates=Array.from({length:16},()=>{const c=crate(m);group.add(c.group);const cargo=Array.from({length:4},(_,i)=>{const part=housingPart(m);part.scale.setScalar(.65);put(part,[(i%2?1:-1)*.10,.04,(i<2?-1:1)*.075]);c.group.add(part);batchRigid(part);return part;});return {...c,cargo};});
   const feedParts=Array.from({length:16},()=>{const p=housingPart(m);p.scale.setScalar(.65);group.add(p);batchRigid(p);return p;});
   const moving=housingPart(m);moving.scale.setScalar(.65);group.add(moving);batchRigid(moving);
   const cab=cabinet(m);put(cab,[1.55,0,-1.4]);controls.add(cab);
@@ -95,20 +99,27 @@ function packagingScene(m){
   [...crates.map(c=>c.group),...feedParts,moving].forEach(obj=>obj.userData.stock=true);
   // Long cable ladder linking the three stations.
   box(structure,m.dark,0,.3,-.65,6.4,.07,.12);for(let x=-3;x<=3;x+=.24)box(structure,m.aluminum,x,.34,-.65,.015,.01,.16);
-  function update(time,delivery=null){
-    const s=packagingState(time);
-    const palletPos=delivery?.pallet??[-3,0,1.3];
+  function update(time,delivery=null,line=null){
+    const s=line??packagingState(time);
+    const palletPos=delivery?.replacement??delivery?.pallet??[-3,0,1.3];
+    prior.visible=!!line&&!delivery.replacement;put(prior,palletPos);
     put(palletObject,palletPos);
     robotModels.forEach((r,i)=>{const p=s.robots[i],b=PACK_BASES[i];r.setTarget(p[0]-b[0],p[1]-b[1],p[2]-b[2],s.grips[i]);});
-    crates.forEach((c,i)=>{const state=s.crates[i];put(c.group,state.position);
-      if(delivery&&state.owner==='stack'&&time===0){
-        put(c.group,delivery.stack);c.group.position.y+=state.position[1]-.66;
-      }
+    crates.forEach((c,i)=>{
+      const state=s.crates[i];
+      c.group.visible=!!state&&!(delivery?.replacement&&i<3);
+      if(!c.group.visible)return;
+      put(c.group,state.position);
       if(state.owner==='pallet')c.group.position.add(V(...palletPos).sub(V(-3,0,1.3)));
       c.setFold(state.fold);c.cargo.forEach((p,j)=>p.visible=j<state.filled);});
-    const pairCount=Math.floor(s.consumed/2),cycle=Math.min(26,Math.max(0,time-3)-s.index*26),fillTime=cycle-8,slotTime=fillTime%2.4,advance=s.consumed%2===0&&s.movingPart?Math.max(0,Math.min(1,(slotTime-.55)/.65)):1,rows=pairCount-(pairCount>0&&s.movingPart&&s.consumed%2===0?1-advance:0);
-    feedParts.forEach((p,i)=>{p.visible=i>=s.consumed;if(p.visible)put(p,[(i%2?1:-1)*.115,1.65,-2.35-(Math.floor(i/2)-rows)*.36]);});
+    const pairCount=line?0:Math.floor(s.consumed/2),cycle=Math.min(26,Math.max(0,time-3)-s.index*26),fillTime=cycle-8,slotTime=fillTime%2.4,advance=s.consumed%2===0&&s.movingPart?Math.max(0,Math.min(1,(slotTime-.55)/.65)):1,rows=pairCount-(pairCount>0&&s.movingPart&&s.consumed%2===0?1-advance:0);
+    feedParts.forEach((p,i)=>{p.visible=!line&&i>=s.consumed;if(p.visible)put(p,[(i%2?1:-1)*.115,1.65,-2.35-(Math.floor(i/2)-rows)*.36]);});
     moving.visible=!!s.movingPart;if(s.movingPart)put(moving,[s.movingPart.position[0],s.movingPart.position[1]-.04875,s.movingPart.position[2]]);
+    if(line){
+      lower.animate((s.lowerTravel+8.12*THREE.MathUtils.smoothstep(time,8,13.5)+7.29*THREE.MathUtils.smoothstep(time,14,19.5)+6.46*THREE.MathUtils.smoothstep(time,20,25.5))/.45);
+      upper.animate(-s.upperTravel/.45);feed.animate(-time*.35/.45);
+      return s;
+    }
     const unit=v=>THREE.MathUtils.smoothstep(v,0,1),lowerProgress=unit(time/3);lower.animate(8.95*lowerProgress/.45);
     const traveled=s.index*4.8+2.4*unit((cycle-6.4)/1.6)+2.4*unit((cycle-17.6)/1.8);upper.animate(-traveled/.45);feed.animate(-rows*.36/.45);
     return {...s,caption:s.complete?'Charge vollständig · 4 volle Kisten auf der Palette':`${s.stackRemaining} im Stapel · ${s.loaded} / 16 Teile verpackt · ${s.palletized} / 4 palettiert`,clamped:robotModels.some(r=>r.clamped)};
@@ -132,6 +143,8 @@ export function createCadExperience(root){
     s.kit=createTrialKit(s,name,m);
     scene.add(s.manual.group,s.build.group,s.delivery.group,s.kit.group);
   }
+  const production=new THREE.Group();scene.add(production);
+  const markPart=createProduction(production,m);
   const truck=createAutoTruck(scene,m),guard=createGuard(scene,m);
   const logistics=createLogistics(scene,examples.inspection,m,batchRigid);
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -183,8 +196,10 @@ export function createCadExperience(root){
     const design=step===1||step===2;
     const reveal=inspect&&step===0&&p*38>=32;
     if(reveal){s.manual.group.visible=false;s.group.visible=true;}
-    const line=!inspect&&step===-1?lineCycle(state.time):null;
-    const delivery=truck(line?state.time:null);
+    production.visible=!inspect&&step===-1;
+    const delivery=truck(production.visible?state.time:null);
+    const line=delivery?lineCycle(state.time,delivery):null;
+    if(line)markPart(state.time);
     guard(example,reveal||step===-1||step===5||(step===6&&p>=.83)||(step===4&&p>.91),line?.access);
     if(!inspect||step!==-1)logistics(null);
     const shipping=step===6&&p<.83;
@@ -242,22 +257,32 @@ export function createCadExperience(root){
         }
       }
     }else{
-      result=inspect?logistics(state.time):s.update(line.motion,delivery);caption=result.caption;
-      view=detailView(s,inspect,inspect?result.local:line.motion);
+      result=inspect?logistics(state.time):s.update(state.time,delivery,line);caption=result.caption;
+      view=detailView(s,inspect,inspect?result.local:state.time);
       if(line){
         const t=state.time;
-        result.complete=line.complete;
-        if(t>=119)result.phase=6;
         if(line.access)signal='fault';
-        if(line.caption)caption=result.caption=line.caption;
-        if(t<15){
-          const x=-6.22-4.9*(1-THREE.MathUtils.smoothstep(t,0,3));
-          const u=THREE.MathUtils.smoothstep(t,10,15);
-          view={target:V(x,.9,0).lerp(V(0,1,-1.2),u).toArray(),
-            camera:V(x-2.37,3.54,4.65).lerp(V(...s.camera),u).toArray()};
-        }else if(t>=118){
-          const z=1.6+5.25*THREE.MathUtils.smoothstep(t,128,134);
-          view={target:[-3,1.18,z],camera:[1.63,4.3,z+5.19]};
+        view={target:[-.55,1.3,-1.62],camera:[6.75,8.52,12.85]};
+        if(!reduced.matches&&!orbitX&&!orbitY){
+          const shot=(a,b,c,d,eye,target)=>{
+            const f=THREE.MathUtils.smoothstep(t,a,b)*(1-THREE.MathUtils.smoothstep(t,c,d));
+            if(f>0)view={target:V(...view.target).lerp(V(...target),f).toArray(),
+              camera:V(...view.camera).lerp(V(...eye),f).toArray()};
+          };
+          const x=-6.22-4.71*(1-THREE.MathUtils.smoothstep(t,0,3));
+          shot(-2,-1,8,12,[x-2.37,3.54,4.65],[x,.9,0]);
+          shot(12,14,20,24,[-7.6,4.85,6.45],[-5.15,.95,0]);
+          shot(28,30,34,38,[4.3,4.9,-1.55],[0,1.85,-5.42]);
+          shot(39,42,49,53,[3.55,5.36,3.15],[0,1.78,-1.17]);
+          shot(54,56,71,74,[-.4,4.35,6.51],[-3.1,1.05,1.72]);
+          shot(77,79,84,87,[1.55,4.6,6.46],[-2.5,1.1,1.26]);
+          shot(94,96,102,105,[5.8,3.73,3.8],[3.1,1.49,0]);
+          shot(115,119,127,131,[2.94,5.75,3.63],[0,1.7,-1.13]);
+          shot(145,149,157,161,[-.4,4.35,6.51],[-3,1.05,1.72]);
+          shot(168,173,187,190,[5.7,3.68,4.6],[2.65,1.26,0]);
+          shot(205,209,215,220,[4.3,4.9,-1.55],[0,1.85,-5.42]);
+          shot(225,229,237,241,[3.55,5.36,3.15],[0,1.78,-1.17]);
+          shot(250,254,276,280,[-.4,4.35,6.51],[-3,1.05,1.72]);
         }
       }
       if(inspect){
