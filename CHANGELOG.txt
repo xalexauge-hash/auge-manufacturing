@@ -530,3 +530,9 @@ Das Referenzfoto wird nicht veröffentlicht. Keine CAD- oder Maßprüfung.
 75 Tests bestanden, Links und Dateien von 13 Seiten lokal geprüft.
 Detailwechsel in Chrome bei fünf Fensterbreiten mit WebGL und Canvas
 geprüft, zusätzlich bei zwei Breiten mit Animation und ohne JavaScript.
+
+Nachtrag · MIBS als Kundenprojekt · Basis 9aa1c06
+
+Startseite, Leistungsübersicht und Seitenbeschreibung ordnen das MIBS
+als Sonderanfertigung ein. Das Projekt bleibt mit Foto und der für den
+Kunden ausgelegten Spannungsversorgung an erster Stelle der Detailseite.

@@ -9,14 +9,14 @@ eleventyComputed:
   title: "{{ service.title | safe }}"
   seo:
     title: "{{ service.title | safe }} | AUGÉ Manufacturing"
-    description: "{{ service.summary if service.product else service.description | safe }}"
+    description: "{{ (service.summary if service.project else service.description) | safe }}"
 ---
 <section class="page-header service-head" id="aufgaben">
   <p class="eyebrow"><a href="/leistungen/">← Leistungen</a></p>
   <h1>{{ service.title }}</h1>
   <div class="service-lead">
     <div>
-      {% if service.product %}<h2 class="service-product"><span>{{ service.product }}</span> {{ service.productName }}</h2>{% endif %}
+      {% if service.project %}<h2 class="service-project"><span>Sonderanfertigung · {{ service.projectCode }}</span> {{ service.project }}</h2>{% endif %}
       <p class="intro">{{ service.description }}</p>
       {% if service.specification %}<p class="intro">{{ service.specification }}</p>{% endif %}
       {% if service.id == 'cnc' %}<a class="service-checklist" href="/maschinenpark/">Arbeitsraum und Maschinendaten <span aria-hidden="true">→</span></a>{% endif %}

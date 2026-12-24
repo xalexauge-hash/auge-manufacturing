@@ -142,13 +142,13 @@ main .page-header:is(.service-index,.service-head) h1{
 .service-example img[src$="fuehrung.jpg"]{object-position:50% 44%}
 .service-example img[src*="/fraesen.jpg"]{aspect-ratio:4/3;object-position:50% 30%}
 .service-lead .service-visual img[src$="/mibs.jpg"]{aspect-ratio:4/3}
-.service-head .service-product{
+.service-head .service-project{
   color:inherit;font-size:clamp(1.3rem,2.1vw,2rem);line-height:1.2;
   letter-spacing:-.025em;margin:0 0 1rem;hyphens:auto;overflow-wrap:anywhere;
 }
-.service-product span{display:block;font-size:1.65em;color:#ff9799;margin-bottom:.2rem}
-.service-product~.intro{margin:0}
-.service-product~.intro+.intro{margin-top:.85rem}
+.service-project span{display:block;font-size:.95rem;letter-spacing:.06em;text-transform:uppercase;color:#ff9799;margin-bottom:.45rem}
+.service-project~.intro{margin:0}
+.service-project~.intro+.intro{margin-top:.85rem}
 .service-delivery{
   position:relative;
   margin-top:clamp(2rem,5vw,5rem);

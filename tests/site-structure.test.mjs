@@ -43,6 +43,10 @@ test('workshop photos and MIBS specifications appear on the corresponding servic
   assert.match(cnc,/services\/fraesen\.jpg/);
   const controls=main('/leistungen/steuerungstechnik/').split('</section>')[0].replace(/&nbsp;|\u00a0/g,' ');
   assert.match(main('/leistungen/'),/services\/mibs\.jpg/);
+  assert.match(main('/'),/Kundenprojekt MIBS/);
+  assert.match(main('/leistungen/'),/\(MIBS\) ist eine Sonderanfertigung/);
+  assert.match(pages.get('/leistungen/steuerungstechnik/'),/<meta name="description" content="[^"]*Sonderanfertigung/);
+  assert.match(controls,/Sonderanfertigung/);
   assert.match(controls,/services\/mibs\.jpg/);
   assert.match(controls,/Mobiles Inbetriebnahmesystem/);
   assert.ok(controls.includes('Auf Kundenwunsch legten wir das MIBS für den Betrieb mit 230/400 V AC bzw. 48 V DC aus.'));
