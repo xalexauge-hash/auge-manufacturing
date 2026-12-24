@@ -3,375 +3,56 @@ layout: base.njk
 title: Kontakt
 seo:
     title: "Kontakt | AUGÉ Manufacturing in Riedering"
-    description: "Kontakt zu AUGÉ Manufacturing in Riedering. Senden Sie Ihre Anfrage zu Lohnfertigung, CNC-Fräsen, CAD-Konstruktion oder Baugruppenmontage schnell und direkt online."
+    description: "Telefon, E-Mail und Anschrift von AUGÉ Manufacturing in Riedering. Für Projektanfragen können Sie Zeichnungen und CAD-Modelle anhängen."
 ---
 
-<section class="page-header">
-    <h1>Kontakt</h1>
-    <p>Wir freuen uns auf Ihre Anfrage!</p>
-    <p>Standort: Riedering (bei Rosenheim). Wir beliefern Kunden in Rosenheim, Chiemgau, Oberbayern und München.</p>
+<section class="page-header inquiry-header">
+  <h1>Kontakt</h1>
+  <p>Beschreiben Sie Aufgabe und Ziel.</p>
 </section>
 
-<section class="expertise">
-    <div style="max-width: 900px; margin: 0 auto;">
-        <div style="display: grid; grid-template-columns: 1fr; gap: 3rem; margin-bottom: 3rem;">
-            <!-- Kontaktinformationen -->
-            <div>
-                <h3>Kontaktinformationen</h3>
-                <div style="background: #f9f9f9; padding: 2rem; border-radius: 8px;">
-                    <table style="width: 100%; border-collapse: collapse;">
-                        <tr style="border-bottom: 1px solid #ddd;">
-                            <td style="padding: 0.75rem 0; font-weight: bold; width: 30%;">Adresse:</td>
-                            <td style="padding: 0.75rem 0;">{{ company.contact.address }}</td>
-                        </tr>
-                        <tr style="border-bottom: 1px solid #ddd;">
-                            <td style="padding: 0.75rem 0; font-weight: bold;">Telefon:</td>
-                            <td style="padding: 0.75rem 0;"><a href="tel:{{ company.contact.phone }}">{{ company.contact.phone }}</a></td>
-                        </tr>
-                        <tr>
-                            <td style="padding: 0.75rem 0; font-weight: bold;">E-Mail:</td>
-                            <td style="padding: 0.75rem 0;"><a href="mailto:{{ company.contact.email }}">{{ company.contact.email }}</a></td>
-                        </tr>
-                    </table>
-                </div>
-            </div>
-
-        <!-- Kontaktformular -->
-        <div style="background: #f5f5f5; padding: 2rem; border-radius: 8px; margin-top: 3rem;">
-            <h2>Anfrage senden</h2>
-            <form name="contact" method="POST" action="/success/" enctype="multipart/form-data" data-netlify="true" data-netlify-honeypot="bot-field" id="contactForm">
-                <p style="display: none;">
-                    <label>Don't fill this out: <input name="bot-field" /></label>
-                </p>
-                <input type="hidden" name="form-name" value="contact">
-
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
-                    <div>
-                        <label for="name" style="display: block; margin-bottom: 0.5rem;"><strong>Name *</strong></label>
-                        <input type="text" id="name" name="name" required style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box;">
-                    </div>
-                    <div>
-                        <label for="email" style="display: block; margin-bottom: 0.5rem;"><strong>E-Mail *</strong></label>
-                        <input type="email" id="email" name="email" required style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box;">
-                    </div>
-                </div>
-                
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
-                    <div>
-                        <label for="phone" style="display: block; margin-bottom: 0.5rem;"><strong>Telefon</strong></label>
-                        <input type="tel" id="phone" name="phone" style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box;">
-                    </div>
-                    <div>
-                        <label for="company" style="display: block; margin-bottom: 0.5rem;"><strong>Unternehmen</strong></label>
-                        <input type="text" id="company" name="company" style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box;">
-                    </div>
-                </div>
-
-                <div style="margin-bottom: 1rem;">
-                    <label for="subject" style="display: block; margin-bottom: 0.5rem;"><strong>Betreff *</strong></label>
-                    <input type="text" id="subject" name="subject" required style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box;">
-                </div>
-
-                <div style="margin-bottom: 1rem;">
-                    <label for="message" style="display: block; margin-bottom: 0.5rem;"><strong>Nachricht *</strong></label>
-                    <textarea id="message" name="message" rows="6" required style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; font-family: inherit;"></textarea>
-                </div>
-
-                <div style="margin-bottom: 1rem;">
-                    <label style="display: block; margin-bottom: 0.5rem;"><strong>Dateien anhängen (.pdf, .step)</strong></label>
-                    <div id="dropZone" style="border: 2px dashed #ddd; border-radius: 4px; padding: 2rem; text-align: center; background: #fafafa; transition: all 0.3s; cursor: pointer;">
-                        <p style="margin: 0; color: #666;">📎 Dateien hier ablegen oder klicken zum Auswählen</p>
-                        <div id="fileList" style="margin: 1rem 0 0 0; font-size: 0.9rem; color: #333;"></div>
-                    </div>
-                    <!-- Pre-defined file inputs for Netlify form detection (max 15 files) -->
-                    <input type="file" name="file1" accept=".pdf,.step,.stp" style="display: none;" id="file1">
-                    <input type="file" name="file2" accept=".pdf,.step,.stp" style="display: none;" id="file2">
-                    <input type="file" name="file3" accept=".pdf,.step,.stp" style="display: none;" id="file3">
-                    <input type="file" name="file4" accept=".pdf,.step,.stp" style="display: none;" id="file4">
-                    <input type="file" name="file5" accept=".pdf,.step,.stp" style="display: none;" id="file5">
-                    <input type="file" name="file6" accept=".pdf,.step,.stp" style="display: none;" id="file6">
-                    <input type="file" name="file7" accept=".pdf,.step,.stp" style="display: none;" id="file7">
-                    <input type="file" name="file8" accept=".pdf,.step,.stp" style="display: none;" id="file8">
-                    <input type="file" name="file9" accept=".pdf,.step,.stp" style="display: none;" id="file9">
-                    <input type="file" name="file10" accept=".pdf,.step,.stp" style="display: none;" id="file10">
-                    <input type="file" name="file11" accept=".pdf,.step,.stp" style="display: none;" id="file11">
-                    <input type="file" name="file12" accept=".pdf,.step,.stp" style="display: none;" id="file12">
-                    <input type="file" name="file13" accept=".pdf,.step,.stp" style="display: none;" id="file13">
-                    <input type="file" name="file14" accept=".pdf,.step,.stp" style="display: none;" id="file14">
-                    <input type="file" name="file15" accept=".pdf,.step,.stp" style="display: none;" id="file15">
-                    <small style="color: #666; display: block; margin-top: 0.5rem;">Sie können mehrere Dateien hochladen (max. 8 MB gesamt). Unterstützte Formate: PDF, STEP (.step, .stp). Für größere Dateien senden Sie diese bitte direkt per E-Mail an <a href="mailto:info@auge-manufacturing.de" style="color: #0066cc;">info@auge-manufacturing.de</a>.</small>
-                </div>
-
-                <p style="font-size: 0.9rem; color: #666; margin-bottom: 1rem;">* Pflichtfelder</p>
-
-                <div style="margin-bottom: 1rem; padding: 1rem; background: #f9f9f9; border-radius: 4px; border-left: 4px solid #0066cc;">
-                    <label style="display: flex; align-items: flex-start; gap: 0.5rem; cursor: pointer;">
-                        <input type="checkbox" name="datenschutz" required style="margin-top: 0.25rem; min-width: 16px;">
-                        <span style="font-size: 0.9rem; color: #333;">
-                            Ich habe die <a href="/datenschutz/" target="_blank" style="color: #0066cc; text-decoration: underline;">Datenschutzerklärung</a> zur Kenntnis genommen und stimme der Verarbeitung meiner Daten zu. *
-                        </span>
-                    </label>
-                </div>
-
-                <button type="submit" class="btn-quote" style="width: 100%; border: none; cursor: pointer; font-size: 1rem;">ANFRAGE SENDEN</button>
-            </form>
-        </div>
-
-        <p style="text-align: center; color: #666; margin-top: 2rem;">
-            <strong>Hinweis:</strong> Ihre Anfrage wird direkt an {{ company.contact.email }} gesendet. Wir werden uns schnellstmöglich bei Ihnen melden.
-        </p>
-    </div>
-</section>
-
-<script>
-// Drag & Drop functionality with pre-defined file inputs (max 5 files)
-const dropZone = document.getElementById('dropZone');
-const fileList = document.getElementById('fileList');
-const fileInputs = [null, 
-    document.getElementById('file1'),
-    document.getElementById('file2'),
-    document.getElementById('file3'),
-    document.getElementById('file4'),
-    document.getElementById('file5'),
-    document.getElementById('file6'),
-    document.getElementById('file7'),
-    document.getElementById('file8'),
-    document.getElementById('file9'),
-    document.getElementById('file10'),
-    document.getElementById('file11'),
-    document.getElementById('file12'),
-    document.getElementById('file13'),
-    document.getElementById('file14'),
-    document.getElementById('file15')
-];
-
-const MAX_FILES = 15;
-let selectedFiles = [];
-let tempFileInput = null;
-
-// Create temporary file input for selection
-function createTempInput() {
-    if (tempFileInput) {
-        tempFileInput.remove();
-    }
-    tempFileInput = document.createElement('input');
-    tempFileInput.type = 'file';
-    tempFileInput.accept = '.pdf,.step,.stp';
-    tempFileInput.style.display = 'none';
-    tempFileInput.multiple = true;
-    document.body.appendChild(tempFileInput);
-    
-    tempFileInput.addEventListener('change', (e) => {
-        addFiles(e.target.files);
-    });
-}
-
-createTempInput();
-
-// Click to open file picker
-dropZone.addEventListener('click', () => tempFileInput.click());
-
-// Prevent default drag behaviors
-['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
-    dropZone.addEventListener(eventName, preventDefaults, false);
-    document.body.addEventListener(eventName, preventDefaults, false);
-});
-
-function preventDefaults(e) {
-    e.preventDefault();
-    e.stopPropagation();
-}
-
-// Highlight drop zone when dragging over
-['dragenter', 'dragover'].forEach(eventName => {
-    dropZone.addEventListener(eventName, () => {
-        dropZone.style.borderColor = '#0066cc';
-        dropZone.style.background = '#e8f4ff';
-    });
-});
-
-['dragleave', 'drop'].forEach(eventName => {
-    dropZone.addEventListener(eventName, () => {
-        dropZone.style.borderColor = '#ddd';
-        dropZone.style.background = '#fafafa';
-    });
-});
-
-// Handle dropped files
-dropZone.addEventListener('drop', (e) => {
-    const dt = e.dataTransfer;
-    addFiles(dt.files);
-});
-
-function addFiles(newFiles) {
-    // Add new files to existing array (max 15)
-    Array.from(newFiles).forEach(file => {
-        if (selectedFiles.length >= MAX_FILES) {
-            alert('Maximal 15 Dateien können hochgeladen werden.');
-            return;
-        }
-        if (!selectedFiles.some(f => f.name === file.name && f.size === file.size)) {
-            selectedFiles.push(file);
-        }
-    });
-    updateFileInputs();
-    updateFileList();
-}
-
-function removeFile(index, event) {
-    if (event) {
-        event.stopPropagation();
-    }
-    selectedFiles.splice(index, 1);
-    updateFileInputs();
-    updateFileList();
-}
-
-function updateFileInputs() {
-    // Clear all file inputs first
-    for (let i = 1; i <= MAX_FILES; i++) {
-        const dt = new DataTransfer();
-        fileInputs[i].files = dt.files;
-    }
-    
-    // Assign each file to a separate input field
-    selectedFiles.forEach((file, index) => {
-        const dt = new DataTransfer();
-        dt.items.add(file);
-        fileInputs[index + 1].files = dt.files;
-    });
-}
-
-function updateFileList() {
-    if (selectedFiles.length === 0) {
-        fileList.innerHTML = '';
-        return;
-    }
-    
-    const MAX_SIZE_BYTES = 8 * 1024 * 1024; // 8 MB
-    
-    // Calculate total size
-    const totalSize = selectedFiles.reduce((sum, file) => sum + file.size, 0);
-    const isOverLimit = totalSize > MAX_SIZE_BYTES;
-    
-    // Helper function to format file size
-    function formatFileSize(bytes) {
-        if (bytes < 1024) return bytes + ' B';
-        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(2) + ' KB';
-        return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
-    }
-    
-    let html = '<div style="text-align: left;">';
-    html += `<strong>${selectedFiles.length} Datei(en) ausgewählt:</strong><br>`;
-    
-    selectedFiles.forEach((file, index) => {
-        const fileSize = file.size;
-        const isFileOverLimit = fileSize > MAX_SIZE_BYTES;
-        const fileSizeStr = formatFileSize(fileSize);
-        const bgColor = isFileOverLimit ? '#ffe6e6' : 'white';
-        const textColor = isFileOverLimit ? '#dc3545' : '#333';
-        
-        html += `
-            <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.5rem; background: ${bgColor}; border-radius: 4px; margin-top: 0.5rem; border: ${isFileOverLimit ? '1px solid #dc3545' : '1px solid #eee'};">
-                <div style="flex: 1; overflow: hidden; margin-right: 0.5rem;">
-                    <div style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: ${textColor};">${file.name}</div>
-                    <div style="font-size: 0.85rem; color: ${isFileOverLimit ? '#dc3545' : '#666'}; margin-top: 0.25rem;">
-                        ${fileSizeStr}${isFileOverLimit ? ' <strong>(zu groß!)</strong>' : ''}
-                    </div>
-                </div>
-                <button type="button" onclick="removeFile(${index}, event)" style="background: #dc3545; color: white; border: none; border-radius: 50%; width: 24px; height: 24px; cursor: pointer; font-weight: bold; flex-shrink: 0;">✕</button>
-            </div>
-        `;
-    });
-    
-    // Total size summary
-    const totalSizeStr = formatFileSize(totalSize);
-    const limitStr = formatFileSize(MAX_SIZE_BYTES);
-    const summaryBgColor = isOverLimit ? '#ffe6e6' : '#e8f4ff';
-    const summaryTextColor = isOverLimit ? '#dc3545' : '#0066cc';
-    const summaryBorder = isOverLimit ? '2px solid #dc3545' : '2px solid #0066cc';
-    
-    html += `
-        <div style="margin-top: 1rem; padding: 0.75rem; background: ${summaryBgColor}; border-radius: 4px; border: ${summaryBorder}; font-weight: bold; color: ${summaryTextColor};">
-            Gesamt: ${totalSizeStr} / ${limitStr}
-            ${isOverLimit ? '<br><span style="font-size: 0.9rem;">⚠️ Limit überschritten! Bitte Dateien entfernen.</span>' : ''}
-        </div>
-    `;
-    
-    html += '</div>';
-    fileList.innerHTML = html;
-    
-    // Update submit button state
-    const submitButton = document.querySelector('button[type="submit"]');
-    if (isOverLimit) {
-        submitButton.disabled = true;
-        submitButton.style.opacity = '0.5';
-        submitButton.style.cursor = 'not-allowed';
-    } else {
-        submitButton.disabled = false;
-        submitButton.style.opacity = '1';
-        submitButton.style.cursor = 'pointer';
-    }
-}
-
-// Make removeFile available globally
-window.removeFile = removeFile;
-
-// Handle form submission via AJAX to properly attach files
-document.getElementById('contactForm').addEventListener('submit', function(e) {
-    e.preventDefault();
-    
-    // Check total file size
-    const MAX_SIZE_BYTES = 8 * 1024 * 1024;
-    const totalSize = selectedFiles.reduce((sum, file) => sum + file.size, 0);
-    
-    if (totalSize > MAX_SIZE_BYTES) {
-        alert('Die Gesamtgröße der Dateien überschreitet 8 MB. Bitte entfernen Sie einige Dateien.');
-        return;
-    }
-    
-    // Create FormData from the form
-    const formData = new FormData(this);
-    
-    // Remove the empty static file inputs
-    formData.delete('file1');
-    formData.delete('file2');
-    formData.delete('file3');
-    formData.delete('file4');
-    formData.delete('file5');
-    formData.delete('file6');
-    formData.delete('file7');
-    formData.delete('file8');
-    formData.delete('file9');
-    formData.delete('file10');
-    formData.delete('file11');
-    formData.delete('file12');
-    formData.delete('file13');
-    formData.delete('file14');
-    formData.delete('file15');
-    
-    // Add each selected file with its proper field name
-    selectedFiles.forEach((file, index) => {
-        formData.append(`file${index + 1}`, file);
-    });
-    
-    // Submit to Netlify
-    fetch('/', {
-        method: 'POST',
-        body: formData
-    })
-    .then(response => {
-        if (response.ok) {
-            window.location.href = '/success/';
-        } else {
-            throw new Error('Submission failed');
-        }
-    })
-    .catch(error => {
-        console.error('Error:', error);
-        alert('Es gab einen Fehler beim Senden. Bitte versuchen Sie es erneut.');
-    });
-});
-</script>
-</script>
-
+<div class="inquiry">
+  <address id="direct">
+    <a href="tel:{{ company.contact.phone }}">{{ company.phone }}</a>
+    <a href="mailto:{{ company.email }}">{{ company.email }}</a>
+    <p><strong>{{ company.name }}</strong><br>{{ company.street }}<br>{{ company.postalCode }} {{ company.city }}</p>
+  </address>
+  <section aria-labelledby="request">
+    <h2 id="request">Projektanfrage</h2>
+    <p>Felder mit * sind erforderlich.</p>
+    <form name="contact" method="POST" action="/success/" enctype="multipart/form-data" data-netlify="true" data-netlify-honeypot="bot-field" id="contactForm">
+      <p hidden><label>Bitte leer lassen <input name="bot-field"></label></p>
+      <input type="hidden" name="form-name" value="contact">
+      <div class="inquiry-pair">
+        <label>Name *<input name="name" id="name" autocomplete="name" required></label>
+        <label>E-Mail *<input type="email" name="email" id="email" autocomplete="email" required></label>
+      </div>
+      <div class="inquiry-pair">
+        <label>Telefon<input type="tel" name="phone" id="phone" autocomplete="tel"></label>
+        <label>Unternehmen<input name="company" id="company" autocomplete="organization"></label>
+      </div>
+      <label>Betreff *<input name="subject" id="subject" required></label>
+      <label>Nachricht *<textarea name="message" id="message" rows="5" required></textarea></label>
+      <div>
+        <button type="button" id="dropZone" aria-describedby="formats" hidden>Dateien auswählen oder hier ablegen</button>
+        <input type="file" name="file1" id="file1" aria-label="Anhang 1" aria-describedby="formats" accept=".pdf,.step,.stp">
+        <small id="formats">Bis zu 15 Dateien als PDF oder STEP (.step, .stp), insgesamt höchstens 8 MB. Größere Dateien bitte <a href="mailto:{{ company.email }}">per E-Mail senden</a>.</small>
+        <details id="moreFiles">
+          <summary>Weitere Dateien anhängen</summary>
+          {% for i in range(2,16) %}
+          <input type="file" name="file{{ i }}" id="file{{ i }}" aria-label="Anhang {{ i }}" aria-describedby="formats" accept=".pdf,.step,.stp">
+          {% endfor %}
+        </details>
+        <ul id="fileList"></ul>
+        <div role="status" id="fileStatus"></div>
+      </div>
+      <label class="inquiry-consent">
+        <input type="checkbox" name="datenschutz" required>
+        <span>Ich habe die <a href="/datenschutz/" target="_blank" rel="noopener">Datenschutzerklärung</a> zur Kenntnis genommen und stimme der Verarbeitung meiner Daten zu. *</span>
+      </label>
+      <button type="submit" class="btn-quote">Anfrage senden</button>
+      <div role="alert" id="sendError"></div>
+    </form>
+  </section>
+</div>
+<script src="/public/contact.js?v=r15" defer></script>

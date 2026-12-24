@@ -1,0 +1,28 @@
+<svg class="technical-drawing" viewBox="0 0 240 120" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+  <path class="datum" d="M8 16V8h8m208 0h8v8M8 104v8h8m208 0h8v-8M0 60H240M120 0V120"/>
+  {% if drawing == 'cnc' %}
+    <path d="M92 10v17l8 7h40l8-7V10zM92 25h56M100 34l7 14h26l7-14m-36 8h32M45 73h56v11h37V73h57v22H45zM34 95h172v8H34zM61 73v22m118-22v22"/>
+    <path class="accent" d="M112 48v30h16V48m-16 13 16-10m-16 20 16-10m-11 17 11-7"/>
+    <path class="trace" pathLength="1" d="M72 48h26l10 17m60-17h-26l-10 17M89 44l9 4-9 4m62-8-9 4 9 4"/>
+  {% elif drawing == 'steuerungstechnik' %}
+    <path d="M34 102h76l-6-10H40zM46 92V81h53v11M54 81a18 18 0 0 1 36 0ZM60 67 96 24m-7 52 28-37m-7-26 65 21m-72 3 65 14m11-15 10 5v10l-12 1m-15 0v9h20v-9"/>
+    <circle cx="106" cy="25" r="13"/><circle cx="172" cy="44" r="11"/>
+    <path class="accent" d="M155 61h34v7h-34zM159 68v15h6m20-15v15h-6m-15-8h16v16h-16z"/>
+    <g class="accent"><circle cx="106" cy="25" r="5"/><circle cx="172" cy="44" r="4"/><circle cx="72" cy="77" r="7"/></g>
+    <path class="trace" pathLength="1" d="M48 54A75 75 0 0 1 94 9M200 37A81 81 0 0 1 204 91l-4-8m4 8 7-5"/>
+  {% elif drawing == 'digitalisierung-ki' %}
+    <path d="M27 21v78h187M24 37h6m-6 22h6m-6 22h6m27 15v6m32-6v6m32-6v6m32-6v6m32-6v6"/>
+    <path class="datum" d="M28 37h185M28 81h185m-23-61v78" stroke-dasharray="3 4"/>
+    <path d="M31 77h14l6-6 7 11 8-24 6 19h12l6-7 7 11 9-24 6 20h12l6-7 7 9 8-25 7 22h13l6-7 7 10"/>
+    <path class="trace" pathLength="1" d="M178 79l12-52 10 48h13M184 27a6 6 0 1 0 12 0 6 6 0 1 0-12 0"/>
+  {% elif drawing == 'sondermaschinen' %}
+    <path d="M28 88h184v10H28zM45 98v10m150-10v10M55 88V28h10v60m110 0V28h10v60M51 17h138v11H51zM65 34h110M102 28v22h36V28M110 50v13h20V50M89 88v-9h62v9"/>
+    <path class="accent" d="M112 63h16v9h-16zM102 79v-7h36v7"/>
+    <path class="trace" pathLength="1" d="M26 69h51l-7-6m7 6-7 6m88-6h56l-7-6m7 6-7 6M149 43v18l-5-5m5 5 5-5"/>
+  {% else %}
+    <circle cx="57" cy="48" r="15"/><circle cx="183" cy="48" r="15"/>
+    <path d="M27 96v-8q0-18 30-18t30 18v8zM153 96v-8q0-18 30-18t30 18v8z"/>
+    <path class="accent" d="M87 18h66v29h-13v13l-15-13H87zM99 28h42m-42 9h28"/>
+    <path class="trace" pathLength="1" d="M100 79h40l-6-6m6 14h-40l6 6"/>
+  {% endif %}
+</svg>

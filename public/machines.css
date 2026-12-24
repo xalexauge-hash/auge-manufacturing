@@ -1,0 +1,212 @@
+main .machine-heading.page-header {
+  padding: 138px max(5%, calc((100% - 1200px) / 2)) 32px;
+}
+main .machine-heading.page-header::after { content: none; }
+main .machine-heading h1 { font-size: clamp(1.95rem, 6vw, 4rem); }
+main .machine-heading > p { margin: 18px 0 24px; }
+.machine-data {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0;
+  border-top: 1px solid #aeb8b2;
+  padding-top: 18px;
+  gap: 14px;
+}
+.machine-data dt { color: #475752; font-size: .96rem; }
+.machine-data dd {
+  margin: 0;
+  color: #172226;
+  font-size: clamp(1.08rem, 2vw, 1.55rem);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.machine-lab, .machine-process { margin: 0 auto; width: min(90%, 1200px); }
+.machine-lab { padding-top: 32px; }
+.machine-lab [hidden] { display: none; }
+.machine-lab button { font: inherit; border: 0; cursor: pointer; }
+.machine-lab button:focus-visible { outline: 3px solid #ab202e; outline-offset: 3px; z-index: 1; }
+.machine-select {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background: #cbd2cd;
+  border: 1px solid #cbd2cd;
+}
+.machine-select button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  background: #f2f4ef;
+  padding: 18px 26px;
+  text-align: left;
+  color: #45554f;
+}
+.machine-select button:disabled { opacity: 1; cursor: default; }
+.machine-select button:enabled:hover { background: #e5e9e3; }
+.machine-select button strong { font-size: 1.5rem; color: #172226; }
+.machine-select button > span { font-size: .94rem; line-height: 1.45; }
+.machine-select button span span { display: block; }
+.machine-select button[aria-pressed=true]:enabled {
+  background: #172226;
+  color: #e5ebe8;
+  box-shadow: inset 0 -4px #d43240;
+}
+.machine-select button[aria-pressed=true] strong { color: white; }
+.machine-explorer {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(325px, 1fr);
+  border: 1px solid #cbd2cd;
+  border-top: 0;
+}
+.machine-stage {
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 45%, #fafbf8, #d9e0db);
+}
+.machine-stage canvas { display: block; width: 100%; height: 100%; position: absolute; inset: 0; }
+.machine-stage { min-height: 480px; }
+#machine-caption-name {
+  position: absolute;
+  top: 16px;
+  left: 18px;
+  color: #23322e;
+  font-size: .79rem;
+  font-weight: 650;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+#machine-caption-name::before {
+  content: "";
+  display: inline-block;
+  width: 18px;
+  height: 3px;
+  margin-right: 9px;
+  background: #ad242c;
+  vertical-align: middle;
+}
+.machine-hotspots button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border: 1px solid #fff;
+  border-radius: 50%;
+  background: #ad242c;
+  color: #fff;
+  width: 36px;
+  height: 36px;
+  font-weight: 700;
+  box-shadow: 0 0 0 5px #b5263024;
+}
+.machine-hotspots [data-door="open"] { height: 68px; border-radius: 18px; font-size: 1.2rem; }
+.machine-hotspots [data-feature] { padding: 0; }
+.machine-lab button svg { display: block; margin: auto; pointer-events: none; }
+.machine-hotspots [data-door="close"] { background: #293630; }
+.machine-hotspots button:hover, .machine-hotspots button[aria-pressed=true] {
+  background: #172226;
+  box-shadow: 0 0 0 5px #17222633;
+}
+.machine-hotspots button:focus-visible { outline-color: white; box-shadow: 0 0 0 8px #172226; }
+.machine-hotspots [data-feature]::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  top: 50%;
+  left: 50%;
+  height: 2px;
+  width: var(--pin-length, 0);
+  background: white;
+  transform-origin: left center;
+  transform: rotate(var(--pin-angle, 0deg)) translateX(16px);
+  filter: drop-shadow(0 1px 1px #18242a);
+}
+.machine-inspector {
+  background: #fafbf8;
+  padding: clamp(20px, 3vw, 40px);
+  border-left: 1px solid #cbd2cd;
+  align-content: center;
+}
+.machine-inspector button {
+  background: transparent;
+  color: #172226;
+  border-top: 1px solid #cbd2cd;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  padding: 13px 0;
+  gap: 12px;
+  text-align: left;
+  font-weight: 600;
+}
+.machine-inspector button span {
+  display: grid;
+  place-items: center;
+  height: 1.9rem;
+  color: #ad242c;
+  min-width: 1.9rem;
+  text-align: center;
+  line-height: 1.75rem;
+  border-radius: 50%;
+  background: #f6e8e7;
+}
+.machine-inspector button:hover, .machine-inspector button[aria-pressed=true] { color: #a1202d; }
+.machine-inspector button[aria-pressed=true] span { background: #172226; color: white; }
+#machine-readout {
+  min-height: 175px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+#machine-feature-title { font-size: .95rem; color: #46564f; }
+#machine-feature-value {
+  font-size: clamp(1.3rem, 1.8vw, 1.55rem);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  letter-spacing: -.025em;
+  color: #a1202d;
+  margin: 3px 0 10px;
+}
+.machine-inspector p { font-size: 1rem; color: #35433e; margin: 0; }
+.machine-inspector button { overflow-wrap: anywhere; }
+.vacuum-info { margin: 24px auto; }
+.vacuum-info dt { font-weight: 650; }
+.vacuum-info dd { margin: 0; }
+.machine-stage:has([data-feature="vacuum"][aria-pressed=true]) #machine-caption-name {
+  background: #f7faf6ee;
+  border-radius: 4px;
+  padding: 5px 8px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .machine-hotspots button, .machine-select button, .machine-inspector button span {
+    transition: background-color .18s, color .18s, box-shadow .18s;
+  }
+}
+.machine-process { padding-block: 36px 64px; }
+.machine-process h2 { font-size: clamp(1.4rem, 3vw, 2.2rem); margin: 0; line-height: 1.2; }
+.machine-process p { max-width: 72ch; margin: 12px 0; }
+.machine-process a { display: inline-block; padding: 10px 0; color: #a1202d; font-weight: 600; text-underline-offset: .25em; }
+@media (max-width: 900px) {
+  main .machine-heading.page-header { padding-top: 118px; }
+  html:not(.js) main .machine-heading.page-header { padding-top: 28px; }
+  .machine-explorer { grid-template-columns: 1fr; }
+  .machine-stage { min-height: 0; height: clamp(290px, 74vw, 440px); }
+  .machine-inspector { border-left: 0; border-top: 1px solid #cbd2cd; }
+  #machine-readout { min-height: 0; }
+  #machine-caption-name { left: 14px; top: 10px; font-size: .72rem; }
+  .machine-select button { padding: 16px; }
+}
+@media (max-width: 720px) {
+  main .machine-heading.page-header { padding-bottom: 20px; }
+  main .machine-heading > p { margin: 12px 0 16px; font-size: 1rem; }
+  .machine-data { grid-template-columns: 1fr; padding-top: 12px; gap: 8px; }
+  .machine-data > div { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+  .machine-data dt { font-size: .88rem; }
+  .machine-data dd { font-size: .95rem; }
+  .machine-select button { display: block; padding: 12px; }
+  .machine-select button strong { font-size: 1.22rem; }
+  .machine-select button > span { display: block; font-size: clamp(.78rem, 3.6vw, .95rem); }
+  .machine-lab { padding-top: 20px; }
+  .machine-inspector { padding: 18px 16px 8px; }
+  .machine-process { padding-block: 28px 40px; }
+}

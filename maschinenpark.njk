@@ -2,89 +2,72 @@
 layout: base.njk
 title: Maschinenpark
 seo:
-    title: "Maschinenpark | CNC-Fräsmaschinen, CAD/CAM & Messtechnik"
-    description: "Moderner Maschinenpark mit CNC-Fräsmaschinen, CAD/CAM und Messtechnik. Erfahren Sie mehr über Kapazitäten, Präzision und Fertigungsmöglichkeiten von AUGÉ Manufacturing."
+  title: "Maschinenpark | Kondia A10 | AUGÉ Manufacturing"
+  description: "Die beiden CNC-Fräszentren von AUGÉ Manufacturing im Vergleich. Karina hat einen Tellerwechsler mit 22 Plätzen, Katrina einen Revolverwechsler mit 24 Plätzen."
 ---
-
-<style>
-    @media (max-width: 768px) {
-        .machine-grid {
-            grid-template-columns: 1fr !important;
-        }
-    }
-</style>
-
-<section class="page-header">
-    <h1>Unser Maschinenpark</h1>
-    <p>Moderne CNC-Technologie für höchste Präzision</p>
+<link rel="stylesheet" href="/public/machines.css?v=symbole">
+{% macro featureIcon(key) %}
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    {% if key == 'workspace' %}<path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10"/>
+    {% elif key == 'spindle' %}<path d="M6 3h12v6l-3 5H9L6 9zM6 9h12m-8 5v6l2 2 2-2v-6m-4 4 4-2"/>
+    {% elif key == 'tools' %}<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path stroke-width="3" d="M12 6h.01M7 9h.01M7 15h.01M12 18h.01M17 15h.01M17 9h.01"/>
+    {% elif key == 'coolant' %}<path d="M12 2C10 6 5 11 5 15a7 7 0 0014 0c0-4-5-9-7-13zM9 15q0 3 3 3"/>
+    {% elif key == 'vacuum' %}<path d="M3 15h18v5H3zM7 15v5m5-5v5m5-5v5M7 3v9m-3-3 3 3 3-3m7-6v9m-3-3 3 3 3-3"/>
+    {% endif %}
+  </svg>
+{% endmacro %}
+<section class="page-header machine-heading">
+  <h1>Maschinenpark</h1>
+  <p>Beide CNC-Fräszentren vom Typ <span id="machine-model">Kondia A10</span> arbeiten mit drei Achsen.</p>
+  <dl class="machine-data">
+    <div data-spec="workspace"><dt>Arbeitsraum</dt><dd>1.000 × 500 × 600 mm</dd></div>
+    <div data-spec="spindle"><dt>Spindel</dt><dd>8.000 U/min · 20 kW</dd></div>
+    <div data-spec="coolant"><dt>Innere Kühlmittelzufuhr</dt><dd>20 bar</dd></div>
+  </dl>
 </section>
-
-<section class="expertise">
-    <div style="max-width: 900px; margin: 0 auto;">
-        <h2>Verfügbare Maschinen</h2>
-        
-        <div style="margin: 3rem 0;">
-            <h3 style="color: #cc2128; font-size: 2rem; font-weight: bold; margin-bottom: 0.5rem;">Karina</h3>
-            <p style="color: #666; margin-bottom: 1.5rem;">Kondia A10</p>
-            <div class="machine-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start;">
-                <div>
-                    <img src="/public/images/karina.jpg" alt="Karina Kondia A10 – 3-Achs CNC‑Fräszentrum in Riedering" style="width: 100%; max-width: 400px; height: auto; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.12);">
-                    <p style="font-size:0.9rem; color:#666; margin-top:0.5rem;">Karina (Kondia A10) – geeignet für Einzelteile und Kleinserien.</p>
-                </div>
-                <div style="background: #f9f9f9; padding: 1.5rem; border-radius: 8px; border-left: 4px solid #cc2128;">
-                    <p><strong>Achsen:</strong> 3</p>
-                    <p><strong>Arbeitsbereich:</strong> 1000 × 500 × 600 mm</p>
-                    <p><strong>Spindel-Leistung:</strong> 20 kW</p>
-                    <p><strong>Spindel-Drehzahl:</strong> 7000 rpm</p>
-                    <p><strong>Wiederholgenauigkeit:</strong> ±0.005 mm</p>
-                    <p><strong>Innere Kühlmittelzufuhr:</strong> 20 Bar</p>
-                </div>
-            </div>
-        </div>
-
-        <div style="margin: 3rem 0;">
-            <h3 style="color: #48494B; font-size: 2rem; font-weight: bold; margin-bottom: 0.5rem;">Katrina</h3>
-            <p style="color: #666; margin-bottom: 1.5rem;">Kondia A10</p>
-            <div class="machine-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start;">
-                <div>
-                    <img src="/public/images/katrina.png" alt="Katrina Kondia A10 – 3-Achs CNC‑Fräszentrum, Riedering" style="width: 100%; max-width: 400px; height: auto; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.12);">
-                    <p style="font-size:0.9rem; color:#666; margin-top:0.5rem;">Katrina (Kondia A10) – hohe Steifigkeit für anspruchsvolle Zerspanung.</p>
-                </div>
-                <div style="background: #f9f9f9; padding: 1.5rem; border-radius: 8px; border-left: 4px solid #cc2128;">
-                    <p><strong>Achsen:</strong> 3</p>
-                    <p><strong>Arbeitsbereich:</strong> 1000 × 500 × 600 mm</p>
-                    <p><strong>Spindel-Leistung:</strong> 20 kW</p>
-                    <p><strong>Spindel-Drehzahl:</strong> 7000 rpm</p>
-                    <p><strong>Wiederholgenauigkeit:</strong> ±0.005 mm</p>
-                    <p><strong>Innere Kühlmittelzufuhr:</strong> 20 Bar</p>
-                </div>
-            </div>
-        </div>
-
-        <div style="margin: 3rem 0;">
-            <h3 style="color: #333; margin-bottom: 1rem;">Messmittel</h3>
-            <div style="background: #f9f9f9; padding: 1.5rem; border-radius: 8px; border-left: 4px solid #007bff;">
-                <p><strong>Digitale Schieblehre:</strong> Mitutuyo / Mahr</p>
-                <p><strong>Oberflächenrauheitsmessgerät:</strong> ATP HRT-120</p>
-                <p><strong>Digitale Bügelmessschrauben:</strong> Mitutuyo / Mahr / Filetta</p>
-                <p><strong>Innenmikrometer:</strong> Mitutuyo</p>
-                <p><strong>Innen-Feinmessgerät:</strong> Helios-Preisser</p>
-                <p><strong>Tiefenmikrometer:</strong> Mitutuyo</p>
-            </div>
-        </div>
-
-        <div style="margin: 3rem 0;">
-            <h3 style="color: #333; margin-bottom: 1rem;">CAD / CAM</h3>
-            <div style="background: #f9f9f9; padding: 1.5rem; border-radius: 8px; border-left: 4px solid #007bff;">
-                <p><strong>CAD-Software:</strong> Inventor 2026 Professional</p>
-                <p><strong>CAM-Programmierung:</strong> Inventor CAM - Ultimate</p>
-            </div>
-        </div>
+<section class="machine-lab" aria-label="Maschinenvergleich">
+  <div class="machine-select" role="group" aria-label="Maschine auswählen">
+    <button type="button" data-machine="karina" disabled>
+      <strong>Karina</strong><span><span data-changer>Tellerwechsler</span><span data-capacity>22 Werkzeugplätze</span></span>
+    </button>
+    <button type="button" data-machine="katrina" disabled>
+      <strong>Katrina</strong><span><span data-changer>Revolverwechsler</span><span data-capacity>24 Werkzeugplätze</span></span>
+    </button>
+  </div>
+  <div class="vacuum-info" data-spec="vacuum">
+    <dl><dt>Vakuumspannplatte</dt><dd>Vakuumpumpe BUSCH R5</dd></dl>
+    <p>Die Pumpe erzeugt den Unterdruck, der flache Werkstücke auf Karinas großer Rasterplatte hält.</p>
+  </div>
+  {% set details = {workspace: "Arbeitsraum", spindle: "Spindel", tools: "Werkzeugwechsler", coolant: "Kühlmitteldüsen", vacuum: "Vakuumspannplatte"} %}
+  <div class="machine-explorer" hidden>
+    <div class="machine-stage">
+      <canvas id="machine-canvas" role="img" aria-label="Schematische Ansicht des Fräszentrums" aria-describedby="machine-caption-name"></canvas>
+      <span id="machine-caption-name"></span>
+      <div class="machine-hotspots" role="group" aria-label="Maschinendetails">
+        <button type="button" data-door="open" aria-label="Türen öffnen">↔</button>
+        {% for key, label in details %}
+        <button type="button" data-feature="{{ key }}" aria-label="{{ label }}" title="{{ label }}" aria-controls="machine-readout" hidden>{{ featureIcon(key) }}</button>
+        {% endfor %}
+        <button type="button" data-door="close" aria-label="Türen schließen und zurücksetzen" hidden>×</button>
+      </div>
     </div>
+    <div class="machine-inspector">
+      <div id="machine-readout" role="status" aria-atomic="true">
+        <span id="machine-feature-title" hidden></span>
+        <strong id="machine-feature-value" hidden></strong>
+        <p id="machine-feature-copy">Öffnen Sie die Türen mit dem Pfeil oder wählen Sie ein Detail aus der Liste.</p>
+      </div>
+      {% for key, label in details %}
+      <button type="button" data-detail="{{ key }}" aria-pressed="false" aria-controls="machine-readout">
+        <span>{{ featureIcon(key) }}</span>{{ label }}
+      </button>
+      {% endfor %}
+    </div>
+  </div>
 </section>
-
-<section style="background: #f5f5f5; padding: 3rem 2rem; text-align: center;">
-    <h2>Mehr erfahren</h2>
-    <p>Möchten Sie unsere Maschinen besichtigen oder haben Fragen zu unseren Kapazitäten?</p>
-    <a href="/kontakt/" class="btn-quote">KONTAKT AUFNEHMEN</a>
+<section class="machine-process">
+  <h2>Programmierung und Prüfung</h2>
+  <p>Wir konstruieren mit Inventor 2026 Professional und programmieren die Bearbeitung mit Inventor CAM Ultimate. Anhand Ihrer Zeichnung stimmen wir ab, welche Maße, Toleranzen und Oberflächen wir prüfen.</p>
+  <a href="/leistungen/cnc/">CNC-Fräsen <span aria-hidden="true">→</span></a>
 </section>
+<script src="/public/machines.js?v=r5" defer></script>

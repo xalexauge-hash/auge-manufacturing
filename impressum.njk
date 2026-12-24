@@ -18,25 +18,25 @@ seo:
         
         <h3>Anbieter (Diensteanbieter nach TMG)</h3>
         <p>
-            <strong>AUGÉ Manufacturing GmbH</strong><br>
-            Eichenstraße 4<br>
-            83083 Riedering<br>
+            <strong>{{ company.legalName }}</strong><br>
+            {{ company.street }}<br>
+            {{ company.postalCode }} {{ company.city }}<br>
             Deutschland
         </p>
 
         <h3>Kontaktinformationen</h3>
         <p>
-            <strong>Telefon:</strong> <a href="tel:{{ company.contact.phone }}">{{ company.contact.phone }}</a><br>
-            <strong>E-Mail:</strong> <a href="mailto:{{ company.contact.email }}">{{ company.contact.email }}</a>
+            <strong>Telefon:</strong> <a href="tel:{{ company.contact.phone }}">{{ company.phone }}</a><br>
+            <strong>E-Mail:</strong> <a href="mailto:{{ company.contact.email }}">{{ company.contact.email }}</a><br>
+            <strong>Website:</strong> <a href="{{ company.website }}">www.auge-manufacturing.de</a>
         </p>
 
         <h3>Rechtsform und Register</h3>
         <p>
             <strong>Rechtsform:</strong> GmbH<br>
-            <strong>Handelsregister:</strong> ausstehend Neufirmierung<br>
-            <strong>Registergericht:</strong> Traunstein<br>
-            <strong>USt-IdNr:</strong> ausstehend Neufirmierung<br>
-            <strong>Steuernr:</strong> ausstehend Neufirmierung
+            <strong>Handelsregister:</strong> {{ company.registerNumber }}<br>
+            <strong>Registergericht:</strong> {{ company.registerCourt }}<br>
+            <strong>USt-IdNr.:</strong> {{ company.vatId }}
         </p>
 
         <h3>Vertretungsberechtigte Geschäftsführer</h3>
@@ -84,5 +84,14 @@ seo:
             Informationen zur Verarbeitung personenbezogener Daten finden Sie in meiner <a href="/datenschutz/">Datenschutzerklärung</a>.
         </p>
 
+        <h2 id="bildnachweise" style="scroll-margin-top: 10rem">Bildnachweise Leistungen</h2>
+        <p>Die folgenden Beispielbilder stammen von Wikimedia Commons. Die Darstellung zeigt je nach Bildschirm einen Ausschnitt. Die angegebenen Lizenzen gelten jeweils für das verlinkte Bild.</p>
+        <ul>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Worker_uses_machinery_to_assemble_parts_in_a_factory_setting.jpg">Profil an einer Fertigungsanlage</a> · Shixart1985 · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Machine_operates_in_a_factory_setting.jpg">Führung und Pneumatik an einer Montagestation</a> · Shixart1985 · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Schramberg_-_Sawyer_3.jpg">Roboter in einer Fertigungslinie in Schramberg</a> · Jeff Green / Rethink Robotics · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Control_panel_displays_settings_and_data_for_industrial_equipment.jpg">Bedienpanel mit Prozesswerten an einer Maschine</a> · Shixart1985 · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Analytics_graphs_on_a_MacBook_screen.jpg">Diagramme auf einem Notebook</a> · Luis Llerena · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a></li>
+        </ul>
     </div>
 </section>

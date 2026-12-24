@@ -1,0 +1,82 @@
+---
+layout: base.njk
+pagination:
+  data: serviceDetails
+  size: 1
+  alias: service
+permalink: "/leistungen/{{ service.id }}/index.html"
+eleventyComputed:
+  title: "{{ service.title | safe }}"
+  seo:
+    title: "{{ service.title | safe }} | AUGÉ Manufacturing"
+    description: "{{ (service.summary if service.project else service.description) | safe }}"
+---
+<section class="page-header service-head" id="aufgaben">
+  <p class="eyebrow"><a href="/leistungen/">← Leistungen</a></p>
+  <h1>{{ service.title }}</h1>
+  <div class="service-lead">
+    <div>
+      {% if service.project %}<h2 class="service-project"><span>Sonderanfertigung · {{ service.projectCode }}</span> {{ service.project }}</h2>{% endif %}
+      <p class="intro">{{ service.description }}</p>
+      {% if service.specification %}<p class="intro">{{ service.specification }}</p>{% endif %}
+      {% if service.id == 'cnc' %}<a class="service-checklist" href="/maschinenpark/">Arbeitsraum und Maschinendaten <span aria-hidden="true">→</span></a>{% endif %}
+    </div>
+    <figure class="service-visual">
+      <img src="/public/images/services/{{ service.image }}" width="960" height="540" alt="{{ service.imageAlt }}">
+    </figure>
+  </div>
+</section>
+
+<section class="content-section service-work" id="vorgehen">
+  <figure class="service-example"{% if not service.example %} id="ergebnisse"{% endif %}>
+    <img src="/public/images/services/{{ service.detailImage }}" width="960" height="540" alt="{{ service.detailAlt }}" loading="lazy">
+    <figcaption>
+      <h2>{{ service.example or service.heading }}</h2>
+      {% if service.example %}
+        <p>{{ service.caption }}</p>
+      {% else %}
+        {% for paragraph in service.delivery %}<p>{{ paragraph }}</p>{% endfor %}
+      {% endif %}
+    </figcaption>
+  </figure>
+  {% if service.example %}
+  <div id="ergebnisse" class="service-delivery">
+    <h2>{{ service.heading }}</h2>
+    <div>
+      {% for paragraph in service.delivery %}<p>{{ paragraph }}</p>{% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</section>
+
+<section class="content-section scope" aria-labelledby="scope-heading">
+  <div class="scope-heading">
+    <h2 id="scope-heading">Leistungen im Detail</h2>
+    {% set drawing = service.id %}
+    {% include "technical-drawing.njk" %}
+  </div>
+  <div class="scope-items">
+    {% for label, copy in service.capabilities %}
+    <details>
+      <summary>{{ label }}</summary>
+      <p>{{ copy }}</p>
+    </details>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="content-section service-inquiry" id="einstieg">
+  <h2>{{ service.request }}</h2>
+  <ul>
+    {% for input in service.inputs %}<li>{{ input }}</li>{% endfor %}
+  </ul>
+  {% if service.formats %}<p>{{ service.formats }}</p>{% endif %}
+  <div class="service-contact">
+    <div>
+      <h3>Ihr Ansprechpartner</h3>
+      {% set person = company.engineers[service.contact] %}
+      {% include "engineer.njk" %}
+    </div>
+    <a class="btn-quote" href="/kontakt/">Anfrage stellen <span aria-hidden="true">↗</span></a>
+  </div>
+</section>

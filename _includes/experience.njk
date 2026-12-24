@@ -1,0 +1,64 @@
+{% set standalone = page.url == '/entwicklung/' %}
+{% set titleTag = 'h1' if standalone else 'h2' %}
+{% set subtitleTag = 'h2' if standalone else 'h3' %}
+<section id="engineering" class="ax-experience" data-experience data-stage="0" data-case="inspection" data-mode="development" data-paused="false" aria-labelledby="ax-title">
+  <div class="ax-heading">
+    <{{ titleTag }} id="ax-title">Anlagen in 3D</{{ titleTag }}>
+    <div>
+      <div class="ax-applications">
+        <p data-application="inspection">Eine Kamera prüft das Bohrbild jedes Gehäuses. Die Steuerung speichert das Ergebnis zusammen mit der Tablettnummer und der Position des Teils.</p>
+        <p data-application="packaging">Drei Roboter richten Faltkisten auf, befüllen sie mit je vier Gehäusen und stapeln zwölf Kisten auf einer Palette.</p>
+        <p data-application="press">Eine Servopresse setzt Bundbuchsen in Gehäuse ein. Die Steuerung überwacht beim Einpressen den Kraftverlauf und die Endlage der Buchse.</p>
+        <p data-application="dose">Ein Dosierportal trägt Zweikomponenten-Dichtschaum in die Nut eines Gehäusedeckels auf. Am Startpunkt schließt sich die Dichtungsraupe.</p>
+      </div>
+      <small>Die Modelle zeigen vereinfachte Anwendungsbeispiele.</small>
+    </div>
+  </div>
+  <div class="ax-playlist" role="group" aria-label="Beispiel auswählen">
+    {% for id, name in {inspection:'Prüfzelle', packaging:'Verpackungslinie', press:'Servopresse', dose:'Dosierportal'} %}
+      <button type="button" data-case-button="{{ id }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ name }}</button>
+    {% endfor %}
+  </div>
+  <div class="ax-modes" role="group" aria-label="Abschnitt auswählen">
+    <button type="button" data-mode-button="development" aria-pressed="true">Entwicklung</button>
+    <button type="button" data-mode-button="operation" aria-pressed="false">Funktionsablauf</button>
+    <span class="ax-autoplay-label"></span>
+  </div>
+  <div class="ax-timeline" aria-hidden="true"><span data-timeline></span></div>
+  <div class="ax-workspace">
+    <div class="ax-viewport">
+      <div class="ax-stages" role="group" aria-label="Entwicklungsphase auswählen">
+        {% for phase in ['Aufgabenstellung','Konzeptentwicklung','Engineering','Teilefertigung','Maschinenmontage','Inbetriebnahme','Auslieferung & Integration'] %}
+          <button type="button" data-stage-button="{{ loop.index0 }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"> {{ phase }}</button>
+        {% endfor %}
+      </div>
+      <div class="ax-scene-top">
+        <span data-case-label></span>
+        <button type="button" class="ax-motion" data-motion hidden>Animation pausieren</button>
+      </div>
+      <div class="ax-cad-host" data-cad-host><p class="ax-text-only">3D ist nicht verfügbar. Die Schritte sind als Text abrufbar.</p><canvas data-cad-canvas role="img" aria-label="Interaktive 3D-Anlage mit nachvollziehbarem Materialfluss"></canvas><div class="ax-shipment" data-shipment hidden><span>Auslieferung &amp; Integration</span><strong>Von Riedering zu Ihnen</strong><svg viewBox="0 0 360 44" aria-hidden="true"><path d="M10 22H350" stroke="currentColor" stroke-dasharray="4 5"/><g fill="#f66b65"><circle cx="10" cy="22" r="6"/><circle cx="350" cy="22" r="6"/></g><path fill="#f5f6ef" d="M158 9h30v20h-30zM190 14h9l7 8v7h-16z"/><circle cx="166" cy="32" r="4" fill="white"/><circle cx="197" cy="32" r="4" fill="white"/></svg></div><span class="ax-site" data-location>Beim Kunden</span></div>
+      <div class="ax-cad-toolbar">
+        <span>Ziehen zum Drehen</span>
+        <input aria-label="Zeit in der Entwicklungsphase" type="range" min="0" max="32" step="0.01" value="0" data-scene-seek>
+        <output data-scene-time aria-live="off"></output>
+        <button type="button" data-view-reset>Ansicht zurücksetzen</button>
+        <button type="button" data-speed>Tempo 1×</button>
+      </div>
+      <p class="ax-cad-status" data-cad-status></p>
+      <span class="ax-announcement" role="status" aria-atomic="true" data-announcement></span>
+    </div>
+    <div class="ax-cycle">
+      <p class="ax-kicker">Funktionsschritt wählen</p>
+      <div class="ax-cycle-buttons" role="group" aria-label="Funktionsschritt auswählen">
+        {% for index in range(0, 11) %}<button type="button" data-cycle="{{ index }}" aria-pressed="false" hidden></button>{% endfor %}
+      </div>
+    </div>
+    <div class="ax-story">
+      <{{ subtitleTag }} data-story-title></{{ subtitleTag }}>
+      <p data-story-text></p>
+      <p class="ax-result"><span>Ergebnis</span> <strong data-story-result></strong></p>
+    </div>
+  </div>
+  <p class="ax-static">Für die interaktive Auswahl ist JavaScript erforderlich.</p>
+  {% if standalone %}<a class="ax-contact" href="/kontakt/">Eigene Anwendung anfragen <span aria-hidden="true">↗</span></a>{% endif %}
+</section>

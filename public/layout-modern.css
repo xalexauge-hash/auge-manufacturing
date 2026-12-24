@@ -1,0 +1,141 @@
+/* Floating navigation */
+html { scroll-padding-top: 114px }
+body { padding-top: 0 }
+.site-dock {
+  position: fixed;
+  z-index: 1200;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(1100px, calc(100% - 48px));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 9px 16px;
+  border: 1px solid #ffffff24;
+  border-radius: 20px;
+  background: #172226f5;
+  color: #fff;
+  text-align: left;
+  box-shadow: 0 12px 45px #09111424;
+  backdrop-filter: blur(18px);
+}
+.dock-brand { flex: none; border-radius: 6px }
+.dock-logo { display: block; width: 136px; height: auto }
+.dock-nav { position: static; background: none; box-shadow: none; z-index: auto }
+.dock-links { display: flex; gap: 4px; align-items: center }
+.dock-links a, .dock-toggle {
+  min-height: 44px;
+  padding: 10px clamp(10px, 1.3vw, 18px);
+  border-radius: 11px;
+  font: 600 .875rem/1.35 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  color: #e6ece9;
+  text-transform: none;
+  text-decoration: none;
+  transition: background .2s, color .2s;
+}
+.dock-links a:hover, .dock-links a[aria-current], .dock-toggle:hover {
+  background: #ffffff16;
+  color: white;
+}
+.dock-links a[aria-current]::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ff6d79;
+  flex: none;
+}
+.dock-links .dock-contact { background: #f4f4ef; color: #172226; margin-left: 8px }
+.dock-links .dock-contact:hover, .dock-links .dock-contact[aria-current] {
+  background: #b52230;
+  color: white;
+}
+.dock-links .dock-contact[aria-current]::before { background: white }
+.dock-toggle { display: none; background: none; border: 0; align-items: center; gap: 14px; cursor: pointer }
+.site-dock :focus-visible, .site-outro a:focus-visible { outline: 3px solid #ff9a9f; outline-offset: 2px }
+.skip-link:focus { z-index: 1400 }
+.site-dock + main { padding-top: 0 }
+main > .page-header:first-child, main > .ax-experience:first-child { padding-top: 136px }
+main > .page-header:first-child {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: clamp(2rem, 4vw, 4rem);
+}
+.process-section .process-grid > article:before { content: none }
+
+/* Contact details and legal links */
+.site-outro {
+  margin: 0;
+  padding: 28px max(5%, calc((100% - 1200px) / 2)) 12px;
+  background: #11191b;
+  color: #c1ccc8;
+  text-align: left;
+}
+.site-outro a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  max-width: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+.site-outro a:hover, .site-outro a[aria-current] { text-decoration: underline; text-underline-offset: .3em }
+.outro-contact, .outro-bottom { display: flex; align-items: center; flex-wrap: wrap; gap: 0 clamp(20px, 4vw, 56px) }
+.outro-contact { font-style: normal; font-size: .95rem; padding-bottom: 24px }
+.outro-contact div { margin-right: auto }
+.outro-contact strong, .outro-contact a { color: #f4f4ef; font-size: 1.0625rem }
+.outro-bottom { padding-top: 10px; border-top: 1px solid #ffffff30; font-size: .875rem; column-gap: 24px }
+.outro-top-link { margin-left: auto }
+.outro-top-link span { color: #ff8791; font-size: 1.15rem }
+
+@media (max-width: 900px) {
+  html { scroll-padding-top: 96px }
+  .site-dock { top: 10px; width: calc(100% - 28px); border-radius: 17px; padding: 8px 12px; gap: 12px }
+  .dock-logo { width: 112px }
+  .js .dock-toggle { display: flex }
+  .menu-lines { display: grid; gap: 6px; width: 19px }
+  .menu-lines::before, .menu-lines::after { content: ''; height: 2px; background: currentColor }
+  .dock-toggle[aria-expanded=true] .menu-lines::before { transform: translateY(4px) rotate(45deg) }
+  .dock-toggle[aria-expanded=true] .menu-lines::after { transform: translateY(-4px) rotate(-45deg) }
+  .dock-links a { padding: 13px 15px; font-size: .95rem }
+  .dock-links .dock-contact { margin-left: 0 }
+  .js .dock-links {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    max-height: calc(100vh - 100% - 34px);
+    max-height: calc(100dvh - 100% - 34px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-padding-block: 6px;
+    align-items: stretch;
+    padding: 10px;
+    border-radius: 17px;
+    background: #172226;
+    box-shadow: 0 18px 38px #09111444;
+  }
+  .js .dock-links.is-open { display: grid }
+  html:not(.js) .site-dock { position: relative; left: auto; transform: none; width: auto; margin: 12px 14px; flex-wrap: wrap }
+  html:not(.js) .dock-nav { width: 100% }
+  html:not(.js) .dock-links { flex-wrap: wrap }
+  html:not(.js) main > :is(.page-header, .engineering-hero, .ax-experience):first-child { padding-top: 48px }
+  main > .page-header:first-child, main > .ax-experience:first-child { padding-top: 110px }
+  .outro-contact div { width: 100%; margin-bottom: 10px }
+}
+@media (min-width: 480px) and (max-width: 900px) and (max-height: 480px) {
+  .js .dock-links { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .js .dock-contact { justify-content: center }
+}
+@media (max-width: 540px) {
+  .outro-contact { flex-direction: column; align-items: flex-start; padding-bottom: 14px }
+  .outro-contact strong, .outro-contact a { font-size: 1rem }
+  .outro-top-link { margin-left: 0 }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dock-links a, .dock-toggle { transition: none }
+}

@@ -45,92 +45,104 @@
     }
     </script>
     <link rel="stylesheet" href="/public/style.css">
+    <link rel="stylesheet" href="/public/refinement.css?v=four-services">
+    <link rel="stylesheet" href="/public/experience.css?v=ablauf">
+    {% if page.url == "/" or page.url == "/entwicklung/" %}<script type="module" src="/public/experience.js?v=ablauf"></script>{% endif %}
+    <link rel="stylesheet" href="/public/pages-modern.css?v=profil">
+    <link rel="stylesheet" href="/public/layout-modern.css?v=menu4">
+    <link rel="stylesheet" href="/public/motion.css?v=r15">
+    {% if page.url == "/" or page.url == "/entwicklung/" %}<link rel="stylesheet" href="/public/showcase.css?v=profil">{% endif %}
+    {% if page.url == '/kontakt/' %}<link rel="stylesheet" href="/public/contact.css?v=r15">{% endif %}
+    <script src="/public/motion.js?v=profiles" defer></script>
     <!-- Favicon -->
     <link rel="icon" type="image/png" sizes="48x48" href="/public/images/fav_ico.png">
     <link rel="shortcut icon" href="/public/images/fav_ico.png">
-    <style>
-        /* Minimaler Zusatz, um das Bild einzupassen */
-        .logo img {
-            height: 200px;
-            width: auto;
-            vertical-align: middle;
-        }
-        .logo {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-    </style>
+
 </head>
 <body>
+<script>document.documentElement.classList.add("js");</script>
+<a class="skip-link" href="#main-content">Zum Inhalt springen</a>
 
-    <header>
-        <div class="logo">
-            <a href="/">
-                <img src="/public/auge_manufacturing_logo.png" alt="AUGÉ MANUFACTURING">
-            </a>
+    <header class="site-dock">
+      <a class="dock-brand" href="/" aria-label="AUGÉ Manufacturing – Startseite"{% if page.url == '/' %} aria-current="page"{% endif %}>
+        <svg class="dock-logo" viewBox="0 0 541 267" width="541" height="267" aria-hidden="true" focusable="false">
+          <defs>
+            <filter id="dock-logo-colors" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+              <!-- White ink from the original black areas; the light background becomes transparent. -->
+              <feColorMatrix in="SourceGraphic" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  -1 0 0 0 1" result="white-ink"/>
+              <feComponentTransfer in="white-ink" result="clean-ink"><feFuncA type="linear" slope="1.15" intercept="-.1"/></feComponentTransfer>
+              <!-- Keep the original red accents, without recoloring the source asset. -->
+              <feColorMatrix in="SourceGraphic" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  1 -1 0 0 0" result="red-ink"/>
+              <feComponentTransfer in="red-ink" result="clean-red"><feFuncA type="linear" slope="3" intercept="-.12"/></feComponentTransfer>
+              <feMerge><feMergeNode in="clean-ink"/><feMergeNode in="clean-red"/></feMerge>
+            </filter>
+          </defs>
+          <image href="/public/auge_manufacturing_logo.png" width="541" height="267" filter="url(#dock-logo-colors)"/>
+        </svg>
+      </a>
+      <nav class="dock-nav" aria-label="Hauptnavigation">
+        <button class="dock-toggle" type="button" aria-expanded="false" aria-controls="navLinks"><span>Menü</span><span class="menu-lines" aria-hidden="true"></span></button>
+        <div class="dock-links" id="navLinks">
+          <a href="/leistungen/"{% if page.url == '/leistungen/' %} aria-current="page"{% elif page.url and '/leistungen/' in page.url %} aria-current="location"{% endif %}>Leistungen</a>
+          <a href="/maschinenpark/"{% if page.url == '/maschinenpark/' %} aria-current="page"{% endif %}>Maschinenpark</a>
+          <a href="/ueber-uns/"{% if page.url == '/ueber-uns/' %} aria-current="page"{% endif %}>Über uns</a>
+          <a class="dock-contact" href="/kontakt/"{% if page.url == '/kontakt/' %} aria-current="page"{% endif %}>Kontakt <span aria-hidden="true">↗</span></a>
         </div>
+      </nav>
     </header>
 
-    <nav>
-        <div class="menu-toggle" onclick="toggleMenu()">☰ Menü</div>
-        <div class="nav-links" id="navLinks">
-            <a href="/" class="{% if page.url == '/' %}active{% endif %}">
-                Home
-            </a>
-            <a href="/ueber-uns/" class="{% if page.url == '/ueber-uns/' %}active{% endif %}">
-                Über mich
-            </a>
-            <a href="/leistungen/" class="{% if page.url == '/leistungen/' %}active{% endif %}">
-                Leistungen
-            </a>
-            <a href="/maschinenpark/" class="{% if page.url == '/maschinenpark/' %}active{% endif %}">
-                Maschinenpark
-            </a>
-            <a href="/kontakt/" class="{% if page.url == '/kontakt/' %}active{% endif %}">
-                Kontakt
-            </a>
-        </div>
-    </nav>
-
-    <main>
+    <main id="main-content" tabindex="-1">
         {{ content | safe }}
     </main>
 
-    <footer>
-        <div class="footer-content">
-            <div class="footer-section">
-                <h4>Kontakt Info</h4>
-                <p><strong>Adresse:</strong> {{ company.contact.address }}</p>
-                <p><strong>Telefon:</strong> <a href="tel:{{ company.contact.phone }}">{{ company.contact.phone }}</a></p>
-                <p><strong>E-Mail:</strong> <a href="mailto:{{ company.contact.email }}">{{ company.contact.email }}</a></p>
-            </div>
-            
-            <div class="footer-section">
-                <h4>Rechtliches</h4>
-                <ul style="list-style: none; padding: 0;">
-                    <li><a href="/impressum/" style="color: inherit; text-decoration: none;">Impressum</a></li>
-                    <li><a href="/datenschutz/" style="color: inherit; text-decoration: none;">Datenschutzerklärung</a></li>
-                </ul>
-            </div>
-
-            <div class="footer-section">
-                <p style="margin: 0;">© 2026 Alexander Augé, M.Sc.</p>
-            </div>
-        </div>
+    <footer class="site-outro">
+      <address class="outro-contact">
+        <svg class="outro-wordmark" aria-hidden="true" focusable="false" viewBox="0 0 541 267" width="158" height="78">
+          <image href="/public/auge_manufacturing_logo.png" width="541" height="267" filter="url(#dock-logo-colors)"/>
+        </svg>
+        <div><strong>{{ company.name }}</strong><br>{{ company.contact.address }}</div>
+        <a href="mailto:{{ company.contact.email }}">{{ company.contact.email }}</a>
+        <a href="tel:{{ company.contact.phone }}">{{ company.phone }}</a>
+      </address>
+      <div class="outro-bottom">
+        <a href="/impressum/"{% if page.url == '/impressum/' %} aria-current="page"{% endif %}>Impressum</a>
+        <a href="/datenschutz/"{% if page.url == '/datenschutz/' %} aria-current="page"{% endif %}>Datenschutz</a>
+        <a class="outro-top-link" href="#main-content">Zurück nach oben <span aria-hidden="true">↑</span></a>
+      </div>
     </footer>
-    </footer>
-
     <script>
-        function toggleMenu() {
-            var x = document.getElementById("navLinks");
-            if (x.className === "nav-links") {
-                x.className += " show";
-            } else {
-                x.className = "nav-links";
-            }
-        }
+      (() => {
+        const nav = document.querySelector('.dock-nav');
+        const toggle = nav.querySelector('.dock-toggle');
+        const links = document.querySelector('.dock-links');
+        const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
+        const setOpen = open => {
+          toggle.setAttribute('aria-expanded', String(open));
+          links.classList.toggle('is-open', open);
+          if (open) links.scrollTop = 0;
+        };
+        toggle.addEventListener('click', () => setOpen(!isOpen()));
+        links.addEventListener('click', event => {
+          if (isOpen() && event.target.closest('a')) setOpen(false);
+        });
+        document.addEventListener('keydown', event => {
+          if (event.key === 'Escape' && isOpen()) {
+            setOpen(false);
+            toggle.focus();
+          }
+        });
+        const closeOutside = event => {
+          if (isOpen() && !nav.contains(event.target)) setOpen(false);
+        };
+        document.addEventListener('focusin', closeOutside);
+        document.addEventListener('click', closeOutside);
+        window.matchMedia('(max-width: 900px)').addEventListener('change', event => {
+          const active = document.activeElement;
+          setOpen(false);
+          if (event.matches && links.contains(active)) toggle.focus();
+          if (!event.matches && active === toggle) links.querySelector('a').focus();
+        });
+      })();
     </script>
-
 </body>
 </html>

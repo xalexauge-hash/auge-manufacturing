@@ -1,0 +1,574 @@
+AUGÉ Manufacturing · Änderungsprotokoll der Website
+Prüfbranch codex/engineering-website-redesign · Pull Request 1
+
+Runde 01 · Verpackung im laufenden Betrieb · Basis c8e6ccb
+
+Befund
+Die bisherige Szene zeigte drei Abzweigungen und fünf Personen.
+Der gleichmäßige Ausstoß und die knappe Zeit zum Wechseln der Kisten
+waren nicht nachvollziehbar. Beim ersten Umbau streiften Arme und Knie
+die Kisten beim Absetzen.
+
+Umsetzung
+Ein Band führt vom Kennzeichnen zu zwei Packplätzen. A trägt Blau,
+B trägt Ocker. Die Szene beginnt im laufenden Betrieb mit einer
+vorherigen vollen Kiste. Für die Darstellung wurden 4,5 Sekunden je
+Gehäuse und vier Teile je Kiste angenommen. Das sind Beispielwerte.
+Beide Personen bringen ihre vollen Kisten selbst zur Palette und holen
+jeweils eine Faltkiste. Die Laufwege führen außen um die Tische.
+Griffpositionen, Ellenbogen und Hockstellung wurden korrigiert.
+
+Nach 57,14 s steht die vierte volle Kiste auf der Palette. Bei 60,23 s
+nimmt A die letzte Faltkiste auf. C liefert ab 60,4 s Nachschub mit
+einem querfahrfähigen Hubwagen, fährt die volle Palette weg und setzt
+bis 73,74 s die frei gewordene Palette auf den Abstellplatz. Bei
+75,14 s steht dort die erste volle Kiste der nächsten Charge.
+
+Prüfung
+23 automatisierte Tests einschließlich 20 getakteter Übergaben und
+1.800 Bewegungsintervallen. 13 Seiten auf Links, Dateien und Haupttitel
+geprüft. Browserstichproben bei 530 und 695 Pixel Breite. Teamprüfung
+der Körper und Gliedmaßen gegen die Kisten im 50-ms-Raster. Handschuhe
+wegen beabsichtigtem Kontakt ausgenommen. Keine physikalische Simulation.
+
+Nächste Prüfung
+Den Rückweg mit der Faltkiste und die Kameraführung auf breiten
+Bildschirmen beurteilen. Begriffe und doppelte Aussagen auf Start- und
+Leistungsseiten vergleichen. Änderungen nur bei konkretem Befund.
+
+Runde 02 · Körperbewegungen und drei feste Stellplätze · Basis b408878
+
+Befund
+Beim Anheben des Tabletts kam die Hand bis auf 8,6 cm an die Schulter.
+Am Band wechselte ein Ellenbogen beim Greifen zu abrupt die Richtung.
+C musste bei Querfahrten sehr schnell seitwärts laufen. Die bisherige
+Darstellung mit vier Kisten nutzte nur einen Teil der Palettenfläche.
+Das Umsetzen der leeren Palette aus Runde 01 entfällt.
+
+Umsetzung
+Der Prüfer tritt für die Tablettübergabe zurück und geht ruhiger zum
+Schreibplatz. Am Band folgt die Ellenbogenbewegung dem Überqueren des
+Kistenrands. Volle Kisten werden unterwegs näher am Körper gehalten.
+C fährt auf einer Standplattform mit. Die drei markierten Stellplätze
+haben 15 cm Abstand. Zwölf Kisten stehen in drei Lagen zu je vier.
+Die manuelle Szene beginnt mit acht vollen Kisten auf der Palette.
+Die automatisierte Beispielcharge bleibt bei vier Kisten.
+
+Wechsel       Nachschub     Bleibt zum Befüllen     Abholung
+1             links         Mitte                   rechts
+2             rechts        links                   Mitte
+3             Mitte         rechts                  links
+
+Die leere Palette bleibt an Ort und Stelle. Zwei Zeitsprünge bei 90
+und 105 Sekunden lassen die übrigen Packzyklen aus. Die Rollen
+rotieren danach wieder in die erste Belegung.
+
+Prüfung
+25 Tests. Die drei Positionen wurden pro Wechsel an 701 Zeitpunkten
+überprüft. Arme an beiden Packplätzen und am Prüfplatz wurden im
+20-ms-Raster auf Reichweite, Längen und Bewegungssprünge geprüft.
+Browserstichproben zu allen Wechseln und Linkprüfung für 13 Seiten.
+Modellprüfungen ersetzen keine reale ergonomische Beurteilung.
+
+Nächste Prüfung
+Seitliche Schritte unter Last und Sichtbarkeit der Stellplatzmarkierungen
+auf breiten und sehr schmalen Bildschirmen kontrollieren. Danach
+Überschneidungen der Inhalte von Start und Leistungen prüfen.
+
+Runde 03 · Laufende Kennzeichnung und Magazin in B · Basis a4d9930
+
+Befund
+Die automatisierte Verpackung zeigte nur 16 bereitliegende Teile.
+Die drei Roboter warteten weitgehend aufeinander. Beim Palettenwechsel
+stand die gesamte Linie.
+
+Umsetzung
+A und B verwenden dieselbe Kennzeichnungsmaschine und einen gemeinsamen
+Beispieltakt von 4,5 Sekunden. Für B steht die Maschine auf einem Sockel
+auf Höhe des Teilebands. Der Ausschnitt beginnt im laufenden Betrieb
+mit zwei offenen und zwei gefalteten Kisten sowie neun Kisten auf der
+ersten Palette. Drei zusätzliche Viererstapel werden bei 8, 14 und
+20 Sekunden ans untere Magazin übergeben.
+
+Die obere Ebene schiebt die volle Kiste aus und gleichzeitig die nächste
+leere nach. Der Palettierer wartet beim Wechsel. Die nächste volle Kiste
+bleibt auf dem Band, während Roboter 02 weiter Teile einlegt. Der Tausch
+der abgeholten Palette gegen eine leere erfolgt außerhalb des Bildes.
+Am Ende der 278 Sekunden sind auf der zweiten Palette 48 Teile in zwölf
+Kisten gestapelt und die nächste Kiste wird bereits befüllt.
+
+Prüfung
+27 Tests bestanden. 62 aufeinanderfolgende Übergaben der Produktionsmaschine,
+6.951 Zeitpunkte für Reichweiten und Bewegungsstetigkeit, gleichzeitiges
+Greifen der drei Roboter und Weiterlauf bei Palettenwechsel geprüft.
+13 Seiten geprüft. Browserstichproben bei 440 und 635 Pixel Breite für
+Anlieferung, Kennzeichnung, Befüllung, Lichtvorhang und fertige Palette.
+
+Offen für weitere Prüfung
+Die Magazinplätze und ihre Anschläge im Detail darstellen. Die technische
+Illustration bildet weder reale Sicherheitslogik noch eine Abnahme ab.
+
+Runde 04 · Start und Leistungsübersicht · Basis 1771776
+
+Befund
+Beide Seiten enthielten dieselben Abschnitte zu Zusammenarbeit und
+Kundenaufgaben. Auf der Leistungsseite standen die vier Einstiege erst
+unter dem langen Text zur Zusammenarbeit.
+
+Umsetzung
+Start erläutert Einzelaufträge, Projektübernahme und Service anhand
+konkreter Situationen. Die Leistungsübersicht führt direkt zu den vier
+Bereichen. Aufklappbare Listen zeigen, welche Angaben für eine Anfrage
+helfen. Sie verwenden die vorhandenen Daten der jeweiligen Detailseite.
+Die aktualisierte CSS-Datei erhält eine neue Versionskennung, da im
+ersten Browsertest noch der alte Stil geladen wurde.
+
+Prüfung
+13 Seiten gebaut und interne Links, Dateien und Haupttitel geprüft.
+27 Tests bestanden. Bei 1.280 und 375 Pixel Breite die erste Liste
+geöffnet, die Tastaturbedienung geprüft und mobil keine horizontale
+Überbreite gemessen. Keine Änderungen an den 3D-Bewegungen.
+
+Nächste Prüfung
+Magazinanschläge und Kontakt der Faltkisten mit den Förderbändern
+sowie die Fußführung der Bedienperson am Einlauf prüfen.
+
+Runde 05 · Faltkistenmagazin und Anlieferung · Basis d51d78f
+
+Befund
+Beim Nachladen lief das untere Band unter wartenden Stapeln weiter.
+Die Schuhe der Bedienperson glitten in der Standphase mit dem Körper mit.
+
+Umsetzung
+Einlauf und vier Magazinplätze haben getrennte Bandbewegungen.
+Die Kufen liegen auf dem Band auf. Seitliche Anschläge geben den Weg
+vor jedem Vorschub frei. Der vorderste Anschlag bleibt stehen.
+Die Knie folgen nun den einzeln gesetzten Schritten. Der Produktionstakt
+von 4,5 Sekunden und die drei Übergabezeitpunkte bleiben erhalten.
+
+Prüfung
+29 Tests bestanden. In 9.800 Zeitschritten die Bandwege an den
+Stapelmitten und die Freigabe der Anschläge geprüft. Bei 2.501 Posen
+mindestens ein Fuß am Boden, Standfuß ortsfest, Hub maximal 56 mm.
+Keine ergonomische Freigabe. Lokal Anlieferung und Aufrichten bei
+650 Pixel Breite angesehen. Keine Konsolenfehler. 13 Seiten gebaut
+und interne Ziele, Dateien sowie Hauptüberschriften geprüft.
+
+Nächste Prüfung
+Über uns und Kontakt mobil und am Desktop prüfen. Beim nächsten
+Animationsdurchgang den Übergang zwischen den Förderzonen über die
+gesamte Kistenlänge und die Greiferfreiheit am Endanschlag untersuchen.
+
+Runde 06 · Kontakt und Über uns · Basis 230145a
+
+Befund
+Nach dem Entfernen des letzten zu großen Anhangs blieb das Formular
+gesperrt. Die Dateiliste lag im Auswahlknopf. Auf Kontakt führte der
+große Abschlusslink wieder zur selben Seite. Auf Über uns wiederholten
+sich Einleitung und Kontaktaufruf. Beim Laden der Porträts sprang der Text.
+
+Umsetzung
+Kontaktdaten und Anfrage stehen auf großen Bildschirmen nebeneinander.
+Mobil erhalten Eingaben eine eigene Zeile. Dateinamen erscheinen als Text
+mit eigenen Entfernen-Tasten. Auch die leere Liste aktualisiert den
+Sendestatus. Fehlgeschlagene Anfragen behalten die Anhänge. Das Formular
+verwendet weiter die 15 bisherigen Dateifelder. Teamprofile behalten ihre
+Meilensteine, reservieren die Bildfläche und zeigen den Namen je einmal.
+Doppelte Kontaktaufrufe und der Selbstlink entfallen.
+
+Prüfung
+31 Tests bestanden, davon zwei mit simuliertem Formular und Versand.
+13 Seiten gebaut und interne Ziele, Dateien und Hauptüberschriften geprüft.
+Kontakt und Über uns bei 375 und 1.280 Pixeln ohne horizontale Überbreite.
+Keine echte Anfrage versandt. Keine Änderungen an den 3D-Bewegungen.
+
+Nächste Prüfung
+Kontakt über die gesamte Kistenlänge beim Wechsel der Förderzonen und
+Greiferfreiheit am Endanschlag prüfen. Anschließend Formular und Porträts
+in der aktualisierten Vorschau mit langsamer Bildauslieferung nachprüfen.
+
+Runde 07 · Aufrichter und Kistenübergabe · Basis d5f15c5
+
+Befund
+Beim Aufklappen schnitt eine Kistenwand die Greifertraverse im Modell
+um bis zu 41 mm. Die kurzen Finger verloren den Kontakt. Gegenüberliegende
+Wände schwenkten gleichzeitig durch die Mitte. Die gefalteten Kisten
+beanspruchten mehr als die vorgesehenen 100 mm Stapelhöhe.
+
+Umsetzung
+Längere Finger halten die Kiste am festen Bodenrand. Nach der Übergabe
+fährt der Greifer zuerst senkrecht über den Rand. Die Wände öffnen sich
+zeitversetzt von außen nach innen. Die gefaltete Außenhöhe entspricht
+der Stapelteilung. Zwei Nahaufnahmen zeigen Aufrichten und Nachrücken.
+
+Prüfung
+32 Tests bestanden, 13 Seiten gebaut und interne Ziele geprüft. Bei 641
+Posen einer Entnahme die Backen am Endanschlag, den Kontakt am Boden,
+die Traversenhöhe und das Abheben nach der Übergabe geprüft. Bei 9.800
+Zeitschritten das Bandtempo an Vorder- und Hinterkante verglichen.
+Aufrichten und Magazinvorschub bei 680 Pixeln im Browser angesehen.
+Keine Änderung an menschlichen Posen. Die Kraft zum Öffnen der Wände
+ist noch nicht als eigener Mechanismus dargestellt.
+
+Nächste Prüfung
+Kontaktformular und Bildaufbau der Profile in der Vorschau nachprüfen.
+Danach die Betätigung der Scharniere und die Freiräume zwischen den
+einzelnen Wandsegmenten genauer ausarbeiten.
+
+Runde 08 · Deployment und Nachschub der Verpackungslinie · Basis 17b88c8
+
+Befund
+Beim Kunden fehlte im Deployment die Produktionsmaschine. Der Probelauf
+verwendete noch den Werkstattvorrat. Der Anlieferer hatte eine spezielle
+Rollenauflage, obwohl eine flache Palette gewünscht ist.
+
+Umsetzung
+Die vorhandene Kennzeichnungsmaschine bleibt beim Aufbau stehen. Nach
+dem Anschluss läuft der zuvor leere Zulauf an. Die erste Übergabe an
+Roboter 02 verbindet Deployment und Betrieb bei gleicher Kameraposition.
+Der Mitarbeiter entlädt vier Stapel zu je drei Faltkisten von einer
+Standardpalette. Für die zweite Reihe wechselt er die Seite. Vier
+Warteplätze und der Entnahmeplatz führen den Vorrat im 4,5-s-Takt nach.
+
+Prüfung
+34 Tests bestanden, interne Ziele aller 13 Seiten geprüft. Lokal die
+Anlieferung, den Aufbau, die Kennzeichnung und den Übergang in B
+angesehen. 3.101 Posen auf Fußkontakt geprüft. Maximaler Abstand von
+Schulter zu Handschuh rund 620 mm bei 677 mm modellierter Armlänge.
+Die Prüfung bezieht sich auf die Animation. Keine ergonomische Freigabe.
+
+Offen
+Manuellen Prüfplatz absenken und die bisherige Vorwegnahme des
+IoT-Wagens am Ende der Anforderung entfernen.
+
+Runde 09 · Sichtprüfung, Roboter und Maschinenpark · Basis 7932436
+
+Befund
+Am Ende der Anforderung sprang die Kamera zur späteren IoT-Lösung.
+Beim Aufnehmen der Gehäuse zog die Person die Ellbogen stark hoch.
+Die Roboter wirkten zu massiv. Die Kondias hatten keine räumliche
+Beleuchtung. Mobil überlagerten sich die Punkte 1, 2 und 4.
+
+Umsetzung
+Die 32 Sekunden der Anforderung enden bei der Erfassung am PC.
+Der manuelle Wagen hat feste Streben. Erst im Konzept wird der
+automatisierte Wagen erläutert. Die Arbeitsplatte ist von 985 auf
+895 mm abgesenkt, der Wagen unverändert hoch. Bewegungen und Geräte
+folgen der neuen Auflage. Beide Roboterzellen verwenden schlanke
+Aluminiumrohre und runde Gelenkmodule mit unveränderten Achsabständen.
+Gestalterische Orientierung an modularen Armen von RobCo und Universal
+Robots. Keine Aussage zu konkreten Fabrikaten oder deren Traglast.
+
+Karina und Katrina erhalten WebGL-Modelle mit lackierten Flächen,
+gebürstetem Metall, Glas, Reflexionen, Boden- und Bauteilschatten sowie
+Arbeitsraumbeleuchtung. Bei fehlendem WebGL bleibt die interaktive
+2D-Ansicht erhalten. Führungslinien trennen eng benachbarte Punkte.
+
+Prüfung
+36 Tests bestanden, 13 Seiten gebaut und interne Ziele geprüft.
+Am Prüfplatz in 1.700 Positionen während der Teilehandhabung die
+Ellbogenhöhe relativ zur Schulter geprüft (maximal rund 68 mm darüber).
+Abstände zu Lupe, Tisch und Nachbarteilen sowie Roboterreichweiten und
+Prüfzellenkollisionen geprüft. Keine ergonomische oder technische Freigabe.
+Browserstichproben zu beiden Roboterszenen und beiden Kondias bei
+360 bis 1.280 Pixeln, einschließlich Türsteuerung und Detailwahl.
+
+Nächste Prüfung
+Kontaktformular und Bildaufbau in der Vorschau prüfen. Bei den Animationen
+weiter auf Finger- und Schulterbewegungen sowie Betätigung und Freiraum
+der Klappwände achten. Die Modelle bleiben illustrative Darstellungen.
+
+Runde 10 · Kontakt und Versandbestätigung · Basis 7e0df6d
+
+Befund
+Die Bestätigung bedankte sich mehrfach und warb erneut für eine Anfrage.
+Beim Zurückgehen konnte der Browser das gesperrte Formular samt Anhängen
+aus dem Seitencache wiederherstellen. Mobil überlagerte ein Plus den Link.
+
+Umsetzung
+Dateiformate früher genannt, Bestätigung gekürzt, Start und Kontakt
+direkt verlinkt und das dekorative Plus auf der Bestätigung ausgeblendet.
+Nach erfolgreichem Versand setzt die Rückkehr aus dem Seitencache das
+Formular samt Dateiliste zurück. Entwürfe bleiben davon unberührt.
+
+Prüfung
+37 Tests bestanden, darunter simulierter Versand und erneute Anfrage ohne
+alte Anhänge. Kein echter Versand. 13 Seiten auf Links, Assets und
+Hauptüberschriften geprüft. Browserstichproben zu Bestätigung und
+Porträtaufbau bei 375 und 1.280 Pixeln. Abschließende CSS-Korrektur
+im Build geprüft. Keine Änderungen an den 3D-Szenen.
+
+Nächste Prüfung
+Betätigung der Klappwände, Freiraum und Hand- und Schulterbewegungen prüfen.
+
+Leistungsseiten · Basis c804c96
+Der dunkle Balken mit vier Sprunglinks unterbrach nur auf den Detailseiten
+den Übergang vom Seitenkopf zum Inhalt. Die zusätzliche Navigation und
+ihre CSS-Regeln entfallen. Alle vier Anker bleiben je Seite einmal erhalten.
+Build, 13 Seiten, 37 Tests und die 16 Ankerziele geprüft.
+
+Teamprofil und Ladevolumen · Basis ed7d0da
+Master in Data Science und KI nach Angabe von Alexander auf der Startseite
+und als Meilenstein von Sebestyén ergänzt. Das Studienprojekt zur Planung
+konkretisiert den KI-Bezug. Keine Änderung der Rollen.
+Chrome, Vorschau bei 1440 × 900, neuer Browserkontext, vor Textänderung
+0,45–0,47 MB initial, kein Mehrtransfer beim Wechsel der 3D-Beispiele.
+4,82 MB einschließlich nachgeladener Porträts (4,35 MB). Bildgrößen prüfen.
+
+Leistungen und Zeitregler · Basis a48b039
+Acht WebP-Ansichten der eigenen 3D-Szenen erklären das Angebot auf der
+Übersicht und den vier Detailseiten. Je ein zweites Motiv zeigt die Anwendung.
+Zeitregler pausieren während des Ziehens und setzen beim Loslassen fort.
+Chrome mit lokalem Build bei 375 und 1440 Pixeln, alle Motive geladen,
+kein horizontaler Überlauf. Bei beiden Reglern außerhalb der Spur losgelassen,
+Zeitfortschritt bestätigt. 37 Tests bestanden, Links auf 13 Seiten geprüft.
+
+Vier interaktive Projekte und Industriefotos · Basis a2dc848
+
+Auf den Leistungsseiten ersetzen acht lizenzierte Beispielbilder die
+Simulationsansichten. Quellen und Lizenzen im Impressum. Keine Referenzbehauptung.
+Die 3D-Playlist enthält jetzt Servopresse und Dosierportal. Jede Zelle durchläuft
+sieben Entwicklungsphasen. Nach Referenzfahrt stehen vier Teile am Einlauf.
+Die Charge bleibt am Ende 2,5 s sichtbar. Zeiten sind illustrative Annahmen.
+Reale Prozessvorbilder
+https://rpgatta.com/servo-press-systems/
+https://www.sonderhoff.com/de/branchen/schaltschraenke-1/elektroverteilergehaeuse-kunststoff/
+
+Review und Prüfung
+Hebel und Haltung an der Handpresse korrigiert, Dosierkamera mit freier Sicht
+auf die Raupe, beide Übergaben an Betriebsbeginn angepasst. 45 Tests bestanden,
+darunter Armreichweite in 101 Stellungen pro geprüfter Pressenphase. Sohlenhöhe
+am Dosiertisch bei Fortschritt 0, 0,45 und 0,95 geprüft. Keine Sicherheits-
+oder Ergonomiefreigabe. Chrome-Stichproben zu Phasen und Endbildern, vier
+Projektwechsel bei 375 und 1280 px. Fünf Leistungsseiten bei 375 und 1440 px,
+Zeitregler und 13 Seiten auf Links geprüft. Weitere Detailprüfung der
+Transportvorgänge und manuellen Griffkontakte bleibt sinnvoll.
+
+Runde 11 · Dichtung von Hand einsetzen · Basis 42e62d8
+
+Befund und Änderung
+Beim Andrücken reichten die Fingerspitzen bis 41 mm durch die Tischplatte.
+Die Dichtung bewegte sich vor vollständigem Handkontakt. Der Mitarbeiter
+steht jetzt weiter vom Tisch entfernt, hebt die Dichtung zuerst an und
+führt sie dann über die Nut. Die Hände lösen sich vor dem Zurückziehen.
+
+Prüfung
+1.001 Posen für beide Arme, Schulter-Hand-Abstand 361 bis 626 mm,
+Armsegmente 320 und 357 mm, Ellbogen unter Schulterhöhe. Kontakt an der
+Oberseite der Dichtung mit bis zu 1 mm angedeuteter Kompression. Hände
+bleiben über dem Tisch. Zwölf Ansichten in Chrome, 46 Tests bestanden,
+13 Seiten geprüft. Keine Gehbewegung, Füße bleiben am Platz.
+Offen bleibt die detaillierte Fingerbeugung beim Greifen. Das vereinfachte
+Handmodell erlaubt keine ergonomische oder sicherheitstechnische Freigabe.
+
+Runde 12 · Materialfluss für Presse und Dosieren · Basis eee45f8
+Die Herkunft und das Ziel der Teile fehlten. Die Handarbeitsplätze zeigen
+getrennte Rohteile, Buchsen bzw. Dichtungen und eine Fertigteilablage.
+Im Betrieb übernehmen zwei Roboter den Transfer von und zu Paletten.
+Die Träger bewegen sich erst nach dem Lösen und Anheben des Greifers.
+Zusätzliche Führungslänge, Schutzzaun und markierte Lichtvorhänge an
+beiden Zugängen. Fall 04 hat ein eigenes animiertes CAD-Schema mit
+vergrößerter Dichtungsbahn. Dauer je Betriebscharge jetzt 108 Sekunden.
+
+Prüfung
+49 Tests bestanden. Pro Zelle 2.161 Zeitpunkte einschließlich Anfang und Ende
+auf Reichweite, Objektkontinuität und Übergabepositionen geprüft. Handphasen
+in 1.001 Stellungen geprüft. Browserstichproben zu Konzept und Materialfluss,
+vier Projektwechsel bei 375 und 1280 Pixeln, Links auf 13 Seiten geprüft.
+Keine vollständige Kollisionsprüfung, keine ergonomische oder technische
+Freigabe. Der gezeigte Zyklus beginnt und endet mit bereitgestellten Paletten.
+Ein Zutritt zum Palettenwechsel mit Stopp ist noch nicht animiert.
+
+Runde 13 · Navigation im Funktionsablauf · Basis 3a85e2d
+
+Bei „Buchse zuführen“ blieb „Spannen“ markiert. „Befüllen“ zeigte
+„Aufrichten“. Zeitgrenze der Presse auf Nanosekunden gerundet, Sprungmarke
+der Verpackung auf die sichtbare Teileablage gesetzt. Bei reduzierter
+Bewegung verweist der Hinweis jetzt auf manuelle Auswahl. Bei Tastaturwahl
+bleibt eine gesetzte Pause bestehen. Loslassen der Maus startet wie gewünscht.
+
+51 Tests bestanden, darunter alle 18 Sprungmarken der neuen Anlagen.
+In Chrome alle 32 Schritttasten bei 375 und 1280 px auf passende Markierung
+geprüft, Hinweise visuell verglichen, Ende-Taste und Loslassen außerhalb
+beider Zeitregler geprüft. 13 Seiten auf Links geprüft. Keine geänderten
+Körperbewegungen. Offen bleibt die Darstellung des Palettenwechsels.
+
+Runde 14 · Einschubwagen an Presse und Dosierportal · Basis 326d9b4
+
+Befund und Entscheidung
+Bei 03 und 04 beanspruchten flache Viererpaletten viel Stellfläche.
+Die Fahrt zur Zelle fehlte und die Anzeige meldete die letzte Ablage
+5,55 s zu früh. Der Referenzlauf wurde teilweise von der Startaufstellung
+überlagert. 20 Vorberichte und ein gemeinsamer Architekturentscheid.
+
+Änderung
+Zwei elektrisch angetriebene Wagen mit je vier Teleskoptabletts. Im Modell
+718 × 619 × 1.678 mm. Rund 60 % weniger reine Stellfläche als vorher,
+zusätzlich Platz für Dock, Anfahrt und 680 mm Auszug vorsehen. Der Antrieb
+ist eine illustrative Annahme. 01 und die Kistenlogistik von 02 bleiben
+unverändert. CAD und Konstruktion zeigen die Stationen, bei 04 führt das
+Schema exemplarisch einen Deckel durch den Prozess. In der Werkstatt wird
+das Kernmodul geprüft. Beim Kunden folgen Aufbau, leere Referenzfahrt und
+Bereitstellung der Wagen außerhalb der Zelle. Anlagenversand, Magazin,
+Werkstückträger und Wagen bleiben getrennt.
+
+Die Betriebscharge dauert im Beispiel 136 s. Erst andocken und verriegeln,
+dann vier Teile über vollständig ausgezogene Tabletts beladen. Nach dem
+Kernprozess rechts ablegen, entriegeln und beide Wagen ausfahren. Beim
+Zutritt stehen die Prozessachsen und Roboter. Die Lichtvorhänge zeigen Rot.
+Vier eingepresste Buchsen bzw. geschlossene Raupen fahren rechts ab.
+11 Sprungmarken je Anlage. Gleichlauf der Zeitregler, Tastaturpause,
+mobile Bedienflächen und Textansicht bei WebGL-Ausfall überarbeitet.
+
+Prüfung und Korrekturen
+20 Nachberichte. Unter anderem Dockfuß, Schieberabstand, Auflagen der
+Deckel, Kamera am Pressenpanel und Kontrast der Tabletts korrigiert.
+Dosierportal ab Konstruktionsbeginn sichtbar. Wartezeiten am Dock,
+Phasenschrift und doppelte Ansagen korrigiert und erneut geprüft.
+57 Tests bestanden, 13 HTML-Seiten geprüft. Im 10-ms-Raster 16 Transfers
+und acht Durchfahrten geprüft. Seitlich 362 mm frei je Durchfahrt.
+Werkzeugpunktfehler unter 0,001 mm. Alle 22 Sprungmarken der beiden Anlagen,
+Rücksprünge und Übereinstimmung von Deployment-Ende und Start kontrolliert.
+Chrome auf beiden Einstiegsseiten, 28 Entwicklungsphasen und 36 Schritte.
+576 Projektionsmessungen und Bildausschnitte bei 320, 375 und 768 px.
+Textansicht bei deaktiviertem WebGL, fehlendem Szenenmodul und temporärem
+Kontextverlust getestet. Ein Teil der Browsertests verwendete die lokalen
+Builddateien direkt, da die HTTP-Vorschau zeitweise nicht antwortete.
+
+Grenzen
+Vereinfachte Hüllkörper und Stichproben, gezielte Messungen der vorgesehenen
+Kontakte. Kein lückenloser Kollisionsnachweis, keine Prüfung von Haltekräften,
+Kippsicherheit oder Fertigungstoleranzen. Keine technische, ergonomische oder
+sicherheitstechnische Freigabe. Kein Leistungstest auf realen Mobilgeräten.
+Separate Befunde zu Handposen, Fußbewegungen, Navigation und Porträtgrößen
+bleiben offen. Kein produktives Deployment.
+
+Runde 15 · Körperbewegungen, Navigation und Informationsstruktur · Basis ed15fd4
+
+Befund
+Standfüße rutschten beim Gehen und Wenden. Hände verfehlten Lasten,
+Schultern und Ellenbogen sprangen, Knie und Finger schnitten Bauteile.
+Im Querformat waren Kontakt und Tastaturfokus teilweise verdeckt.
+Bei der Rückkehr zur Anlage ging die Auswahl verloren. Auf Start und
+Leistungsseiten wiederholten sich Leistungen, Checklisten und Anfragen.
+
+Umsetzung
+01 und 02 verwenden geplante Fußpositionen im Raum. Der Prüfer tritt
+vom Tisch zurück und wechselt Blick und Stiftgriff ohne Sprung.
+Die Packkräfte greifen Gehäuse, Kistenrand und Faltboden an der Last.
+Vor der Anfahrt zur Palette endet die Drehung. Der Nachbarstapel steht
+40 mm weiter außen. Beim Nachschub bleibt Platz für Knie und Kabelkanal.
+Die Leerfahrt endet bei 33,5 statt 31 s. Vier Übergaben bei 8, 14, 20
+und 26 s und die Gesamtdauer bleiben erhalten. Bei 03 sind Blickwechsel,
+Handbahnen und Hebelkontakt angepasst. Bei 04 bleibt die Armführung
+durchgehend gleich. Die beiden Seitenschritte nutzen die Fußplanung.
+
+Die Startseite führt einmal zu den vier Leistungen. Die Angaben für eine
+Anfrage stehen beim jeweiligen Detail. An den redaktionellen Aufbau
+datierter Maschinenbauseiten von 2019 und 2020 angelehnt. Die technischen
+Daten stammen aus dem Bestand. Zehn statische Hauptinhalte umfassen nun
+1.366 statt 3.830 Wort- und Zahlengruppen. Dynamische Texte sind ausgenommen.
+Scrollfortschritt, mitlaufende Porträts und aktive Stationen bleiben erhalten.
+Acht Stationslinks ergänzen den Profilverlauf. Beide WebP-Porträts zusammen
+72.216 Byte. Zeichnung auf Start und Markierungen der Leistungen reagieren
+auf Scrollen. Reduzierte Bewegung wird berücksichtigt.
+
+Das Menü verlinkt beide Wege zu den 3D-Beispielen über Logo und Anlagen
+in 3D. Zeitregler und Betriebsstatus erscheinen je einmal. Der Verlauf
+bewahrt Auswahl, Zeitpunkt und Pause. Der Maschinenvergleich zeigt
+gemeinsame Werte auch ohne JavaScript und das gewählte Detail beim Wechsel
+der Maschine. Das Formular erlaubt auch ohne JavaScript bis zu 15 Anlagen.
+
+Prüfung und Korrekturen
+20 Vorberichte, Architekturentscheid und 20 Nachberichte. Zusätzliche
+Kollisionen an Tisch, Förderer, Paletten, Ablagen und Hebelgriff korrigiert
+und nachgemessen. Im 10-ms-Raster der Packkräfte und Wagenführer bleibt
+mindestens eine Sohle am Boden. Griffabweichung beim Packen bis 0,52 mm.
+Je 10.001 Posen für Presse und Dosieren, maximal 3,60 bzw. 0,79 mm
+Ellenbogenweg pro Prüfschritt. Rückwärtssprünge eingeschlossen.
+72 automatisierte Tests bestanden. 13 HTML-Seiten und interne Ziele geprüft.
+Chrome mit und ohne WebGL, fehlendem Szenenmodul, reduzierter Bewegung,
+Tastatur und emuliertem Touch. 28 Entwicklungsphasen und 36 Betriebsschritte
+auf beiden Einstiegen. Alle 80 Stationssprünge in zehn Fenstergrößen
+erreichten den richtigen Eintrag. Maschinenwechsel und Dateiauswahl geprüft.
+
+Grenzen
+Die Nachschubfahrt bleibt zeitlich verdichtet, mit bis zu vier Schritten
+je Sekunde und 7,31 m/s am Schwungfuß. Stichproben an vereinfachter
+Geometrie, kein lückenloser Kollisionsnachweis und keine technische,
+ergonomische oder sicherheitstechnische Freigabe. Kein Test mit realen
+Mobilgeräten oder Screenreader. Formularantworten lokal simuliert, keine
+Anfrage versandt. Die Prüfung der Gesamtgröße von 8 MB im Browser setzt
+JavaScript voraus. Kein Merge oder produktives Deployment.
+
+Nachtrag zu Runde 15 · Über uns und Navigation · Basis b4e38e2
+
+Auf Wunsch die Teamseite mit Originalporträts, Texten, Arbeitsweise
+und fünf scrollabhängigen Stationen je Person aus ed15fd4 wiederhergestellt.
+Der Menüpunkt „Anlagen in 3D“ entfällt. Startseite und /entwicklung/
+zeigen weiterhin die vier Beispiele. Die separate Komponentenauswahl
+unter den Animationen samt Detailtexten und Kamerasprüngen entfällt.
+
+72 Tests und 13 HTML-Seiten geprüft. Im lokalen Chrome alle zehn
+Profilstationen vorwärts und rückwärts, die vier Menülinks bei sechs
+Fenstergrößen per Tastatur und emuliertem Touch sowie alle 28 Phasen
+und 36 Betriebsschritte an beiden Einstiegen mit und ohne WebGL geprüft.
+
+Nachtrag zu Runde 15 · Werkstattfotos und Vakuumspannung · Basis 56ce450
+
+Serienteile und Bohrer im Eingriff auf der CNC-Seite. Das mobile
+Inbetriebnahmesystem MIBS für 230/400 V AC bzw. 48 V DC steht an erster
+Stelle bei Automatisierung und Robotik. Die vier 3D-Modelle zeigen
+Anwendungsbeispiele mit einer kurzen Beschreibung je Maschine.
+Die Bildnachweise verbleiben im Impressum. Die direkten Quellenlinks
+auf den Leistungsseiten entfallen.
+
+Karinas fünfter Detailpunkt zeigt die große Vakuumspannplatte als
+schematisches Modell mit Schlauch und erklärt die Funktion der BUSCH R5.
+Das Referenzfoto wird nicht veröffentlicht. Keine CAD- oder Maßprüfung.
+
+75 Tests bestanden, Links und Dateien von 13 Seiten lokal geprüft.
+Detailwechsel in Chrome bei fünf Fensterbreiten mit WebGL und Canvas
+geprüft, zusätzlich bei zwei Breiten mit Animation und ohne JavaScript.
+
+Nachtrag · MIBS als Kundenprojekt · Basis 9aa1c06
+
+Startseite, Leistungsübersicht und Seitenbeschreibung ordnen das MIBS
+als Sonderanfertigung ein. Das Projekt bleibt mit Foto und der für den
+Kunden ausgelegten Spannungsversorgung an erster Stelle der Detailseite.
+
+Nachtrag · Leistungsseiten · Basis 879a4df
+
+Auf den Seiten CNC-Fräsen und Sondermaschinenbau stehen die Detailfotos
+direkt beim Leistungsumfang. Die separaten Texte zu Fräskonturen und
+Profilanschlägen entfallen. Partnerfirmen erstellen das Sicherheitskonzept.
+
+Nachtrag · Herstellerunabhängige Robotik · Basis a9afbd7
+
+Auf der Automatisierungsseite entfällt das Prüfstation-Beispiel. Kunden
+wählen den Roboterhersteller selbst. FAIRINO und Stäubli sind Beispiele.
+
+Nachtrag · Digitalisierung und KI · Basis 188a32b
+
+KI-Auswertung des Prozessabbilds und Hinweise auf Verschleiß anstelle der
+Handbuchsuche. Das Taktzeitbeispiel mit dem Kistenwechsel bleibt erhalten.
+Der Zylinder veranschaulicht einen möglichen zeitlichen Verlauf.
+
+Nachtrag · Profil von Sebestyén Bokor · Basis f3e0879
+
+Einleitung und fünf Stationen nach Auswahl 0A, 1A, 2C, 3A, 4C und 5B.
+Porträts, Scrollnavigation und das Profil von Alexander Augé bleiben unverändert.
+
+Nachtrag · Leistungsübersicht und Ansprechpartner · Basis 14e2b04
+
+Startseite mit gekürztem Einstieg und vier animierten technischen
+Illustrationen im 2×2-Raster, auf schmalen Handys untereinander.
+22 ausklappbare Leistungen ohne Nummern. Ansprechpartner mit Porträt
+und E-Mail an das gemeinsame Postfach mit Namen im Betreff.
+Unternehmenstext vor beiden unveränderten Scrollprofilen. Die früheren
+Arbeitsweise-Blöcke entfallen. Kein zusätzliches Fertigungskapitel.
+
+Sieben Phasen von Aufgabenstellung bis Auslieferung und Integration.
+Laufende Nummern in der Navigation und den Animationen entfallen.
+Der Maschinenpark verwendet passende Piktogramme in Modell und Liste.
+80 Tests, 13 Seiten und Browserprüfungen der Layouts und Bedienelemente.

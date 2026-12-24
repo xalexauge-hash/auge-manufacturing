@@ -1,52 +1,55 @@
 ---
 layout: base.njk
-title: Startseite
+title: Sondermaschinenbau und industrielle Automatisierung
 seo:
-    title: "Lohnfertigung, CNC-Fräsen & CAD-Konstruktion | AUGÉ Manufacturing"
-    description: "Präzise Lohnfertigung in Riedering: AUGÉ Manufacturing bietet CNC-Fräsen, CAD-Konstruktion und Baugruppenmontage für Prototypen, Einzelteile und Kleinserien. Wir bedienen Kunden in Riedering, Rosenheim, Chiemgau und Oberbayern."
+  title: "Sondermaschinenbau und industrielle Automatisierung | AUGÉ Manufacturing"
+  description: "AUGÉ Manufacturing in Riedering bei Rosenheim baut Sondermaschinen und Roboterzellen, modernisiert Anlagen und fräst Einzelteile und Kleinserien."
+examples:
+  sondermaschinen: "Montage, Prüfung und Verpackung"
+  steuerungstechnik: "Roboterintegration und Steuerungstechnik"
+  digitalisierung-ki: "Zeitverluste und Verschleiß erkennen"
+  cnc: "Einzelteile und Kleinserien"
 ---
-
-<style>
-    @media (max-width: 768px) {
-        .hero {
-            justify-content: center !important;
-            align-items: flex-start !important;
-            padding-right: 1rem !important;
-            padding-top: 2rem !important;
-            background-image: url('/public/images/cut_country_mobil.png') !important;
-        }
-        .hero-box {
-            max-width: 280px !important;
-            padding: 1rem !important;
-        }
-        .hero h1 {
-            font-size: 1.4rem !important;
-        }
-    }
-</style>
-
-<section class="hero" style="background: url('/public/images/cut_country.png') center/cover no-repeat; position: relative; min-height: 500px; display: flex; align-items: center; justify-content: flex-end; padding-right: 3rem;">
-    <div class="hero-box" style="background: white; padding: 3rem; max-width: 550px; text-align: center; border-right: 5px solid #d32f2f; box-shadow: 0 4px 20px rgba(0,0,0,0.15);">
-        <h1 style="font-size: 2.4rem; line-height: 1.3; margin: 0 0 2rem 0; color: #000; font-weight: 900; letter-spacing: -0.5px;">LOKALE, ZUVERLÄSSIGE UND PRÄZISE<br>FRÄSTECHNIK</h1>
-        <a href="{{ company.contact.cta_link }}" class="btn-quote" style="background-color: #d32f2f; color: white; padding: 1rem 2rem; font-weight: bold; text-decoration: none; display: inline-block; border: none; cursor: pointer;">JETZT ANFRAGE SENDEN</a>
-        <p style="margin-top: 1rem; font-size: 0.95rem;">
-            <a href="/leistungen/" style="color: inherit; text-decoration: underline;">Leistungen ansehen</a>
-            &nbsp;·&nbsp;
-            <a href="/maschinenpark/" style="color: inherit; text-decoration: underline;">Maschinenpark</a>
-        </p>
+<section class="engineering-hero">
+  <div>
+    <p class="eyebrow">Entwicklung, Konstruktion und Fertigung in Oberbayern</p>
+    <h1>Sondermaschinenbau<br>und industrielle<br><span>Automatisierung</span></h1>
+    <p class="lead">Konstruktion, Fertigung und Automatisierung aus einer Hand. <span style="display:inline-block">Made in Oberbayern.</span></p>
+    <div class="actions">
+      <a class="btn-quote" href="/kontakt/">Projekt anfragen</a>
+      <a href="/leistungen/">Unsere Leistungen <span aria-hidden="true">↗</span></a>
     </div>
+  </div>
+  <nav class="system-map" aria-label="Leistungen">
+    <ol>
+      {% for service in serviceDetails %}
+      <li><a href="/leistungen/{{ service.id }}/">
+        {{ service.title }}
+        <small>{{ examples[service.id] }}</small>
+      </a></li>
+      {% endfor %}
+    </ol>
+    <a class="view-examples" href="#engineering">Anwendungsbeispiele in 3D <span aria-hidden="true">↓</span></a>
+  </nav>
 </section>
-
-<section class="expertise">
-    <h2>Expertise</h2>
-    <div class="services-grid">
-        
-        {% for service in company.services %}
-        <div class="service-card">
-            <h3>{{ service.title }}</h3>
-            <p>{{ service.description }}</p>
-        </div>
-        {% endfor %}
-
-    </div>
+{% include "experience.njk" %}
+<section class="content-section advantages" id="zusammenarbeit">
+  <h2>Was AUGÉ Manufacturing auszeichnet</h2>
+  <div class="advantage-list">
+    {% for item in advantages %}
+      <article>
+        {% set drawing = item.drawing %}
+        {% include "technical-drawing.njk" %}
+        <h3>{{ item.title }}</h3>
+        <p>{{ item.copy }}</p>
+      </article>
+    {% endfor %}
+  </div>
+  <a class="team-link" href="/ueber-uns/">
+    <span class="team-faces" aria-hidden="true"><template>
+      <img src="/public/images/alexander-auge.webp" alt="" width="58" height="58">
+      <img src="/public/images/sebestyen-bokor.webp" alt="" width="58" height="58">
+    </template></span>
+    Alexander Augé und Sebestyén Bokor <span aria-hidden="true">→</span>
+  </a>
 </section>
