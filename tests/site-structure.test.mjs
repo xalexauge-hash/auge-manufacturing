@@ -81,7 +81,7 @@ test('each service includes its specialties, technical diagram and named contact
       assert.ok(page.includes('<summary>'+label+'</summary>'));
       assert.ok(page.includes('<p>'+copy+'</p>'));
     }
-    const person=id==='digitalisierung-ki'?'Sebestyén Bokor':'Alexander Augé';
+    const person='Alexander Augé';
     const mail=links(page).filter(h=>h.startsWith('mailto:'));
     assert.equal(mail.length,1);
     assert.equal(decodeURIComponent(mail[0]),'mailto:info@auge-manufacturing.de?subject=An '+person+' – '+title);
@@ -145,13 +145,15 @@ test('both 3D entry points share one slider, one status and all four examples',(
   }
 });
 
-test('about page has two portrait timelines with five scroll-highlighted milestones each',()=>{
+test('about page has one portrait timeline with five scroll-highlighted milestones',()=>{
   const team=main('/ueber-uns/');
   assert.match(team,/<h1>Über AUGÉ Manufacturing<\/h1>/);
   assert.doesNotMatch(team,/Zusammenhänge verstehen|Machbarkeit offen besprechen|Praxisnah entwickeln/);
-  assert.equal(links(team).filter(h=>h.startsWith('mailto:')).length,2);
+  assert.equal(links(team).filter(h=>h.startsWith('mailto:')).length,1);
+  assert.match(team,/<h2>Ihr Ansprechpartner<\/h2>/);
+  for(const [url,html] of pages)assert.doesNotMatch(html,/sebesty|bokor/i,url);
   const profiles=[...team.matchAll(/<section class="milestone-profile" aria-labelledby="([^"]+)">([\s\S]*?)<\/section>/g)];
-  assert.deepEqual(profiles.map(match=>match[1]),['alexander','sebestyen']);
+  assert.deepEqual(profiles.map(match=>match[1]),['alexander']);
   for(const [,id,profile] of profiles){
     assert.ok(profile.includes('<h2 id="'+id+'">'));
     assert.match(profile,/<figure class="milestone-portrait"><img /);

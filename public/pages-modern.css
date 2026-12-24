@@ -231,8 +231,7 @@ main .page-header:is(.service-index,.service-head) h1{
 .scope details[open] summary::after{transform:rotate(45deg)}
 .scope summary:focus-visible,.engineer a:focus-visible{outline:3px solid #aa2032;outline-offset:3px}
 .scope details p{margin:0;padding:0 1.5rem 1.2rem 2px;color:#37484d;line-height:1.6}
-.contact-pair{display:grid;grid-template-columns:1fr 1fr;gap:32px}
-.service-contact,.contact-pair{margin-top:2rem;border-top:1px solid #b4c1c0;padding-top:1.65rem}
+.service-contact,.team-contacts .engineer{margin-top:2rem;border-top:1px solid #b4c1c0;padding-top:1.65rem}
 .service-contact{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
 .service-contact h3{font-size:.8rem;text-transform:uppercase;letter-spacing:.12em;margin:0 0 16px}
 .engineer{display:flex;align-items:center;gap:clamp(14px,2vw,24px);overflow-wrap:anywhere}
@@ -247,7 +246,7 @@ main .page-header:is(.service-index,.service-head) h1{
 .company-intro h1,.team-contacts h2,.scope h2{hyphens:auto;overflow-wrap:anywhere}
 main .page-header.company-intro::after{content:none}
 @media(max-width:900px){
-  .company-intro .company-copy,.contact-pair{grid-template-columns:1fr;gap:1rem}
+  .company-intro .company-copy{grid-template-columns:1fr;gap:1rem}
   .company-copy p{max-width:68ch}
 }
 @media(max-width:740px){

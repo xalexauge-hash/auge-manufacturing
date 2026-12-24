@@ -62,7 +62,7 @@ module.exports = [
   },
   {
     id: "digitalisierung-ki",
-    contact: "sebestyen",
+    contact: "alexander",
     capabilities: [
       ["Prozessdatenerfassung", "Wir erfassen, wann die Steuerung einen Befehl ausgibt und wann der zugehörige Sensor antwortet."],
       ["KI-gestützte Prozessanalyse", "Wir vergleichen die Signalfolgen aus vielen Maschinenzyklen. Dabei berücksichtigen wir, welche Werkstückvariante die Anlage gerade bearbeitet."],

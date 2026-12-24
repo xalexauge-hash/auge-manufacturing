@@ -70,10 +70,9 @@ main>.engineering-hero:first-child{grid-template-columns:1fr;padding-top:132px;p
 .engineering-hero .system-map li a:is(:hover,:focus-visible)::before { transform:scaleX(1) }
 .team-link { display:inline-flex;align-items:center;gap:14px;text-decoration:none;font-weight:600;line-height:1.4;margin-top:12px }
 .team-link:hover { color:#b52229 }
-.team-faces { flex:none;display:flex;min-width:102px;min-height:58px }
+.team-faces { flex:none;display:flex;min-width:58px;min-height:58px }
 html:not(.js) .team-faces { display:none }
 .team-faces img { border-radius:50%;object-fit:cover;object-position:center 25%;border:2px solid #f4f4ef }
-.team-faces img+img { margin-left:-14px }
 .team-link>span:last-child { color:#b52229;font-size:1.65rem }
 @media(max-width:900px){
   .engineering-hero::before { mask-image:radial-gradient(ellipse at 86% 30%,black,transparent 72%) }
@@ -86,6 +85,6 @@ html:not(.js) .team-faces { display:none }
   .engineering-hero .actions { gap:8px 18px }
   .engineering-hero .btn-quote { padding-inline:16px }
   .team-link { gap:9px }
-  .team-faces { min-width:78px;min-height:46px }
+  .team-faces { min-width:46px;min-height:46px }
   .team-faces img { width:46px;height:46px }
 }

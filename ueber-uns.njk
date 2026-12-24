@@ -2,8 +2,8 @@
 layout: base.njk
 title: Über uns
 seo:
-  title: "Über AUGÉ Manufacturing | Alexander Augé & Sebestyén Bokor"
-  description: "Lernen Sie Alexander Augé und Sebestyén Bokor kennen: Erfahrung in Engineering, Automatisierung, Robotik, Konstruktion, Data Science und künstlicher Intelligenz."
+  title: "Über AUGÉ Manufacturing | Alexander Augé"
+  description: "Lernen Sie Alexander Augé und die AUGÉ Manufacturing GmbH in Riedering kennen. Schwerpunkte sind Sondermaschinenbau, Robotik und CNC-Fertigung."
 ---
 <section class="page-header company-intro">
   <h1>Über AUGÉ Manufacturing</h1>
@@ -15,22 +15,10 @@ seo:
   </div>
 </section>
 <section class="milestone-profile" aria-labelledby="alexander"><figure class="milestone-portrait"><img src="/public/Portrait.jpg" width="2953" height="4134" alt="" loading="lazy"></figure><div class="milestone-story"><p class="eyebrow">Alexander Augé, M.Sc.</p><h2 id="alexander">Vom Werkstück zum intelligenten System.</h2><p class="milestone-intro">Maschinenbau, Fertigung und Robotik: Alexander verbindet praktische Erfahrung mit dem Blick auf das gesamte System.</p><ol class="milestone-list"><li><h3>Das Fundament</h3><p>Maschinenbau und praktische CNC-Fertigung für die Halbleiterindustrie – Konstruktion mit Verständnis für Material, Werkzeug und Bearbeitung.</p></li><li><h3>Die Entwicklung</h3><p>Bei NexGen Wafer Systems: Erfahrung in der Entwicklung von Anlagen und im Zusammenspiel ihrer technischen Komponenten.</p></li><li><h3>Die Spezialisierung</h3><p>Master in Systems Design mit Fokus auf robotische Systeme.</p></li><li><h3>Die Anwendung</h3><p>Als Field Solution Engineer bei RobCo: Roboterzellen entwickeln, programmieren und in Betrieb nehmen.</p></li><li><h3>AUGÉ Manufacturing</h3><p>Engineering und praktische Umsetzung zusammenführen – von der technischen Aufgabe bis zur abgestimmten Lösung.</p></li></ol></div></section>
-<section class="milestone-profile" aria-labelledby="sebestyen"><figure class="milestone-portrait"><img src="/public/images/sebestyen-bokor-white.png" width="1145" height="1374" alt="" loading="lazy"></figure><div class="milestone-story"><p class="eyebrow">Sebestyén Bokor, M.Sc.</p><h2 id="sebestyen">Vom Maschinenbau zur künstlichen Intelligenz.</h2><p class="milestone-intro">Sebestyén verbindet seine Erfahrung in der Konstruktion von Sondermaschinen mit seinem Master in Data Science und künstlicher Intelligenz. Bei AUGÉ beschäftigt er sich insbesondere mit der Auswertung und Optimierung industrieller Prozesse.</p>
-  <ol class="milestone-list">
-    <li><h3>Maschinenbau</h3><p>Studium des Maschinenbaus mit Schwerpunkt auf der Entwicklung und Konstruktion technischer Systeme.</p></li>
-    <li><h3>Vom Konzept zur Baugruppe</h3><p>Ausarbeitung mechanischer Konzepte unter Berücksichtigung von Fertigung, Montage und späterem Betrieb.</p></li>
-    <li><h3>Industrielle Automatisierung</h3><p>Konstruktion von Förder- und Sortieranlagen, robotergestützten Palettieranlagen sowie Handhabungs- und Prüfstationen.</p></li>
-    <li><h3>Technische Projektbetreuung</h3><p>Koordination der Schnittstellen zwischen Konstruktion, Zulieferern und Montage sowie Klärung technischer Fragen während des Anlagenbaus.</p></li>
-    <li><h3>Industrial AI</h3><p>Mit seinem Master in Data Science und künstlicher Intelligenz verbindet Sebestyén den klassischen Maschinenbau mit der KI-gestützten Auswertung von Prozessdaten. Ein Anwendungsbereich ist die frühzeitige Erkennung von Verschleißerscheinungen an Produktionsanlagen.</p></li>
-  </ol>
-</div></section>
 <section class="content-section team-contacts">
-  <h2>Ihre Ansprechpartner</h2>
-  <div class="contact-pair">
-    {% for key, person in company.engineers %}
-      {% include "engineer.njk" %}
-    {% endfor %}
-  </div>
+  <h2>Ihr Ansprechpartner</h2>
+  {% set person = company.engineers.alexander %}
+  {% include "engineer.njk" %}
 </section>
 <link rel="stylesheet" href="/public/milestones.css?v=portrait-size">
 <script src="/public/milestones.js" defer></script>

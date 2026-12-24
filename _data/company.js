@@ -9,11 +9,6 @@ module.exports = {
       name: "Alexander Augé",
       specialties: "Sondermaschinenbau · Robotik · CNC-Fertigung",
       portrait: "alexander-auge.webp"
-    },
-    sebestyen: {
-      name: "Sebestyén Bokor",
-      specialties: "Konstruktion · Digitalisierung · Industrial AI",
-      portrait: "sebestyen-bokor.webp"
     }
   },
   phone: "+49 1520 2408592",
