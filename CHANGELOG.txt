@@ -158,3 +158,31 @@ Nächste Prüfung
 Über uns und Kontakt mobil und am Desktop prüfen. Beim nächsten
 Animationsdurchgang den Übergang zwischen den Förderzonen über die
 gesamte Kistenlänge und die Greiferfreiheit am Endanschlag untersuchen.
+
+Runde 06 · Kontakt und Über uns · Basis 230145a
+
+Befund
+Nach dem Entfernen des letzten zu großen Anhangs blieb das Formular
+gesperrt. Die Dateiliste lag im Auswahlknopf. Auf Kontakt führte der
+große Abschlusslink wieder zur selben Seite. Auf Über uns wiederholten
+sich Einleitung und Kontaktaufruf. Beim Laden der Porträts sprang der Text.
+
+Umsetzung
+Kontaktdaten und Anfrage stehen auf großen Bildschirmen nebeneinander.
+Mobil erhalten Eingaben eine eigene Zeile. Dateinamen erscheinen als Text
+mit eigenen Entfernen-Tasten. Auch die leere Liste aktualisiert den
+Sendestatus. Fehlgeschlagene Anfragen behalten die Anhänge. Das Formular
+verwendet weiter die 15 bisherigen Dateifelder. Teamprofile behalten ihre
+Meilensteine, reservieren die Bildfläche und zeigen den Namen je einmal.
+Doppelte Kontaktaufrufe und der Selbstlink entfallen.
+
+Prüfung
+31 Tests bestanden, davon zwei mit simuliertem Formular und Versand.
+13 Seiten gebaut und interne Ziele, Dateien und Hauptüberschriften geprüft.
+Kontakt und Über uns bei 375 und 1.280 Pixeln ohne horizontale Überbreite.
+Keine echte Anfrage versandt. Keine Änderungen an den 3D-Bewegungen.
+
+Nächste Prüfung
+Kontakt über die gesamte Kistenlänge beim Wechsel der Förderzonen und
+Greiferfreiheit am Endanschlag prüfen. Anschließend Formular und Porträts
+in der aktualisierten Vorschau mit langsamer Bildauslieferung nachprüfen.

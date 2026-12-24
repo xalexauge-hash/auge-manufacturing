@@ -1,0 +1,39 @@
+.inquiry {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.8fr);
+  gap:clamp(36px,6vw,90px);
+  padding:clamp(44px,6vw,92px) max(5%,calc((100% - 1240px)/2));
+  overflow-wrap:anywhere;
+}
+.inquiry h2 {font-size:clamp(1.7rem,3vw,2.6rem);letter-spacing:-.04em;margin:0 0 16px}
+.inquiry address {font-style:normal;line-height:1.55}
+.inquiry address a {display:block;width:fit-content;padding:8px 0}
+.inquiry a {color:inherit;text-underline-offset:.2em;text-decoration-color:#c82232}
+.inquiry a:hover {color:#b02230}
+.inquiry form,.inquiry-pair {display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+.inquiry form {margin-top:24px}
+.inquiry-pair {grid-template-columns:repeat(2,minmax(0,1fr))}
+.inquiry label {font-weight:600;min-width:0}
+.inquiry input:not([type=checkbox]),.inquiry textarea,.inquiry #dropZone {
+  box-sizing:border-box;width:100%;margin-top:8px;padding:12px;
+  min-height:48px;color:inherit;background:white;
+  font-family:inherit;font-weight:400;font-size:1rem;line-height:1.5;
+  border:1px solid #87938d;border-radius:0;
+}
+.inquiry textarea {resize:vertical;display:block}
+.inquiry #dropZone {cursor:pointer;background:#e8ebe5;border:1px dashed #56645e;padding:22px;margin:0}
+.inquiry #dropZone:is(:hover,.dragging) {background:#d7dfd8;border-color:#a52030}
+.inquiry small {display:block;line-height:1.55;margin-top:8px}
+.inquiry :focus-visible {outline:2px solid #b72a36;outline-offset:3px}
+.inquiry :is(input,textarea,button) {scroll-margin-top:120px}
+.inquiry-consent {display:flex;align-items:flex-start;gap:12px}
+.inquiry-consent input {flex:none;width:20px;height:20px;accent-color:#b02230}
+.inquiry-consent span {font-weight:400;font-size:.95rem;line-height:1.5}
+.inquiry button {cursor:pointer;font:inherit}
+.inquiry button:disabled {opacity:.55;cursor:not-allowed}
+.inquiry #fileList {list-style:none;padding:0;margin:0}
+.inquiry #fileList li {display:flex;gap:12px;justify-content:space-between;align-items:center;border-bottom:1px solid #c7cec7}
+.inquiry #fileList button {min-height:44px;background:transparent;border:0;text-decoration:underline;color:#a52030}
+.inquiry #sendError,.inquiry .issue {color:#a52030}
+@media(max-width:850px){.inquiry {grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.inquiry-pair {grid-template-columns:minmax(0,1fr)}}
