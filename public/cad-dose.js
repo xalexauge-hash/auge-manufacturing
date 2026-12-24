@@ -383,18 +383,30 @@ function makeManual(g,m,poly) {
   chamferBox(g,m.navy,.565,.932,-.21,.19,.015,.25,.004);
   for(const z of [-.29,-.245,-.2])
     box(g,m.satin,.563,.941,z,.158,.001,.012);
-  const pose = technician(g,m,false,0x345768);
+  piece.bead.name='manual gasket';
+  const operator=mount(g,new THREE.Group(),0,0,-.21);
+  operator.name='gasket operator';
+  const pose=technician(operator,m,false,0x345768,true);
   return p=>{
-    const pick = ramp(p,.08,.28),set = ramp(p,.36,.67);
-    const pressed = ramp(p,.69,.8)-ramp(p,.83,.94);
-    const offsetZ = -.285*(1-pick);
-    const offsetY = .123*pick*(1-set)-.0114*(1-pick);
+    // Grip before lifting. Clear the rim vertically before moving over the lid.
+    const lift=ramp(p,.15,.27)-ramp(p,.49,.66);
+    const across=ramp(p,.27,.49);
+    const offsetZ=-.285*(1-across);
+    const offsetY=.095*lift-.0114*(1-ramp(p,.15,.27));
     piece.bead.position.set(0,offsetY,offsetZ);
-    const reach= ramp(p,0,.12)*(1-ramp(p,.83,1));
-    const grip=V(0,.955+offsetY-.015*pressed,offsetZ);
-    const hands=[-1,1].map(side=>V(side*.267,.99,-.304).lerp(V(side*.173,grip.y,grip.z),reach));
-    pose(...hands,grip,0,[.1,.1],undefined,false,.025);
-    return p<.3?'Schaumdichtung aufnehmen':p<.69?'Dichtung in die umlaufende Deckelnut einsetzen':p<.92?'Dichtung an beiden Seiten andrücken':'Deckel mit eingelegter Dichtung';
+    const pressure=ramp(p,.68,.76)-ramp(p,.78,.83);
+    const approach=ramp(p,0,.085)-ramp(p,.91,1);
+    const lower=ramp(p,.085,.15)-ramp(p,.83,.91);
+    // Glove fingertips lie 68 mm below and 8 mm inboard of the wrist anchor.
+    const top=.913+grooveY+.003+.0056+offsetY;
+    const grip=V(0,top,offsetZ-operator.position.z);
+    const hands=[-1,1].map(side=>V(
+      side*(.267-.087*approach),
+      THREE.MathUtils.lerp(1.075,top+.068-.001*pressure,lower),
+      THREE.MathUtils.lerp(-.304,offsetZ,approach)-operator.position.z
+    ));
+    pose(...hands,grip,0,[.1,.1]);
+    return p<.27?'Schaumdichtung aufnehmen':p<.68?'Dichtung in die umlaufende Deckelnut einsetzen':p<.83?'Dichtung an beiden Seiten andrücken':'Deckel mit eingelegter Dichtung';
   };
 }
 

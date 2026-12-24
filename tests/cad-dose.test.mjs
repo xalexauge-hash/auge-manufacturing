@@ -1,3 +1,4 @@
+import {Box3} from '../public/vendor/three.module.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createMaterials} from '../public/cad-components.js';
@@ -65,4 +66,36 @@ test('deployment leaves the empty line referenced and four blank covers at the o
   assert.ok(delivered.every(([visible,,bead])=>visible&&!bead));
   experience.update({mode:'operation',time:0});
   assert.deepEqual(snapshot(),delivered);
+});
+
+test('manual gasket clears the lid and stays under both fingertips without crossing the bench', () => {
+  const scene=createDose(createMaterials());
+  const operator=scene.group.getObjectByName('gasket operator');
+  const gasket=scene.group.getObjectByName('manual gasket');
+  const box=new Box3();
+  for(let n=0;n<=1000;n++){
+    scene.update({mode:'development',stage:0,stageProgress:n/1000});
+    operator.updateMatrixWorld(true);
+    gasket.updateWorldMatrix(true,false);
+    const ring=box.setFromObject(gasket).clone();
+    assert.ok(ring.min.y>=.913-1e-6);
+    if(n>=270&&n<=490)assert.ok(ring.min.y>.938);
+    for(const side of ['left','right']){
+      const glove=operator.getObjectByName(side+' glove');
+      const elbow=operator.getObjectByName(side+' elbow').position;
+      const shoulder=operator.getObjectByName(side+' shoulder').position;
+      const reach=shoulder.distanceTo(glove.position);
+      assert.ok(reach>.35&&reach<.64);
+      assert.ok(elbow.y<shoulder.y&&elbow.y-.056>.913);
+      assert.ok(Math.abs(shoulder.distanceTo(elbow)-.32)<1e-6);
+      assert.ok(Math.abs(elbow.distanceTo(glove.position)-.357)<1e-6);
+      const hand=box.setFromObject(glove);
+      assert.ok(hand.min.y>.913);
+      if(n>=150&&n<=830){
+        assert.ok(Math.abs(hand.min.y-ring.max.y)<.0011);
+        assert.ok(Math.abs(hand.getCenter(glove.position.clone()).z-gasket.position.z)<.001);
+        assert.ok(Math.abs(Math.abs(glove.position.x)-.180)<1e-6);
+      }
+    }
+  }
 });

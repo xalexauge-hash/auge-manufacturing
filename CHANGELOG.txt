@@ -343,3 +343,20 @@ oder Ergonomiefreigabe. Chrome-Stichproben zu Phasen und Endbildern, vier
 Projektwechsel bei 375 und 1280 px. Fünf Leistungsseiten bei 375 und 1440 px,
 Zeitregler und 13 Seiten auf Links geprüft. Weitere Detailprüfung der
 Transportvorgänge und manuellen Griffkontakte bleibt sinnvoll.
+
+Runde 11 · Dichtung von Hand einsetzen · Basis 42e62d8
+
+Befund und Änderung
+Beim Andrücken reichten die Fingerspitzen bis 41 mm durch die Tischplatte.
+Die Dichtung bewegte sich vor vollständigem Handkontakt. Der Mitarbeiter
+steht jetzt weiter vom Tisch entfernt, hebt die Dichtung zuerst an und
+führt sie dann über die Nut. Die Hände lösen sich vor dem Zurückziehen.
+
+Prüfung
+1.001 Posen für beide Arme, Schulter-Hand-Abstand 361 bis 626 mm,
+Armsegmente 320 und 357 mm, Ellbogen unter Schulterhöhe. Kontakt an der
+Oberseite der Dichtung mit bis zu 1 mm angedeuteter Kompression. Hände
+bleiben über dem Tisch. Zwölf Ansichten in Chrome, 46 Tests bestanden,
+13 Seiten geprüft. Keine Gehbewegung, Füße bleiben am Platz.
+Offen bleibt die detaillierte Fingerbeugung beim Greifen. Das vereinfachte
+Handmodell erlaubt keine ergonomische oder sicherheitstechnische Freigabe.
