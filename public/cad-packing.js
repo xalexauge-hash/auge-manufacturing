@@ -22,7 +22,7 @@ const travel=(t,a,b)=>{
   return u<d?u*u/(2*d*(1-d)):u>1-d?1-(1-u)**2/(2*d*(1-d)):(u-d/2)/(1-d);
 };
 
-// Each operator backs out through the aisle on their own side of the table.
+// Each operator follows the aisle on their own side of the table.
 // Keep both hands on the handles. Lower only once aligned over the pallet.
 function route(i,t,bays){
   const u=t-finished(i),x=home(i),edge=Math.sign(x)*1.4;
@@ -56,12 +56,14 @@ function route(i,t,bays){
   // Turn into the cross aisles, then square up before approaching each stack.
   const turn=(dx,start,enter,leave,end)=>Math.max(-1,Math.min(1,dx/.8))*
     (ramp(u,start,enter)-ramp(u,leave,end));
-  const yaw=1.35*(
+  const outbound=1.35*(
     turn(edge-x,1.35,1.98,2.01,2.65)+
     turn(out.x-edge,2.98,3.68,4.06,4.76)+
-    turn(source-out.x,5.96,6.69,pick-1.10,pick-.38)+
-    turn(edge-source,pick+.48,pick+1.23,12.34,13.07)+
-    turn(x-edge,13.53,14.12,14.34,14.98));
+    turn(source-out.x,5.96,6.69,pick-1.10,pick-.38));
+  // Carry the empty box around the end of the bench facing the direction
+  // of travel. Continue the turn towards the bench instead of reversing.
+  const across=Math.sign(edge-source)*(ramp(u,pick+.48,pick+1.28)+ramp(u,12.24,13.08));
+  const yaw=outbound+Math.PI/2*across+Math.PI*Math.sign(edge)*travel(u,13.23,14.69);
   const load=(y,d)=>V(px+d*Math.sin(yaw),y,pz+d*Math.cos(yaw));
   const loaded=load(.88+lift+(out.y-carryHeight)*ramp(u,5.16,5.64),reach-close);
   const fresh=load(supply(i).y+(.98-supply(i).y)*ramp(u,pick,pick+.49)-.10*ramp(u,14.74,15.23),reach);
@@ -76,7 +78,11 @@ function walkingPlan(i,bays){
     // Widen the turn on the longer crossing to keep the boots apart
     // without adding a short shuffle before the stack.
     const wide=longCarry?ramp(u,2.6,3)-ramp(u,4.5,4.7):0;
-    return {x:px,z:pz,yaw,width:.19+.07*wide,offset:-.02};
+    // At the last corner the hands turn the box towards the bench first.
+    // Keep the outside shoe in the aisle until the inside foot is planted.
+    const corner=ramp(u,13.15,13.48)-ramp(u,14.4,14.96);
+    const toes=u<13.23?yaw:Math.sign(home(i))*Math.PI*(1+travel(u,13.45,14.91));
+    return {x:px,z:pz,yaw:toes,width:.19+.07*wide+.045*corner,offset:-.02};
   };
   const lead=home(i)<0?0:1;
   const cross=bays[feed(i)]+supply(i).x-bays[base(i)]-dispatch(i).x;
@@ -84,8 +90,8 @@ function walkingPlan(i,bays){
   return planFeet(at,[
     longCarry?[1.24,5.36,12,lead]:[1.28,5.28,12,lead],
     cross>0?[5.68,pick-.27,8,0]:[5.70,pick-.03,9,1],
-    Math.abs(returning)<1?[pick+.36,14.98,17,0]:
-      [pick+.21,i<3?15.28:15.19,i<3?19:17,returning<0?1:0]
+    Math.abs(returning)<1?[pick+.36,14.98,20,0]:
+      [pick+.21,i<3?15.28:15.19,i<3?22:19,returning<0?1:0]
   ]);
 }
 

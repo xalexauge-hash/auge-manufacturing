@@ -120,7 +120,26 @@ export function packagingState(time){
 // Each exchange is deterministic so seeking backwards restores the entire load.
 // Three seconds of simulated robot time per presentation second.
 export const MANUAL_PACK_DURATION=120;
-export const CART_DURATION=133;
+const pickupStart=122;
+export const PICKUP_SECONDS=10;
+const exchange=pickupStart+PICKUP_SECONDS;
+export const CART_DURATION=exchange+6;
+
+// Floor coordinates relative to the dock. Pull clear of the transfer rails,
+// then push around a half circle measured at the fixed rear axle.
+export const CART_AXLE=.376, TURN_RADIUS=.90;
+export function cartPickup(t){
+  const pull=1.34*ease(t/2);
+  const angle=Math.PI*ease((t-2)/4);
+  const exit=(6-1.34-2*CART_AXLE)*ease((t-6)/4);
+  const c=Math.cos(angle),s=Math.sin(angle);
+  return {
+    x:-pull+CART_AXLE*(c-1)+TURN_RADIUS*s-exit,
+    z:TURN_RADIUS*(1-c)+CART_AXLE*s,
+    angle,straight:exit-pull,
+    steering:ease((t-1.8)/.4)-ease((t-5.8)/.4)
+  };
+}
 export function cartState(time){
   const t=clamp(time,0,CART_DURATION);
   const ramp=(a,b)=>ease((t-a)/(b-a));
@@ -131,16 +150,18 @@ export function cartState(time){
   const local=clamp((t-start-1.7)*3,0,72);
   const part=inspectionState(local,true);
   const count=tray*4+part.processed;
-  const next=t>=127;
-  const approach=next?ramp(127,132):ramp(0,4)-ramp(122,127);
-  const away=next?0:clamp((t-4)/4.2)-clamp((t-117.8)/4.2);
+  const next=t>=exchange;
+  const pickup=next?0:Math.max(0,t-pickupStart);
+  const approach=next?ramp(exchange,exchange+5):ramp(0,4)-ramp(pickupStart,exchange);
+  const returning=t>=117.8&&t<pickupStart;
+  const away=returning?clamp((pickupStart-t)/4.2):t>=pickupStart?0:clamp((t-4)/4.2);
   const changing=tray<3&&t>=start+25.7;
   const phase=t>=119.4?6:changing?5:extension<1?0:part.phase;
   const caption=t<4?'16 Gehäuse anliefern':next?'Wagen mit neuer Charge andocken':
     changing?(t<start+27.4?'IoT-Wagen · Mikrocontroller für den Teleskophub':'Teleskophub · Tablett '+(tray+2)+' auf Übergabehöhe'):
-    t>=122?'Geprüfte Charge abholen':t>=119.4?'Prüfprotokoll gespeichert · Wagen freigeben':
+      t>=pickupStart?'Geprüfte Charge abholen':t>=119.4?'Prüfprotokoll gespeichert · Wagen freigeben':
     'Tablett '+(tray+1)+' / 4 · '+(extension<1?(local===0?'Einziehen':'Zurückgeben'):count+' / 16 geprüft');
-  return {tray,extension,lift,local,count,next,approach,away,phase,caption,complete:t>=132};
+  return {tray,extension,lift,local,count,next,approach,away,returning,pickup,phase,caption,complete:t>=CART_DURATION-1};
 }
 
 

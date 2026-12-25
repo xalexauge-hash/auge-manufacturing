@@ -361,8 +361,15 @@ export function createCadExperience(root){
         const t=state.time;
         const frame=t<6.7||t>=118.7||result.extension<1;
         if(frame){
-          const x=-1.24-3.8*(1-result.approach);
+          // Keep the turning aisle in sight. Reframe the dock between loads
+          // so that the departing cart is out of shot before the next arrives.
+          const x=result.pickup||result.next?-1.24:-1.24-3.8*(1-result.approach);
           view={target:[x,1.45,.1],camera:[x+.6,4.35,9.75]};
+          if(result.pickup&&!reduced.matches&&!orbitX&&!orbitY){
+            const follow=THREE.MathUtils.smoothstep(result.pickup,0,2)*
+              (1-THREE.MathUtils.smoothstep(result.pickup,7.2,10));
+            view=blendView(view,{target:[-3.72,.92,1.49],camera:[-3.93,4.2,7.53]},follow);
+          }
         }
         else if(result.tray===1||result.tray===2)
           view={target:[-.55,1.58,0],camera:[-5.8,5.25,7.15]};

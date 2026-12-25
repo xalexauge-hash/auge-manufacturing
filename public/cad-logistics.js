@@ -37,7 +37,8 @@ export function inspectionTerminal(m){
 }
 
 export function createLogistics(scene,s,m,batch){
-  const cart=createCart(m,{telescopic:true}),holder=new T.Group();scene.add(holder);holder.add(cart.group);
+  const cart=createCart(m,{telescopic:true}),holder=new T.Group();scene.add(holder);
+  const bay=new T.Group();bay.position.set(dock,0,.75);holder.add(bay);bay.add(cart.group);
   const {group,lift,trays,parts}=cart;
   const carrier=new T.Group();holder.add(carrier);
   for(const z of [.32,1.18]){
@@ -59,10 +60,9 @@ export function createLogistics(scene,s,m,batch){
     const state=cartState(time);
     controller(state);
     const {tray,extension,local,count,next,approach,away}=state;
-    group.position.set(dock-6*(1-approach),0,.75);
     tag.material=next?m.plastic:count===16?m.green:m.amber;
     lift.position.y=state.lift*.245;
-    cart.walk(group.position.x-dock,away);
+    cart.walk(-6*(1-approach),away,state);
     shoe.position.x=-.763-transfer*(1-extension);
     shoe.visible=approach===1&&time>=5&&time<119.4;
     const run=extension===1;
