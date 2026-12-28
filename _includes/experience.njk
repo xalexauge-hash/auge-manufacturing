@@ -4,15 +4,6 @@
 <section id="engineering" class="ax-experience" data-experience data-stage="0" data-case="inspection" data-mode="development" data-paused="false" aria-labelledby="ax-title">
   <div class="ax-heading">
     <{{ titleTag }} id="ax-title">Anlagen in 3D</{{ titleTag }}>
-    <div>
-      <div class="ax-applications">
-        <p data-application="inspection">Eine Kamera prüft das Bohrbild jedes Gehäuses. Die Steuerung speichert das Ergebnis zusammen mit der Tablettnummer und der Position des Teils.</p>
-        <p data-application="packaging">Drei Roboter richten Faltkisten auf, befüllen sie mit je vier Gehäusen und stapeln zwölf Kisten auf einer Palette.</p>
-        <p data-application="press">Eine Servopresse setzt Bundbuchsen in Gehäuse ein. Die Steuerung überwacht beim Einpressen den Kraftverlauf und die Endlage der Buchse.</p>
-        <p data-application="dose">Ein Dosierportal trägt Zweikomponenten-Dichtschaum in die Nut eines Gehäusedeckels auf. Am Startpunkt schließt sich die Dichtungsraupe.</p>
-      </div>
-      <small>Die Modelle zeigen vereinfachte Anwendungsbeispiele.</small>
-    </div>
   </div>
   <div class="ax-playlist" role="group" aria-label="Beispiel auswählen">
     {% for id, name in {inspection:'Prüfzelle', packaging:'Verpackungslinie', press:'Servopresse', dose:'Dosierportal'} %}
@@ -46,12 +37,6 @@
       </div>
       <p class="ax-cad-status" data-cad-status></p>
       <span class="ax-announcement" role="status" aria-atomic="true" data-announcement></span>
-    </div>
-    <div class="ax-cycle">
-      <p class="ax-kicker">Funktionsschritt wählen</p>
-      <div class="ax-cycle-buttons" role="group" aria-label="Funktionsschritt auswählen">
-        {% for index in range(0, 11) %}<button type="button" data-cycle="{{ index }}" aria-pressed="false" hidden></button>{% endfor %}
-      </div>
     </div>
     <div class="ax-story">
       <{{ subtitleTag }} data-story-title></{{ subtitleTag }}>

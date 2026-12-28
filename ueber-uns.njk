@@ -2,8 +2,8 @@
 layout: base.njk
 title: Über uns
 seo:
-  title: "Über AUGÉ Manufacturing | Alexander Augé"
-  description: "Lernen Sie Alexander Augé und die AUGÉ Manufacturing GmbH in Riedering kennen. Schwerpunkte sind Sondermaschinenbau, Robotik und CNC-Fertigung."
+  title: "Unser Team | AUGÉ Manufacturing"
+  description: "Lernen Sie Alexander Augé, Sebestyén Bokor und Dr. Maximilian Kuchenbauer kennen – von der Konstruktion und Robotik bis zur Prozessoptimierung und KI."
 ---
 <section class="page-header company-intro">
   <h1>Über AUGÉ Manufacturing</h1>
@@ -15,10 +15,42 @@ seo:
   </div>
 </section>
 <section class="milestone-profile" aria-labelledby="alexander"><figure class="milestone-portrait"><img src="/public/Portrait.jpg" width="2953" height="4134" alt="" loading="lazy"></figure><div class="milestone-story"><p class="eyebrow">Alexander Augé, M.Sc.</p><h2 id="alexander">Vom Werkstück zum intelligenten System.</h2><p class="milestone-intro">Maschinenbau, Fertigung und Robotik: Alexander verbindet praktische Erfahrung mit dem Blick auf das gesamte System.</p><ol class="milestone-list"><li><h3>Das Fundament</h3><p>Maschinenbau und praktische CNC-Fertigung für die Halbleiterindustrie – Konstruktion mit Verständnis für Material, Werkzeug und Bearbeitung.</p></li><li><h3>Die Entwicklung</h3><p>Bei NexGen Wafer Systems: Erfahrung in der Entwicklung von Anlagen und im Zusammenspiel ihrer technischen Komponenten.</p></li><li><h3>Die Spezialisierung</h3><p>Master in Systems Design mit Fokus auf robotische Systeme.</p></li><li><h3>Die Anwendung</h3><p>Als Field Solution Engineer bei RobCo: Roboterzellen entwickeln, programmieren und in Betrieb nehmen.</p></li><li><h3>AUGÉ Manufacturing</h3><p>Engineering und praktische Umsetzung zusammenführen – von der technischen Aufgabe bis zur abgestimmten Lösung.</p></li></ol></div></section>
-<section class="content-section team-contacts">
-  <h2>Ihr Ansprechpartner</h2>
-  {% set person = company.engineers.alexander %}
-  {% include "engineer.njk" %}
+<section class="milestone-profile" aria-labelledby="sebestyen">
+  <figure class="milestone-portrait"><img src="/public/images/sebestyen-bokor-white.png" width="1145" height="1374" alt="" loading="lazy"></figure>
+  <div class="milestone-story">
+    <p class="eyebrow">Sebestyén Bokor, M.Sc.</p>
+    <h2 id="sebestyen">Vom Maschinenbau zur künstlichen Intelligenz.</h2>
+    <p class="milestone-intro">Sebestyén hat Förderanlagen, Palettierroboter und Prüfstationen konstruiert. Bei AUGÉ verbindet er diese Erfahrung mit seinen Schwerpunkten aus dem Masterstudium in Medical Engineering &amp; Analytics – Data Science und künstliche Intelligenz.</p>
+    <ol class="milestone-list">
+      <li><h3>Technische Planung</h3><p>Im Praktikum im BMW Werk München optimierte Sebestyén ein Betriebsmittel für die Ladebuchse von Plug-in-Hybriden.</p></li>
+      <li><h3>Intralogistik</h3><p>Bei XXL Mechanika Kft. konstruierte er Anlagen für die robotergestützte Palettierung, den Palettentransport und die Sortierung.</p></li>
+      <li><h3>Projektleitung und Konstruktion</h3><p>Für Wescaling Ltd. betreute er freiberuflich die Konstruktion und den Aufbau einer Förder- und Sortieranlage. Dabei koordinierte er Lieferanten und Montageteams.</p></li>
+      <li><h3>Automatisierte Prüfung</h3><p>Bei QED-Tech Kft. entwickelte er eine Station, die Transportbehälter handhabt und auf Materialfehler prüft.</p></li>
+      <li><h3>KI für den Maschinenbau</h3><p>Für Tolokai AI BV erstellte er freiberuflich Trainingsdaten aus der Fahrzeugtechnik und prüfte die Antworten von Sprachmodellen auf fachliche Richtigkeit.</p></li>
+      <li><h3>Software und Engineering</h3><p>Als Mitgründer von NeoScout OÜ entwickelte er eine Webplattform für einen Reiseservice und übernahm mechanische und elektrotechnische Aufgaben in Kundenprojekten.</p></li>
+    </ol>
+  </div>
 </section>
-<link rel="stylesheet" href="/public/milestones.css?v=portrait-size">
+<section class="milestone-profile" aria-labelledby="maximilian">
+  <figure class="milestone-portrait"><img src="/public/images/maximilian-kuchenbauer.webp" width="1600" height="1311" alt="" loading="lazy"></figure>
+  <div class="milestone-story">
+    <p class="eyebrow">Dr. Maximilian Kuchenbauer</p>
+    <h2 id="maximilian">Von der Prozessanalyse zur intelligenten Automatisierung.</h2>
+    <p class="milestone-intro">Maximilian verbindet seine Erfahrung in der Digitalisierung und künstlichen Intelligenz mit seinem wissenschaftlichen Hintergrund in der Organisationsforschung.</p>
+    <ol class="milestone-list">
+      <li><h3>Business Intelligence</h3><p>Bei Siemens analysierte Maximilian Daten und entwickelte digitale Entscheidungsgrundlagen.</p></li>
+      <li><h3>Künstliche Intelligenz</h3><p>Bei Mercedes-Benz Consulting wirkte er an der Entwicklung des KI-gestützten Sprachassistenten „Hey Mercedes“ mit.</p></li>
+      <li><h3>Wissenschaft und Organisation</h3><p>An der Johannes Kepler Universität Linz absolvierte er den Master in Leadership &amp; Innovation und promovierte in International Management.</p></li>
+      <li><h3>Digitale Transformation</h3><p>Als IT Business Analyst bei QUARTERBACK führte er Softwarelösungen ein und automatisierte Geschäftsprozesse.</p></li>
+      <li><h3>AUGÉ Manufacturing</h3><p>Maximilian identifiziert Automatisierungspotenziale, bewertet ihre Wirtschaftlichkeit und plant, wie sich die Lösungen in bestehende Unternehmensprozesse integrieren lassen.</p></li>
+    </ol>
+  </div>
+</section>
+<section class="content-section team-contacts">
+  <h2>Ihre Ansprechpartner</h2>
+  {% for key, person in company.engineers %}
+    {% include "engineer.njk" %}
+  {% endfor %}
+</section>
+<link rel="stylesheet" href="/public/milestones.css?v=team4">
 <script src="/public/milestones.js" defer></script>

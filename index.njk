@@ -12,7 +12,6 @@ examples:
 ---
 <section class="engineering-hero">
   <div>
-    <p class="eyebrow">Entwicklung, Konstruktion und Fertigung in Oberbayern</p>
     <h1>Sondermaschinenbau<br>und industrielle<br><span>Automatisierung</span></h1>
     <p class="lead">Konstruktion, Fertigung und Automatisierung aus einer Hand. <span style="display:inline-block">Made in Oberbayern.</span></p>
     <div class="actions">
@@ -47,8 +46,10 @@ examples:
   </div>
   <a class="team-link" href="/ueber-uns/">
     <span class="team-faces" aria-hidden="true"><template>
-      <img src="/public/images/{{ company.engineers.alexander.portrait }}" alt="" width="58" height="58">
+      {% for key, person in company.engineers %}
+        <img src="/public/images/{{ person.portrait }}" alt="" width="58" height="58">
+      {% endfor %}
     </template></span>
-    {{ company.engineers.alexander.name }} <span aria-hidden="true">→</span>
+    Das Team kennenlernen <span aria-hidden="true">→</span>
   </a>
 </section>
