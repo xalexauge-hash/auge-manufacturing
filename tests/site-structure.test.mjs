@@ -145,20 +145,21 @@ test('both 3D entry points share one slider, one status and all four examples',(
   }
 });
 
-test('about page has one portrait timeline with five scroll-highlighted milestones',()=>{
+test('about page has three portrait timelines with professional milestones',()=>{
   const team=main('/ueber-uns/');
   assert.match(team,/<h1>Über AUGÉ Manufacturing<\/h1>/);
   assert.doesNotMatch(team,/Zusammenhänge verstehen|Machbarkeit offen besprechen|Praxisnah entwickeln/);
-  assert.equal(links(team).filter(h=>h.startsWith('mailto:')).length,1);
-  assert.match(team,/<h2>Ihr Ansprechpartner<\/h2>/);
-  for(const [url,html] of pages)assert.doesNotMatch(html,/sebesty|bokor/i,url);
+  assert.equal(links(team).filter(h=>h.startsWith('mailto:')).length,3);
+  assert.match(team,/<h2>Ihre Ansprechpartner<\/h2>/);
+  assert.doesNotMatch(team,/Kuchenbauer, M\.Sc/);
+  for(const company of ['BMW Werk München','XXL Mechanika Kft.','Wescaling Ltd.','QED-Tech Kft.','Tolokai AI BV','NeoScout OÜ','Siemens','Mercedes-Benz Consulting','QUARTERBACK'])assert.ok(team.includes(company),company);
   const profiles=[...team.matchAll(/<section class="milestone-profile" aria-labelledby="([^"]+)">([\s\S]*?)<\/section>/g)];
-  assert.deepEqual(profiles.map(match=>match[1]),['alexander']);
+  assert.deepEqual(profiles.map(match=>match[1]),['alexander','sebestyen','maximilian']);
   for(const [,id,profile] of profiles){
     assert.ok(profile.includes('<h2 id="'+id+'">'));
     assert.match(profile,/<figure class="milestone-portrait"><img /);
     const list=profile.match(/<ol class="milestone-list">([\s\S]*?)<\/ol>/)[1];
-    assert.equal(list.match(/<li>/g)?.length,5);
+    assert.equal(list.match(/<li>/g)?.length,id==='sebestyen'?6:5);
   }
   assert.match(team,/href="\/public\/milestones\.css/);
   assert.match(team,/src="\/public\/milestones\.js/);

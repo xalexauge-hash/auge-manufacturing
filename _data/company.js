@@ -8,7 +8,19 @@ module.exports = {
     alexander: {
       name: "Alexander Augé",
       specialties: "Sondermaschinenbau · Robotik · CNC-Fertigung",
-      portrait: "alexander-auge.webp"
+      portrait: "alexander-auge.webp",
+      degree: "M.Sc."
+    },
+    sebestyen: {
+      name: "Sebestyén Bokor",
+      degree: "M.Sc.",
+      specialties: "Konstruktion · Automatisierung · Data Science & KI",
+      portrait: "sebestyen-bokor.webp"
+    },
+    maximilian: {
+      name: "Dr. Maximilian Kuchenbauer",
+      specialties: "Prozessoptimierung · Digitalisierung · KI-Strategie",
+      portrait: "maximilian-kuchenbauer.webp"
     }
   },
   phone: "+49 1520 2408592",
