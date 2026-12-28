@@ -132,10 +132,10 @@ test('both 3D entry points share one slider, one status and all four examples',(
     for(const token of ['id="engineering"','data-scene-seek','data-cad-status']){
       assert.equal(html.split(token).length,2,token);
     }
-    assert.doesNotMatch(html,/ax-explorer|data-part-button|data-part-text/);
+    assert.doesNotMatch(html,/ax-explorer|data-application|data-cycle=|data-part-button|data-part-text/);
     assert.equal(html.match(/data-case-button=/g)?.length,4);
     for(const id of ['inspection','packaging','press','dose']){
-      assert.equal(html.split('data-application="'+id+'"').length,2);
+      assert.equal(html.split('data-case-button="'+id+'"').length,2);
     }
     assert.equal(html.match(/data-stage-button=/g)?.length,7);
     const phases=[...html.matchAll(/data-stage-button="\d"[^>]*>\s*([^<]+)<\/button>/g)].map(m=>m[1]);

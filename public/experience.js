@@ -74,7 +74,7 @@ const {createCadExperience}=await import('./cad-scenes.js').catch(error=>{
     try {viewer=createCadExperience?.(root);}
     catch(error){console.warn('3D-Ansicht nicht verfügbar',error);}
     if(!viewer)host.classList.add('cad-unavailable');
-    const motion=q('[data-motion]'),stageButtons=all('[data-stage-button]'),cycleButtons=all('[data-cycle]');
+    const motion=q('[data-motion]'),stageButtons=all('[data-stage-button]');
     let currentCase='inspection',mode='development',stage=0,elapsed=0,lastTime=0,lastPhase=-1,visible=false,paused=reduced.matches,raf=0,speed=1,lastRender=0;
     let durations,starts,developmentTime;
 
@@ -105,7 +105,6 @@ const {createCadExperience}=await import('./cad-scenes.js').catch(error=>{
       const readout=paused?seek.value.replace('.',','):Math.floor(seek.value);
       setText('[data-scene-time]',readout+' / '+seek.max.replace('.',',')+' s');
       if(mode==='operation'&&state){
-        cycleButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===state.phase)));
         if(lastPhase!==(state.complete?-2:state.phase)){
           const entry=state.complete?project().done:project().cycle[state.phase];
           setText('[data-story-title]',entry[0]);
@@ -131,7 +130,6 @@ const {createCadExperience}=await import('./cad-scenes.js').catch(error=>{
       q('.ax-result').hidden=!development;
       if(development){
         showStage(index);
-        cycleButtons.forEach(b=>b.setAttribute('aria-pressed','false'));
       }else{
         stage=6;root.dataset.stage='6';
         stageButtons.forEach(b=>b.setAttribute('aria-pressed','false'));
@@ -144,9 +142,7 @@ const {createCadExperience}=await import('./cad-scenes.js').catch(error=>{
       developmentTime=starts.at(-1)+durations.at(-1);
       currentCase=next;root.dataset.case=next;viewer?.reset();
       all('[data-case-button]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.caseButton===next)));
-      all('[data-application]').forEach(p=>p.setAttribute('aria-hidden',String(p.dataset.application!==next)));
       setText('[data-case-label]',project().label);
-      const labels=project().labels??project().cycle.map(row=>row[0]);cycleButtons.forEach((b,i)=>{b.hidden=i>=labels.length;if(!b.hidden)b.textContent=labels[i];});
       setMode(saved?.mode??'development',saved?.elapsed,saved?.stage);
     }
     function stop(){if(raf)cancelAnimationFrame(raf);raf=0;lastTime=0;}
@@ -170,14 +166,9 @@ const {createCadExperience}=await import('./cad-scenes.js').catch(error=>{
       elapsed=starts[i]+(reduced.matches?durations[i]*.7:0);
       showStage(i);render();navigate(event);
     }));
-    cycleButtons.forEach((b,i)=>b.addEventListener('click',()=>{
-      if(b.hidden)return;
-      pause();
-      setMode('operation',project().times?.[i]??project().cycle[i][2]);
-    }));
     all('[data-case-button]').forEach(b=>b.addEventListener('click',event=>{setCase(b.dataset.caseButton);navigate(event);}));
     all('[data-mode-button]').forEach(b=>b.addEventListener('click',event=>{setMode(b.dataset.modeButton);navigate(event);}));
-    [stageButtons,cycleButtons,all('[data-case-button]'),all('[data-mode-button]')].forEach(buttons=>buttons.forEach(b=>b.addEventListener('keydown',e=>{const available=buttons.filter(x=>!x.hidden),i=available.indexOf(b);let next;if(e.key==='ArrowRight'||e.key==='ArrowDown')next=(i+1)%available.length;if(e.key==='ArrowLeft'||e.key==='ArrowUp')next=(i-1+available.length)%available.length;if(e.key==='Home')next=0;if(e.key==='End')next=available.length-1;if(next!==undefined){e.preventDefault();available[next].focus();available[next].click();}})));
+    [stageButtons,all('[data-case-button]'),all('[data-mode-button]')].forEach(buttons=>buttons.forEach(b=>b.addEventListener('keydown',e=>{const available=buttons.filter(x=>!x.hidden),i=available.indexOf(b);let next;if(e.key==='ArrowRight'||e.key==='ArrowDown')next=(i+1)%available.length;if(e.key==='ArrowLeft'||e.key==='ArrowUp')next=(i-1+available.length)%available.length;if(e.key==='Home')next=0;if(e.key==='End')next=available.length-1;if(next!==undefined){e.preventDefault();available[next].focus();available[next].click();}})));
     function bindSeek(slider){
       let pointer=null;
       function release(event){
