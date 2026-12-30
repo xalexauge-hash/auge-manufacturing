@@ -1,0 +1,18 @@
+{
+  "inspection": {
+    "name": "Prüfzelle",
+    "description": "Für die Bohrbildprüfung legt ein Roboter jedes Gehäuse unter eine Kamera. Die Steuerung ordnet das Prüfergebnis der Position auf dem Tablett zu. So entsteht ein Prüfprotokoll für alle 16 Gehäuse."
+  },
+  "packaging": {
+    "name": "Verpackungslinie",
+    "description": "Die Produktion liefert fortlaufend Gehäuse. Drei Roboter richten Faltkisten auf, befüllen sie mit je vier Gehäusen und palettieren sie. Während die volle Palette mit zwölf Kisten abgeholt wird, läuft die Linie weiter."
+  },
+  "press": {
+    "name": "Servopresse",
+    "description": "Eine Servopresse setzt Bundbuchsen in vier Gehäuse ein. Die Steuerung wertet Kraftverlauf und Endlage für jeden Fügevorgang aus. Die vier Gehäuse stehen anschließend zur Entnahme bereit."
+  },
+  "dose": {
+    "name": "Dosierportal",
+    "description": "Ein Dosierportal folgt der Nut jedes Gehäusedeckels und trägt Zweikomponenten-Dichtschaum auf. Am Startpunkt schließt sich die Dichtungsraupe. Vier Deckel liegen zur Entnahme bereit."
+  }
+}

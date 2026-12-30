@@ -52,3 +52,5 @@ main>.page-header.inquiry-header:first-child {
   html:not(.js) .inquiry-header h1 {margin-bottom:4px}
   html:not(.js) .inquiry {padding-top:14px}
 }
+.request-guides {margin-top:24px;border-top:1px solid #bac3c0}
+.request-guides a {display:block;padding:10px 0}

@@ -6,8 +6,8 @@
     <{{ titleTag }} id="ax-title">Anlagen in 3D</{{ titleTag }}>
   </div>
   <div class="ax-playlist" role="group" aria-label="Beispiel auswählen">
-    {% for id, name in {inspection:'Prüfzelle', packaging:'Verpackungslinie', press:'Servopresse', dose:'Dosierportal'} %}
-      <button type="button" data-case-button="{{ id }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ name }}</button>
+    {% for id, model in models %}
+      <button type="button" data-case-button="{{ id }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ model.name }}</button>
     {% endfor %}
   </div>
   <div class="ax-modes" role="group" aria-label="Abschnitt auswählen">
@@ -44,6 +44,15 @@
       <p class="ax-result"><span>Ergebnis</span> <strong data-story-result></strong></p>
     </div>
   </div>
+  <details class="ax-models">
+    <summary>Was zeigen die vier 3D-Modelle?</summary>
+    <dl>
+      {% for id, model in models %}
+      <dt>{{ model.name }}</dt>
+      <dd>{{ model.description }}</dd>
+      {% endfor %}
+    </dl>
+  </details>
   <p class="ax-static">Für die interaktive Auswahl ist JavaScript erforderlich.</p>
   {% if standalone %}<a class="ax-contact" href="/kontakt/">Eigene Anwendung anfragen <span aria-hidden="true">↗</span></a>{% endif %}
 </section>

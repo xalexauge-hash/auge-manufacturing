@@ -12,11 +12,19 @@ seo:
 </section>
 
 <div class="inquiry">
+  <div>
   <address id="direct">
     <a href="tel:{{ company.contact.phone }}">{{ company.phone }}</a>
     <a href="mailto:{{ company.email }}">{{ company.email }}</a>
     <p><strong>{{ company.name }}</strong><br>{{ company.street }}<br>{{ company.postalCode }} {{ company.city }}</p>
   </address>
+  <details class="request-guides">
+    <summary>Welche Unterlagen brauchen wir?</summary>
+    {% for service in serviceDetails %}
+    <a href="/leistungen/{{ service.id }}/#einstieg">{{ service.title }} →</a>
+    {% endfor %}
+  </details>
+  </div>
   <section aria-labelledby="request">
     <h2 id="request">Projektanfrage</h2>
     <p>Felder mit * sind erforderlich.</p>

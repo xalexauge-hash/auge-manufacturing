@@ -4,7 +4,8 @@ import Eleventy from '@11ty/eleventy';
 import services from '../_data/serviceDetails.js';
 
 const build=new Eleventy('.', 'work/structure-test', {quietMode:true});
-const pages=new Map((await build.toJSON()).filter(p=>p.url).map(p=>[p.url,p.content]));
+const output=await build.toJSON();
+const pages=new Map(output.filter(p=>p.url && p.url.endsWith("/")).map(p=>[p.url,p.content]));
 const main=url=>pages.get(url).match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1];
 const links=html=>Array.from(html.matchAll(/<a\b[^>]*href="([^"]+)"/g),m=>m[1]);
 
@@ -106,7 +107,7 @@ test('workshop photos and MIBS specifications appear on the corresponding servic
   assert.match(main('/leistungen/'),/services\/mibs\.jpg/);
   assert.match(main('/'),/<small>Roboterintegration und Steuerungstechnik<\/small>/);
   assert.match(main('/leistungen/'),/\(MIBS\) ist eine Sonderanfertigung/);
-  assert.match(pages.get('/leistungen/steuerungstechnik/'),/<meta name="description" content="[^"]*Sonderanfertigung/);
+  assert.match(pages.get('/leistungen/steuerungstechnik/'),/<meta name="description" content="[^"]*SPS-Steuerungen.*Roboter.*Betrieb/);
   assert.match(controls,/Sonderanfertigung/);
   assert.match(controls,/services\/mibs\.jpg/);
   assert.match(controls,/Mobiles Inbetriebnahmesystem/);
@@ -163,4 +164,54 @@ test('about page has three portrait timelines with professional milestones',()=>
   }
   assert.match(team,/href="\/public\/milestones\.css/);
   assert.match(team,/src="\/public\/milestones\.js/);
+});
+
+const origin='https://auge-manufacturing.de';
+test('sitemap, robots, metadata and organization agree across all public routes',()=>{
+  const sitemap=output.find(p=>p.url==='/sitemap.xml').content;
+  const robots=output.find(p=>p.url==='/robots.txt').content;
+  assert.equal(robots.trim(),'User-agent: *\nAllow: /\n\nSitemap: '+origin+'/sitemap.xml');
+  const locations=Array.from(sitemap.matchAll(/<loc>(.*?)<\/loc>/g),m=>m[1]);
+  const titles=new Set(), expected=[];
+  for(const [url,html] of pages){
+    const title=html.match(/<title>(.+?)<\/title>/)[1];
+    assert.ok(!titles.has(title),title);
+    titles.add(title);
+    assert.ok(!html.includes('https://www.auge-manufacturing.de'),url);
+    assert.deepEqual([...html.matchAll(/rel="canonical" href="([^"]+)"/g)].map(m=>m[1]),[origin+url]);
+    assert.ok(html.includes('property="og:url" content="'+origin+url+'"'));
+    if(url==='/success/')assert.match(html,/noindex/);
+    if(!html.includes('noindex'))expected.push(origin+url);
+    const schema=Array.from(html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g),m=>JSON.parse(m[1]));
+    const [org,service]=schema;
+    assert.equal(org['@type'],'Organization');
+    assert.equal(org['@id'],origin+'/#organization');
+    assert.equal(org.url,origin+'/');
+    const detail=services.find(s=>url==='/leistungen/'+s.id+'/');
+    assert.equal(schema.length,detail?2:1);
+    if(detail){
+      assert.equal(service['@type'],'Service');
+      assert.equal(service['@id'],origin+url+'#service');
+      assert.equal(service.provider['@id'],org['@id']);
+      assert.equal(service.description,detail.description);
+      assert.ok(main(url).includes(service.description));
+      assert.ok(links(main('/kontakt/')).includes(url+'#einstieg'));
+    }
+  }
+  assert.deepEqual(locations.sort(),expected.sort());
+});
+
+test('internal page links and fragments resolve, models are readable without scripts',()=>{
+  for(const [url,html] of pages){
+    for(const href of links(html)){
+      const target=new URL(href,origin+url);
+      if(target.origin!==origin||target.pathname.startsWith('/public/'))continue;
+      assert.ok(pages.has(target.pathname),url+' → '+href);
+      if(target.hash)assert.ok(pages.get(target.pathname).includes('id="'+target.hash.slice(1)+'"'),url+' → '+href);
+    }
+  }
+  for(const url of ['/','/entwicklung/']){
+    const models=main(url).match(/<details class="ax-models">([\s\S]+?)<\/details>/)[1];
+    assert.equal(models.match(/<dd>[^<]+<\/dd>/g)?.length,4);
+  }
 });
