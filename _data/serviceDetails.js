@@ -15,9 +15,9 @@ module.exports = [
     image: "profil.jpg", imageAlt: "Profil an einer Fertigungsanlage",
     description: "Wir entwickeln Sondermaschinen für Ihre Fertigungslinie. Wie die Maschine Teile zuführt, bearbeitet und weitergibt, richtet sich nach dem Werkstück und dem Takt der benachbarten Stationen.",
     detailImage: "fuehrung.jpg", detailAlt: "Führung und Pneumatik an einer Montagestation",
-    heading: "Von der Konstruktion bis zum Probelauf",
+    heading: "Vom Musterteil bis zur Inbetriebnahme",
     delivery: [
-      "In Riedering fertigen wir Aufnahmen und Greiferbacken, montieren die Baugruppen und testen den Ablauf mit Ihren Musterteilen. Vor Ort binden wir die Maschine in Ihre Fertigungslinie ein.",
+      "Anhand Ihrer Musterteile legen wir Greifpunkte und Einbaulage fest. Wir konstruieren die Station und stimmen die Übergaben mit Ihnen ab. In Riedering fertigen wir Aufnahmen und Greiferbacken, montieren die Baugruppen und testen den Ablauf mit Ihren Musterteilen. Bei der Inbetriebnahme vor Ort prüfen wir das Zusammenspiel mit den Nachbarstationen.",
       "Unsere Partnerfirmen erstellen das Sicherheitskonzept für Ihre Anlage. Wer die Nachweise erbringt und die Anlage freigibt, vereinbaren wir vorab mit Ihnen."
     ],
     request: "Angaben zur Maschine",
@@ -40,11 +40,14 @@ module.exports = [
       ["Inbetriebnahme und Anlagenoptimierung", "Wir testen die Bewegungen mit Ihren Werkstücken und stimmen die einzelnen Stationen im gemeinsamen Takt aufeinander ab."]
     ],
     title: "Automatisierung & Robotik",
-    summary: "Das mobile Inbetriebnahmesystem (MIBS) ist eine Sonderanfertigung. Wir haben es nach den Vorgaben eines Kunden entwickelt und gebaut.",
+    summary: "Wir programmieren Steuerungen und integrieren Roboter in Ihre Anlage. Das mobile Inbetriebnahmesystem (MIBS) ist eine Sonderanfertigung für den Einsatz vor Ort.",
     image: "mibs.jpg", imageAlt: "Offener MIBS-Koffer mit Bedienelementen, Hauptschalter und Anschlüssen",
     project: "Mobiles Inbetriebnahmesystem",
     projectCode: "MIBS",
-    description: "Ein Kunde benötigte eine tragbare Steuerung für die Inbetriebnahme vor Ort. Wir bauten sie zusammen mit den Bedienelementen und Anschlüssen in einen Koffer ein.",
+    seoTitle: "SPS-Programmierung, Robotik und Inbetriebnahme bei Rosenheim",
+    description: "Wir programmieren SPS-Steuerungen, integrieren Roboter und nehmen Ihre Anlage vor Ort in Betrieb. Für Ihr Werkstück entwickeln wir den Greifer und fräsen die Greiferbacken in Riedering.",
+    meta: "AUGÉ Manufacturing bei Rosenheim programmiert SPS-Steuerungen, integriert Roboter und nimmt Anlagen vor Ort in Betrieb. Greiferbacken fertigen wir selbst.",
+    projectBrief: "Ein Kunde benötigte eine tragbare Steuerung für die Inbetriebnahme vor Ort. Wir bauten sie zusammen mit den Bedienelementen und Anschlüssen in einen Koffer ein.",
     specification: "Auf Kundenwunsch legten wir das MIBS für den Betrieb mit 230/400 V AC bzw. 48 V DC aus.",
     detailImage: "roboter.jpg", detailAlt: "Roboter in einer Fertigungslinie in Schramberg",
     heading: "Herstellerunabhängige Robotik",
@@ -77,10 +80,10 @@ module.exports = [
     detailImage: "daten.jpg", detailAlt: "Diagramme auf einem Notebook",
     example: "Wo verliert die Linie Zeit?",
     caption: "Verzögert sich jeder vierte Takt, fällt das im Schichtmittel kaum auf. Im zeitlichen Verlauf lässt sich prüfen, ob die Verzögerung etwa mit dem Wechsel einer vollen Kiste zusammenfällt.",
-    heading: "Verschleiß früh erkennen",
+    heading: "Anwendungsbeispiel – Verschleiß früh erkennen",
     delivery: [
       "Je länger die Anlage läuft, desto mehr Maschinenzyklen kann die KI vergleichen. So lassen sich schleichende Veränderungen leichter von den üblichen Schwankungen im Betrieb unterscheiden.",
-      "Bei einem Zylinder messen wir zum Beispiel die Zeit zwischen dem Schaltbefehl und der Rückmeldung des Endlagensensors. Nimmt diese Zeit unter gleichen Bedingungen über Wochen zu, kann das auf Verschleiß hindeuten."
+      "Bei einem Zylinder messen wir die Zeit zwischen dem Schaltbefehl und der Rückmeldung des Endlagensensors. Nimmt diese Zeit unter gleichen Bedingungen über Wochen zu, kann das auf Verschleiß hindeuten."
     ],
     request: "Angaben zur Prozessauswertung",
     inputs: [
@@ -103,7 +106,9 @@ module.exports = [
     ],
     summary: "Wir fräsen Einzelteile, Prototypen und Kleinserien nach Zeichnung. Bei Eilaufträgen prüfen wir eine Expressfertigung.",
     image: "serienteile.jpg", imageAlt: "Vier Reihen gleicher Frästeile mit Bohrungen und seitlichen Aussparungen",
-    description: "Auf zwei dreiachsigen Bearbeitungszentren fertigen wir Einzelteile und Kleinserien nach Ihrer Zeichnung. Wir bearbeiten Stahl, Edelstahl, Aluminium und technische Kunststoffe.",
+    seoTitle: "CNC-Fräsen für Einzelteile und Kleinserien bei Rosenheim",
+    meta: "AUGÉ fräst Einzelteile, Prototypen und Kleinserien in Riedering bei Rosenheim. Wir bearbeiten Stahl, Edelstahl, Aluminium und technische Kunststoffe.",
+    description: "In Riedering bei Rosenheim fräsen wir auf zwei 3-Achs-CNC-Maschinen Einzelteile, Prototypen und Kleinserien nach Zeichnung. Wir bearbeiten Stahl, Edelstahl, Aluminium und technische Kunststoffe. Typische Frästeile sind Adapterplatten, Greiferbacken und Werkstückaufnahmen.",
     detailImage: "fraesen.jpg?v=bohren", detailAlt: "Bohrer im Eingriff am eingespannten Werkstück, zwei Düsen führen Kühlschmierstoff zu",
     heading: "Vom Prototyp zur Kleinserie",
     delivery: [
@@ -117,6 +122,6 @@ module.exports = [
       "Funktionsmaße, Toleranzen und Oberflächen",
       "Bei Prototypen auch Einsatzzweck, Belastung und zu prüfende Eigenschaften"
     ],
-    formats: "Das Formular nimmt PDF- und STEP-Dateien an. IGES-Dateien senden Sie uns bitte per E-Mail."
+    formats: "Sie können bis zu 15 PDF- und STEP-Dateien (.step, .stp) mit insgesamt höchstens 8 MB anhängen. IGES-Dateien und größere Datenpakete senden Sie uns bitte per E-Mail. Bei Eilaufträgen prüfen wir, ob eine Expressfertigung möglich ist."
   }
 ];

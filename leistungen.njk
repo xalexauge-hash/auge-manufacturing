@@ -18,6 +18,7 @@ seo:
       <h2 id="name-{{ service.id }}">{{ service.title }} <span aria-hidden="true">↗</span></h2>
     </a>
     <p>{{ service.summary }}</p>
+    {% if service.project %}<div><a class="service-checklist" href="/leistungen/{{ service.id }}/#mibs">Projektbeispiel MIBS →</a></div>{% endif %}
     <a class="service-checklist" href="/leistungen/{{ service.id }}/#einstieg">{{ service.request }} <span aria-hidden="true">→</span></a>
   </article>
   {% endfor %}

@@ -24,7 +24,7 @@ module.exports = {
     }
   },
   phone: "+49 1520 2408592",
-  website: "https://www.auge-manufacturing.de",
+  website: require("./site.json").url,
   street: "Eichenstraße 4",
   postalCode: "83083",
   city: "Riedering",

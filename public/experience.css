@@ -199,3 +199,7 @@
   .ax-stages button:nth-child(n){padding-inline:4px;font-size:.75rem;gap:3px}
   .ax-shipment span{letter-spacing:.06em}
 }
+.ax-models{margin-top:1rem}
+.ax-models summary{cursor:pointer;padding:.65rem 0;color:var(--ax-dim)}
+.ax-models dt{font-weight:700;margin:1rem 0 .25rem}
+.ax-models dd{margin:0;max-width:76ch;color:var(--ax-dim)}
